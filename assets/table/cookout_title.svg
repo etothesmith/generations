@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230">
+<defs><filter id="sh"><feDropShadow dx="6" dy="7" stdDeviation="0" flood-color="#1B1B1B"/></filter></defs>
+<g filter="url(#sh)" stroke="#1B1B1B" stroke-width="5" font-family="Lilita One,Arial Black">
+ <g transform="translate(96 44) rotate(-24 60 85)"><rect width="120" height="170" rx="16" fill="#E8412C"/><ellipse cx="60" cy="85" rx="44" ry="62" fill="#fff" transform="rotate(20 60 85)"/><text x="60" y="108" text-anchor="middle" font-size="64" fill="#E8412C" stroke-width="3">7</text></g>
+ <g transform="translate(130 30) rotate(-8 60 85)"><rect width="120" height="170" rx="16" fill="#F5B800"/><ellipse cx="60" cy="85" rx="44" ry="62" fill="#fff" transform="rotate(20 60 85)"/><text x="60" y="104" text-anchor="middle" font-size="50" fill="#F5B800" stroke-width="3">+2</text></g>
+ <g transform="translate(164 32) rotate(9 60 85)"><rect width="120" height="170" rx="16" fill="#2E9E4F"/><ellipse cx="60" cy="85" rx="44" ry="62" fill="#fff" transform="rotate(20 60 85)"/><text x="60" y="108" text-anchor="middle" font-size="58" stroke="none">🥬</text></g>
+ <g transform="translate(196 48) rotate(25 60 85)"><rect width="120" height="170" rx="16" fill="#1B1B1B"/><path d="M60 23 A44 62 0 0 1 104 85 L60 85Z" fill="#E8412C"/><path d="M104 85 A44 62 0 0 1 60 147 L60 85Z" fill="#2F7DE1"/><path d="M60 147 A44 62 0 0 1 16 85 L60 85Z" fill="#2E9E4F"/><path d="M16 85 A44 62 0 0 1 60 23 L60 85Z" fill="#F5B800"/><text x="60" y="104" text-anchor="middle" font-size="46" fill="#fff" stroke-width="3">+4</text></g>
+</g>
+<g font-size="38"><text x="22" y="86">🔥</text><text x="334" y="74">🍔</text><text x="340" y="206">🥔</text><text x="30" y="205">🌭</text></g>
+</svg>

@@ -20,6 +20,7 @@
   <div class="s2-ribbon">NEW SEASON</div>
   <div class="logo huge" id="logo">GENERATIONS <span class="s2">SEASON 2</span></div>
   <div class="bp-title">☀️ The Block Party Edition</div>
+  <button class="tour-btn" id="tourbtn">🗺️ Take the Tour <small>1 minute: see every game first</small></button>
   <div class="tagline">The Family Game Show · Culture · History · Generations</div>
   <div class="entry-cards">
     <form class="entry-card join" id="joinForm" autocomplete="off">
@@ -39,13 +40,14 @@
     </div>
   </div>
   <div class="whats-new"><b>NEW THIS SEASON</b>
-    <span>🗳️ Everybody picks the games</span><span>🥊 Settle a Beef</span><span>👑 Captain runs it from a phone</span><span>📋 Warm-Up survey</span><span>🎨 Every game has its own color</span><span>⚙️ Set up your phone your way</span><span>♠️ Spades, 🃏 Bid Whist & 🁫 Dominoes lessons</span><span>🚗 Rides & Car Culture</span><span>⚡ Quick Play vs. bots</span>
+    <span>🗳️ Everybody picks the games</span><span>🥊 Settle a Beef</span><span>👑 Captain runs it from a phone</span><span>📋 Warm-Up survey</span><span>🎨 Every game has its own color</span><span>⚙️ Set up your phone your way</span><span>♠️ Spades, 🃏 Bid Whist & 🁫 Dominoes lessons</span><span>🚗 Rides & Car Culture</span><span>⚡ Quick Play vs. bots</span><span>⚔️ Battle of the Sexes</span><span>🥃 Grown Folks Sip Mode (21+)</span><span>🍔 Cookout: the card game with YOUR house rules</span>
   </div>
   <div class="side-games">
     <a class="sg qp" href="quickplay.html"><span class="e">⚡</span><b>Quick Play</b><small>You vs. the family bots · 8 min</small></a>
-    <a class="sg sp" href="spades.html"><span class="e">♠️</span><b>Teach Me Spades</b><small>Learn it, then play bots or friends</small></a>
+    <a class="sg spd" href="spades.html"><span class="e">♠️</span><b>Teach Me Spades</b><small>Learn it, then play bots or friends</small></a>
     <a class="sg bw" href="bidwhist.html"><span class="e">🃏</span><b>Teach Me Bid Whist</b><small>Uptown, downtown, run a Boston</small></a>
     <a class="sg dm" href="dominoes.html"><span class="e">🁫</span><b>Teach Me Dominoes</b><small>Count to five, holler "Domino!"</small></a>
+    <a class="sg ck" href="cookoutcards.html"><span class="e">🍔</span><b>Cookout</b><small>Match it, stack it, holler COOK! · NEW</small></a>
   </div>
   <div class="entry-more">
     <a href="how-to-play.html">📖 How to Play <small>1-minute slides</small></a>
@@ -67,5 +69,12 @@
   };
 </script>
 
+<script type="module">
+import { openTour } from './js/tour.js';
+document.getElementById('tourbtn').onclick = () => openTour(0);
+let seen = null; try { seen = localStorage.getItem('gen-toured'); } catch (e) { /* */ }
+if (location.hash === '#tour') openTour(0);
+else if (!seen) document.getElementById('tourbtn').classList.add('pulse');
+</script>
 </body>
 </html>

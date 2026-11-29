@@ -39,7 +39,7 @@ function world(k) { const [c, d] = WORLD[k]; document.body.style.setProperty('--
 
 async function load() {
   const qs = await fetch('data/questions.json').then((r) => r.json());
-  BANK = qs.filter((q) => q.choices && q.choices.length === 4 && /^[ABCD]$/.test(q.answer) && !['majority_rules', 'one_gotta_go'].includes(q.questionType));
+  BANK = qs.filter((q) => !q.adult && q.choices && q.choices.length === 4 && /^[ABCD]$/.test(q.answer) && !['majority_rules', 'one_gotta_go'].includes(q.questionType));
   menu();
 }
 

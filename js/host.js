@@ -14,6 +14,7 @@ import { openEditor, loadCustom } from './editor.js';
 import { CallManager, VideoWall, playVoice } from './social.js';
 import { normalize } from './normalize.js';
 import { applyWorld } from './world.js';
+import { SIP_RESPONSIBLE, SIP_SHORT } from './sipdata.js';
 import { SETUP_STEPS, stepsFor, GAME_PITCH, BEEF_TOPICS } from './setupdata.js';
 
 const WATCH = (new URLSearchParams(location.search).get('watch') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
@@ -269,6 +270,58 @@ function render(s) {
   renderMain(s);
   renderScores(s);
   renderControls(s);
+  renderSip(s);
+}
+
+// ---------------- Grown Folks Sip Mode ----------------
+let sipShown = null;
+function renderSip(s) {
+  let el = document.getElementById('sipcard');
+  if (!el) { el = document.createElement('div'); el.id = 'sipcard'; document.body.appendChild(el); }
+  let ban = document.getElementById('sipban');
+  if (!ban) { ban = document.createElement('div'); ban.id = 'sipban'; document.body.appendChild(ban); }
+  const on = s.settings && s.settings.sip && s.settings.sip.on;
+  ban.className = on ? 'show' : '';
+  ban.textContent = on ? SIP_SHORT : '';
+  const raw = on ? s.sip : null;
+  if (!raw) { el.className = ''; el.innerHTML = ''; sipShown = null; return; }
+  const c = { ...raw, drink: raw.drink || [], water: raw.water || [], hydrate: raw.hydrate || [] };
+  const nm = (pid) => esc(pname(s, pid));
+  const fresh = sipShown !== c.id; sipShown = c.id;
+  el.className = 'show' + (fresh ? ' new' : '');
+  el.innerHTML = `<div class="sipc">
+    <div class="sip-t">${esc(c.title)}</div>
+    ${c.text ? `<div class="sip-x">${esc(c.text)}</div>` : ''}
+    ${c.line ? `<div class="sip-l">${esc(c.line)}</div>` : ''}
+    ${c.honor ? '' : `<div class="sip-who">${c.drink.length ? `<div>🥃 <b>${c.drink.map(nm).join(', ')}</b>: ${esc(c.verb)}!</div>` : ''}${c.water.length ? `<div>💧 <b>${c.water.map(nm).join(', ')}</b>: water or soda, baby</div>` : ''}${c.hydrate.length ? `<div class="hyd">💧 ${c.hydrate.map(nm).join(', ')}: drink some water too!</div>` : ''}</div>`}
+    ${c.honor && c.key === 'card' ? `<div class="sip-who">If that's you: ${esc(c.verb)} 🥃 (or sip your water 💧)</div>` : ''}
+    <div class="sip-r">Drink responsibly · Water counts · Never drink & drive</div>
+    <button class="btn sm navy" data-act="sipclear">Got it ✓</button></div>`;
+}
+function sipGate() {
+  const cur = (S.settings && S.settings.sip) || {};
+  const w = document.createElement('div');
+  w.className = 'modal sip-gate';
+  w.innerHTML = `<div class="box"><h2>🥃 Grown Folks Sip Mode</h2>
+    <p>An optional add-on for adults. The show calls out sips (or shots) on wrong answers, Daily Doubles gone wrong, losing a steal, the Final Wager and more, plus "Sip If…" cards and group actions between questions.</p>
+    <ul class="sip-rules">${SIP_RESPONSIBLE.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+    <div class="sip-opt"><span>Drinks</span>${[['sip', '🥃 Sips'], ['shot', '🥃 Shots (never doubled)']].map(([k, l]) => `<button class="seg-btn ${(cur.kind || 'sip') === k ? 'on' : ''}" data-k="kind" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="sip-opt"><span>How often</span>${[['chill', '😌 Chill'], ['party', '🎉 Party']].map(([k, l]) => `<button class="seg-btn ${(cur.level || 'chill') === k ? 'on' : ''}" data-k="level" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="sip-opt"><span>Limit per person</span>${[3, 6, 10].map((n) => `<button class="seg-btn ${(cur.cap || 6) === n ? 'on' : ''}" data-k="cap" data-v="${n}">${n}, then water 💧</button>`).join('')}</div>
+    <label class="sip-ok"><input type="checkbox" id="sip21"> Everybody who's drinking is <b>21 or older</b>, and nobody is driving after.</label>
+    <div class="sip-btns"><button class="btn big" id="sipgo" disabled>Turn it on 🥂</button>${cur.on ? '<button class="btn red" id="sipoff">Turn it off</button>' : ''}<button class="btn navy" id="sipx">Cancel</button></div></div>`;
+  document.body.appendChild(w);
+  const cfg = { kind: cur.kind || 'sip', level: cur.level || 'chill', cap: cur.cap || 6 };
+  w.querySelectorAll('[data-k]').forEach((b) => (b.onclick = (e) => {
+    e.stopPropagation();
+    cfg[b.dataset.k] = b.dataset.k === 'cap' ? +b.dataset.v : b.dataset.v;
+    w.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach((x) => x.classList.toggle('on', x === b));
+  }));
+  const ok = w.querySelector('#sip21'), go = w.querySelector('#sipgo');
+  ok.onchange = () => (go.disabled = !ok.checked);
+  go.onclick = () => { E.setSip({ ...cfg, on: true }); w.remove(); };
+  w.querySelector('#sipx').onclick = () => w.remove();
+  const off = w.querySelector('#sipoff'); if (off) off.onclick = () => { E.setSip({ on: false }); w.remove(); };
 }
 
 function roundName(s) {
@@ -393,8 +446,9 @@ function viewJoinStep(s) {
       <div class="settings ${lobbyOpen ? 'open' : ''}">
         <div class="grp always set-summary"><span>Show</span>
           ${Object.entries(SHOW_FORMATS).map(([k, f]) => `<button data-act="set" data-k="format" data-v="${k}" title="${esc(f.blurb)}" class="seg-btn ${(s.settings.format || 'classic') === k ? 'on' : ''}">${f.label}</button>`).join('')}
+          <button class="seg-btn sipbtn ${s.settings.sip && s.settings.sip.on ? 'on' : ''}" data-act="sipmenu" title="Optional 21+ drinking add-on">🥃 Grown Folks ${s.settings.sip && s.settings.sip.on ? (s.settings.sip.kind === 'shot' ? 'SHOTS' : 'SIPS') : 'OFF'}</button>
           <button class="seg-btn ${s.settings.autoHost ? 'on' : ''}" data-act="set" data-k="autoHost" data-v="${s.settings.autoHost ? '' : '1'}" title="The show moves itself along, so the host can play on a phone too">🎮 Auto-Host ${s.settings.autoHost ? 'ON' : 'OFF'}</button>
-          ${s.settings.format === 'party' ? '' : `<span class="seg-lbl">Board</span>${[['quick', 'Quick ~20 min'], ['standard', 'Standard ~35 min'], ['full', 'Full ~50 min']].map(([k, l]) => `<button class="seg-btn ${(s.settings.boardSize || 'standard') === k ? 'on' : ''}" data-act="set" data-k="boardSize" data-v="${k}">${l}</button>`).join('')}`}
+          ${s.settings.format === 'party' ? '' : `<span class="seg-lbl">Board</span>${[['quick', 'Quick ~20 min'], ['standard', 'Standard ~35 min'], ['full', 'Full ~50 min']].map(([k, l]) => `<button class="seg-btn ${(s.settings.boardSize || 'quick') === k ? 'on' : ''}" data-act="set" data-k="boardSize" data-v="${k}">${l}</button>`).join('')}`}
           <button class="cat-toggle cust" data-act="lobbyopen">${lobbyOpen ? '✓ Done' : '⚙️ Customize the show'}</button>
         </div>
         <div class="grp" style="flex-basis:100%"><span>Teams</span>${splitChips(s, 'mode')}</div>
@@ -1139,6 +1193,7 @@ function renderControls(s) {
   const plist = Object.values(s.players).sort((a, b) => a.joinedAt - b.joinedAt);
   if (plist.length) m.push(`<div class="c-sub">👥 Players · tap ✕ to remove</div><div class="c-players">${plist.map((p) => `<div class="c-pl ${p.connected === false ? 'off' : ''}"><span>${p.bot ? '🤖 ' : ''}${esc(p.name)}${p.connected === false ? ' <small>(left)</small>' : ''}</span>${kickAsk === p.pid ? `<button class="btn red" data-act="kickyes" data-pid="${p.pid}">Remove ${esc(p.name)}?</button>` : `<button class="btn ghost" data-act="kickask" data-pid="${p.pid}" aria-label="Remove ${esc(p.name)}">✕</button>`}</div>`).join('')}</div>`);
   m.push(`<button class="btn navy" data-act="remote">📱 Run it from my phone</button>`);
+  m.push(`<button class="btn navy ${s.settings.sip && s.settings.sip.on ? 'on' : ''}" data-act="sipmenu">🥃 Grown Folks Sip Mode: ${s.settings.sip && s.settings.sip.on ? 'ON' : 'OFF'}</button>`);
   const soc = socialButtons();
   if (soc) m.push(`<div class="c-row">${soc}</div>`);
   m.push(`<button class="btn navy" data-act="sound">${soundOn() ? '🔊 Sound on' : '🔇 Sound off'}</button>`);
@@ -1343,6 +1398,8 @@ function delegate(e) {
     case 'tvcallleave': tvs.call.leave(); break;
     case 'tvmute': tvs.call.toggleMute(); break;
     case 'modalclose': el.closest('.modal')?.remove(); break;
+    case 'sipmenu': sipGate(); break;
+    case 'sipclear': E.sipClear(); break;
     case 'mode': E.setTeamMode(d.mode, d.n ? +d.n : null); break;
     case 'split': E.setTeamMode(d.mode, d.n ? +d.n : null); E.formTeams(); break;
     case 'cat': {

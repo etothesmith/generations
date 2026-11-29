@@ -104,6 +104,13 @@ export const BIDWHIST = {
     boston: ['BOSTON!! 🏃🏾‍♂️💨', 'All 13! Get up from the table!', 'Run it! Boston!'],
     made: ['Made it! 💅🏾', 'Like I said.', 'Easy money', 'Count \'em and weep'],
   },
+  sipKey(e) {
+    if (e.type !== 'handend') return null;
+    const r = e.result, t = r.team;
+    if (!r.made) return { seats: [t, t + 2], key: 'set', title: '🥃 SET! Drink up' };
+    if (r.boston) return { seats: [1 - t, 3 - t], key: 'boston', title: '🥃 You got Bostoned' };
+    return null;
+  },
   narrate(e, g, seats) {
     const N = (s) => seats[s].name;
     if (e.type === 'bid') return e.pass ? `${N(e.seat)} passes` : `${N(e.seat)} bids ${bidLabel(e.bid)}${e.stuck ? ' (the dealer was stuck)' : ''}`;

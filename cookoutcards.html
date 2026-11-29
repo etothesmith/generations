@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GENERATIONS · Cookout (card game)</title>
+<meta name="theme-color" content="#E8412C">
+<meta property="og:title" content="Cookout: the family card game 🍔🔥">
+<meta property="og:description" content="Match it, stack it, holler COOK! Every house rule your family argues about is a switch. Play bots or your people online.">
+<meta property="og:image" content="https://etothesmith.github.io/generations/assets/share_card.jpg">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/blockparty.css">
+<link rel="stylesheet" href="css/table.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>">
+</head>
+<body class="tbl cookoutcards" data-world="cookout" style="--world:#E8412C;--world-d:#A82A18;--felt:#2E7D46">
+<div class="stage-bg"><div class="floor"></div></div>
+<div id="app"></div>
+<script type="module">
+import { startTable } from './js/table/table.js';
+import { COOKOUT } from './js/table/cookout-ui.js';
+startTable(COOKOUT);
+</script>
+</body>
+</html>

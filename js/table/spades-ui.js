@@ -127,6 +127,16 @@ export const SPADES = {
   },
   sound(e) { return { bid: 'tick', broken: 'whoosh', trick: 'stamp', handend: 'reveal' }[e.type] || null; },
   lines: LINES,
+  sipKey(e) {
+    if (e.type !== 'handend') return null;
+    const setT = e.result.find((r) => r.contract && r.made === false);
+    if (setT) return { seats: [setT.team, setT.team + 2], key: 'set', title: '🥃 SET! Drink up' };
+    const nil = e.result.flatMap((r) => r.notes.filter((n) => n.k === 'nilfail'));
+    if (nil.length) return { seats: nil.map((n) => n.seat), key: 'nilfail', title: '🥃 Nil gone wrong' };
+    const b = e.result.find((r) => r.notes.some((n) => n.k === 'boston'));
+    if (b) return { seats: [1 - b.team, 3 - b.team], key: 'boston', title: '🥃 You got Bostoned' };
+    return null;
+  },
   talkKey(e) {
     if (e.type === 'trick' && e.cut) return { seat: e.winner, key: 'cut', p: 0.6 };
     if (e.type === 'bid' && e.bid === 0) return { seat: e.seat, key: 'nil' };

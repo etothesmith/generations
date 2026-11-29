@@ -7,6 +7,7 @@ import { genFromYear, GENERATIONS, GEN_ORDER, TEAM_COLORS, TEAM_NAMES, shuffle, 
 import { installParty, PARTY_TYPES, PARTY_STAGES } from './party.js';
 import { AutoHostMixin } from './autohost.js';
 import { SetupMixin } from './setup.js';
+import { SipMixin, SexesMixin } from './sip.js';
 export { PARTY, PARTY_TYPES } from './party.js';
 
 export const TIMES = {
@@ -18,7 +19,7 @@ export const TIMES = {
 export const DEFAULT_CATS = ['Slang Across the Generations', 'Classic Black Cinema', 'Motown & Soul', 'Black TV Classics', 'Black History Deep Cuts', 'Card Check'];
 export const CAT_ICONS = {
   'Slang Across the Generations': 'hashtag', 'Black TV Classics': 'tv', 'Who Said It?': 'mic',
-  'Black History Deep Cuts': 'sankofa', 'Trailblazers': 'crown', 'Card Check': 'card', 'Spades & Dominoes': 'card', 'Rides & Car Culture': 'star',
+  'Black History Deep Cuts': 'sankofa', 'Trailblazers': 'crown', 'Card Check': 'card', 'Spades & Dominoes': 'card', 'Rides & Car Culture': 'star', 'Happy Hour 🥃': 'star',
   'Classic Black Cinema': 'film', 'Motown & Soul': 'vinyl', 'R&B & Hip-Hop': 'boombox',
   'Sports Legends': 'basketball', 'Church & Gospel': 'church', "Little Ones' Corner": 'balloon',
   'Black America Road Trip': 'star', 'Civil Rights Movement': 'mic', 'Inventors & Innovators': 'bolt',
@@ -202,12 +203,12 @@ export class Engine {
       if (old) { this.renamePid(old.pid, m.pid); p = this.s.players[m.pid]; }
     }
     if (!p) {
-      p = { pid: m.pid, name, year: m.year || null, gen, avatar: m.avatar || null, connected: true, joinedAt: this.now(), audience: !!m.audience, remote: !!m.remote };
+      p = { pid: m.pid, name, year: m.year || null, gen, avatar: m.avatar || null, connected: true, joinedAt: this.now(), audience: !!m.audience, remote: !!m.remote, side: m.side || null, nodrink: !!m.nodrink };
       this.s.players[m.pid] = p;
       if (this.s.teams.length && !p.audience) this.placeLateJoiner(p);
       this.fx('join', { pid: m.pid });
     } else {
-      p.name = name; p.year = m.year || p.year; p.gen = gen; if (m.avatar) p.avatar = m.avatar; p.connected = true; p.remote = !!m.remote;
+      p.name = name; p.year = m.year || p.year; p.gen = gen; if (m.avatar) p.avatar = m.avatar; p.connected = true; p.remote = !!m.remote; if (m.side !== undefined) p.side = m.side || null; if (m.nodrink !== undefined) p.nodrink = !!m.nodrink;
       if (m.audience !== undefined && !this.teamOf(p.pid)) p.audience = !!m.audience;
     }
     if (!p.bot) this.pickCaptain();
@@ -274,6 +275,8 @@ export class Engine {
     const n = Object.values(g).reduce((a, b) => a + b.length, 0);
     const has = (...ks) => ks.some((k) => g[k]);
     const out = [];
+    const sx = this.sidesCount();
+    if (sx.f && sx.l) out.push({ mode: 'sexes', label: '⚔️ Battle of the Sexes', hint: `Fellas (${sx.f}) vs. Ladies (${sx.l})` });
     if (keys.length >= 2) out.push({ mode: 'gen', label: `Each generation is a team (${keys.length})`, hint: keys.map((k) => `${GENERATIONS[k].label} ${g[k].length}`).join(' · ') });
     if (has('elders', 'genx') && has('millennial', 'genz')) out.push({ mode: 'oldnew', label: 'Old School vs. New School', hint: 'Elders + Gen X vs. Millennials + Gen Z' });
     if (has('elders', 'genz') && has('genx', 'millennial') && keys.length >= 3) out.push({ mode: 'bookends', label: 'Grandparents & Grandkids vs. The Parents', hint: 'Elders + Gen Z vs. Gen X + Millennials' });
@@ -291,7 +294,11 @@ export class Engine {
     let teams = [];
     const pids = (list) => list.map((p) => p.pid);
     const OLD = ['elders', 'genx'];
-    if (mode === 'gen') {
+    if (mode === 'sexes') {
+      const sx = this.sidesCount();
+      if (!sx.f || !sx.l) { this.s.teamMode = 'agesplit'; return this.formTeams(); }
+      teams = this.formSexes();
+    } else if (mode === 'gen') {
       if (keys.length < 2) { this.s.teamMode = 'agesplit'; return this.formTeams(); }
       teams = keys.map((g, i) => this.newTeam(i, GENERATIONS[g].nick, GENERATIONS[g].color, groups[g], [g]));
     } else if (mode === 'oldnew') {
@@ -317,7 +324,7 @@ export class Engine {
       }
     }
     this.s.teams = teams;
-    this.separateBeefs();
+    if (mode !== 'sexes') this.separateBeefs();
     this.s.canMerge = mode === 'gen' && teams.some((t) => t.members.length < 2);
     this.s.phase = 'teams';
     this.setupState().step = 'teams';
@@ -393,7 +400,8 @@ export class Engine {
 
   // ---------------- question picking ----------------
   pool(filter) {
-    const all = this.bank.filter(filter);
+    const adultOk = this.sipOn && this.sipOn();
+    const all = this.bank.filter((q) => (adultOk || !q.adult) && filter(q));
     const fresh = all.filter((q) => !this.seen.has(q.id));
     return { all, fresh };
   }
@@ -404,7 +412,7 @@ export class Engine {
   }
   availableCategories() {
     const cats = {};
-    for (const q of this.bank) if (q.round === 1 && ['trivia', 'hashtag', 'name_that_era'].includes(q.questionType)) cats[q.category] = (cats[q.category] || 0) + 1;
+    for (const q of this.bank) if (q.round === 1 && (!q.adult || this.sipOn()) && ['trivia', 'hashtag', 'name_that_era'].includes(q.questionType)) cats[q.category] = (cats[q.category] || 0) + 1;
     return Object.entries(cats).filter(([, n]) => n >= 5).map(([c]) => c);
   }
   setCategories(list) { this.s.categories = list; this.publish(); }
@@ -675,6 +683,8 @@ export class Engine {
     }
     { const st = this.stat(q.answerer); st.streak = 0; }
     this.fx('wrong', { pid: q.answerer, team: team.id });
+    if (q.isDD) this.sipCall([q.answerer], 'dd', '🥃 Daily Double gone wrong', { n: 2 });
+    else if (this.sipCfg().level === 'party' || q.value >= 400 || (this.s.round === 1 && this.s.board && q.value >= Math.max(...this.s.board.cats.flatMap((c) => c.tiles.map((t) => t.value))))) this.sipCall([q.answerer], 'wrong', `🥃 ${this.s.players[q.answerer] ? this.s.players[q.answerer].name : 'Wrong'}, that one costs you`);
     if (q.isDD) {
       this.award(team.id, -q.wager, q.id);
       q.result = 'wrong';
@@ -933,6 +943,7 @@ export class Engine {
     q.awards = {};
     if (q.bank > 0 && teamId) { q.awards[teamId] = q.bank; this.award(teamId, q.bank, q.id); }
     q.winnerTeam = teamId; q.stolen = stolen;
+    if (stolen && teamId) this.sipCall({ teams: Object.keys(q.podium || {}).filter((id) => id !== teamId) }, 'survey', '🥃 They stole it!');
     Object.assign(q, { stage: 'reveal', timerEnd: 0, result: 'survey', top: teamId ? [teamId] : [], guesser: null });
     this.fx(stolen ? 'fanfare' : 'correct', { team: teamId });
     this.publish();
@@ -1049,6 +1060,7 @@ export class Engine {
     }
     for (const [tid, pts] of Object.entries(awards)) this.award(tid, pts, q.id);
     Object.assign(q, { stage: 'reveal', timerEnd: 0, counts, top, awards, result: 'majority', context: this.cur.full.culturalContext });
+    if (top.length) this.sipCall(Object.entries(this.cur.votes).filter(([, v]) => !top.includes(v)).map(([pid]) => pid), 'minority', '🥃 Went against the family');
     this.fx('correct', {});
     this.publish();
   }
@@ -1107,6 +1119,7 @@ export class Engine {
     const awards = {};
     for (const id of top) { awards[id] = q.value; this.award(id, q.value, q.id); }
     Object.assign(q, { stage: 'reveal', timerEnd: 0, counts, top, awards, result: 'ogg', context: this.cur.full.culturalContext });
+    if (top.length && this.sipOn() && this.sipCfg().level === 'party') this.sipCall({ teams: q.ogg.order.filter((id) => !top.includes(id)) }, 'minority', "🥃 Your pitch didn't win");
     if (top.length) this.fx('correct', {}); else this.fx('reveal');
     this.publish();
   }
@@ -1172,6 +1185,7 @@ export class Engine {
     for (const id of this.cur.blitzIds.slice(0, Math.max(...Object.values(q.blitz.progress).map((p) => p.idx), 0))) this.markSeen(id);
     q.blitz.answers = this.cur.blitz;
     Object.assign(q, { stage: 'reveal', timerEnd: 0, awards, counts, top: max ? Object.keys(counts).filter((k) => counts[k] === max) : [], result: 'blitz' });
+    { const low = Math.min(...Object.values(counts)); if (Object.keys(counts).length > 1 && low < max) this.sipCall(Object.keys(counts).filter((k) => counts[k] === low).map((tid) => q.podium && q.podium[tid]).filter(Boolean), 'wrong', '🥃 Slowest in the Blitz'); }
     this.fx('fanfare');
     this.publish();
   }
@@ -1220,6 +1234,7 @@ export class Engine {
     if (q.winnerTeam && !q.beef) s.controlTeam = q.winnerTeam;
     s.q = null;
     this.cur = null;
+    if (!s.sip) this.sipMaybeCard();
     if (s.round === 1) {
       for (const c of s.board.cats) for (const t of c.tiles) if (t.qid === q.id) t.used = true;
       const left = s.board.cats.some((c) => c.tiles.some((t) => !t.used));
@@ -1410,6 +1425,7 @@ export class Engine {
     s.final.judged = true;
     this.award(id, correct ? w : -w, 'final');
     this.fx(correct ? 'correct' : 'wrong', { team: id });
+    if (!correct) this.sipCall({ teams: [id] }, 'final', '🥃 The Final Wager got you');
     this.publish();
   }
   finalNext() {
@@ -1434,6 +1450,7 @@ export class Engine {
     s.winners = s.teams.filter((t) => t.score === max).map((t) => t.id);
     s.awards = this.computeAwards();
     this.recordSeason();
+    this.sipCall({ teams: s.teams.filter((t) => !s.winners.includes(t.id)).map((t) => t.id) }, 'lose', "🥃 Loser's sip!", { text: 'Champs: you get to hand out one more sip to anybody you want 😈 (or make them drink water!)', ttl: 14000 });
     this.fx('champion');
     this.publish();
   }
@@ -1632,6 +1649,8 @@ export class Engine {
       case 'form': return this.s.phase === 'lobby' ? this.formTeams() : null;
       case 'setupnext': return ['lobby', 'teams'].includes(this.s.phase) ? this.setupNext() : null;
       case 'kick': return this.kick(String(a));
+      case 'sip': return this.setSip(a);
+      case 'sipclear': return this.sipClear();
     }
   }
 
@@ -1669,6 +1688,9 @@ export class Engine {
       case 'beefreply': return this.onBeefReply(m.pid, m.id, !!m.yes);
       case 'nobeef': return this.onNoBeef(m.pid);
       case 'captain': return this.onCaptain(m.pid, m);
+      case 'sipdone': return this.sipDone(m.pid);
+      case 'side': if (this.s.players[m.pid]) { this.s.players[m.pid].side = m.side || null; this.publish(); } return;
+      case 'nodrink': if (this.s.players[m.pid]) { this.s.players[m.pid].nodrink = !!m.on; this.publish(); } return;
       case 'host': return this.onHostCmd(m);
     }
   }
@@ -1677,3 +1699,4 @@ export class Engine {
 installParty(Engine);
 Object.assign(Engine.prototype, AutoHostMixin);
 Object.assign(Engine.prototype, SetupMixin);
+Object.assign(Engine.prototype, SipMixin, SexesMixin);

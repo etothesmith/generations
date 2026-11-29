@@ -9,6 +9,7 @@
 import { createTransport } from '../transport.js';
 import { sfx, unlockAudio, soundOn, setSound } from '../audio.js';
 import { roomCode, uid, esc } from '../util.js';
+import { SIP_RESPONSIBLE, SIP_SHORT, SIP_LINES, sipText } from '../sipdata.js';
 import { castBots, botFace, lineFor, chatty, speedOf, boldOf, STYLES } from './bots.js';
 
 export const BOTS = [
@@ -37,7 +38,8 @@ export function startTable(G) {
   let isHost = false;    // this browser runs the game
   let H = null;          // host-side state (also used offline)
   let V = null;          // the view everybody renders: {phase, seats, g, feed, bubble, code, opts}
-  let timer = null, nudged = '', autoKey = '', pending = null, selected = null, lastSeen = '', coachMsg = '', handShown = 0;
+  let sipSeen = null, sipBuzz = null;
+  let dlTimer, timer = null, nudged = '', autoKey = '', pending = null, selected = null, lastSeen = '', coachMsg = '', handShown = 0;
 
   // ================= SCREENS =================
   function menu() {
@@ -51,7 +53,7 @@ export function startTable(G) {
       <p class="tb-tag">${G.tagline}</p>
       <div class="tb-cards">
         <button class="tb-big learn" data-a="learn"><span class="e">🎓</span><b>Teach Me to Play</b><small>${G.lessons.length} quick lessons, then a practice hand with the coach</small></button>
-        <button class="tb-big bots" data-a="bots"><span class="e">🤖</span><b>Play the Bots</b><small>You and a bot partner vs. two family bots</small></button>
+        <button class="tb-big bots" data-a="bots"><span class="e">🤖</span><b>Play the Bots</b><small>${G.botsBlurb || 'You and a bot partner vs. two family bots'}</small></button>
         <button class="tb-big online" data-a="online"><span class="e">🌐</span><b>Play Online</b><small>Start a table and send the code. Empty seats get bots.</small></button>
       </div>
       <div class="tb-join">
@@ -62,7 +64,8 @@ export function startTable(G) {
         <summary>⚙️ Table settings</summary>
         <label>Your name <input id="pname" maxlength="14" value="${esc(prefs.name)}" placeholder="Your name"></label>
         <div class="tb-row"><span>Bots</span>${LEVELS.map(([v, l, d]) => `<button class="chip ${prefs.level === v ? 'on' : ''}" data-lv="${v}" title="${d}">${l}</button>`).join('')}</div>
-        ${G.options.map((o) => `<div class="tb-row"><span>${o.label}</span>${o.choices.map(([v, l]) => `<button class="chip ${prefs.opts[o.key] === v ? 'on' : ''}" data-opt="${o.key}" data-v="${esc(JSON.stringify(v))}">${l}</button>`).join('')}</div>`).join('')}
+        ${(G.presets ? [] : G.options).map((o) => `<div class="tb-row"><span>${o.label}</span>${o.choices.map(([v, l]) => `<button class="chip ${prefs.opts[o.key] === v ? 'on' : ''}" data-opt="${o.key}" data-v="${esc(JSON.stringify(v))}">${l}</button>`).join('')}</div>`).join('')}
+        <div class="tb-row"><span>Grown Folks</span><button class="chip ${prefs.sip && prefs.sip.on ? 'on' : ''}" data-sip="1">🥃 Sip Mode ${prefs.sip && prefs.sip.on ? (prefs.sip.kind === 'shot' ? 'ON · shots' : 'ON · sips') : 'OFF'}</button></div>
         <div class="tb-row"><span>Coach</span><button class="chip ${prefs.coach ? 'on' : ''}" data-coach="1">🧑🏾‍🏫 Explain every move</button><button class="chip ${prefs.coach ? '' : 'on'}" data-coach="0">Hints only when I ask</button></div>
       </details>
       <a class="tb-rules" href="#" data-a="rules">📜 Full rules</a>
@@ -74,15 +77,55 @@ export function startTable(G) {
       if (b.dataset.lv) { prefs.level = b.dataset.lv; savePrefs(); return menu(); }
       if (b.dataset.opt) { prefs.opts[b.dataset.opt] = JSON.parse(b.dataset.v); savePrefs(); return menu(); }
       if (b.dataset.coach) { prefs.coach = b.dataset.coach === '1'; savePrefs(); return menu(); }
+      if (b.dataset.sip) return sipGate();
       const a = b.dataset.a; if (!a) return;
       e.preventDefault(); savePrefs();
       if (a === 'learn') return lessons(0);
-      if (a === 'bots') return startLocal();
-      if (a === 'online') return needName(hostOnline);
+      if (a === 'bots') return G.presets ? houseRules(() => startLocal()) : startLocal();
+      if (a === 'online') return needName(() => (G.presets ? houseRules(hostOnline) : hostOnline()));
       if (a === 'join') { const c = ($('#jcode').value || '').trim().toUpperCase(); if (c.length !== 4) { $('#jcode').focus(); return; } return needName(() => joinOnline(c)); }
       if (a === 'rules') return rules();
     };
     if (qs.get('join') && !prefs.name) setTimeout(() => { const d = $('.tb-set'); if (d) d.open = true; }, 0);
+  }
+
+  // House rules screen (Cookout): presets, every argued-about rule as a switch, and Shake It Up
+  function houseRules(then) {
+    document.body.dataset.screen = 'rules-pick';
+    const cur = prefs.opts;
+    const isP = (k) => Object.entries(G.presets[k].rules).every(([a, b]) => cur[a] === b);
+    app.innerHTML = `<div class="tb-menu"><div class="tb-panel hr-panel">
+      <h2>🏠 House Rules</h2><p class="hr-sub">Every family plays it different. Settle it <b>before</b> the cards come out.</p>
+      <div class="hr-presets">${Object.keys(G.presets).map((k) => `<button class="chip big ${isP(k) ? 'on' : ''}" data-pre="${k}">${G.presets[k].label}</button>`).join('')}<button class="chip big shake" data-shake="1">🎲 Shake It Up</button></div>
+      <div class="hr-list">${G.options.map((o) => `<div class="hr-row"><div class="hr-l">${o.label}${o.why ? `<small>${esc(o.why)}</small>` : ''}</div><div class="hr-c">${o.choices.map(([v, l]) => `<button class="chip ${cur[o.key] === v ? 'on' : ''}" data-opt="${o.key}" data-v="${esc(JSON.stringify(v))}">${l}</button>`).join('')}</div></div>`).join('')}</div>
+      <button class="btn big" id="hrgo">${G.rulesGo || "Let's eat 🍔"}</button><button class="btn navy" id="hrx">← Back</button></div></div>`;
+    app.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.pre) { Object.assign(prefs.opts, G.presets[b.dataset.pre].rules); savePrefs(); sfx('flip'); return houseRules(then); }
+      if (b.dataset.shake) { Object.assign(prefs.opts, G.randomRules()); savePrefs(); sfx('reveal'); houseRules(then); const l = app.querySelector('.hr-list'); if (l) l.classList.add('shook'); return; }
+      if (b.dataset.opt) { prefs.opts[b.dataset.opt] = JSON.parse(b.dataset.v); savePrefs(); return houseRules(then); }
+      if (b.id === 'hrgo') { app.onclick = null; savePrefs(); return then(); }
+      if (b.id === 'hrx') { app.onclick = null; return menu(); }
+    };
+  }
+
+  function sipGate() {
+    const cur = prefs.sip || {};
+    document.body.dataset.screen = 'sip';
+    app.innerHTML = `<div class="tb-menu"><div class="tb-panel"><h2>🥃 Grown Folks Sip Mode</h2>
+      <p>Optional add-on for adults. Get set, miss a Nil, get dominoed on, lose the game… that's a sip. Bots "drink" too 😂</p>
+      <ul class="sip-rules">${SIP_RESPONSIBLE.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+      <div class="tb-row"><span>Drinks</span><button class="chip ${(cur.kind || 'sip') === 'sip' ? 'on' : ''}" data-k="sip">🥃 Sips</button><button class="chip ${cur.kind === 'shot' ? 'on' : ''}" data-k="shot">🥃 Shots</button></div>
+      <label class="sip-ok"><input type="checkbox" id="sip21"> Everybody drinking is <b>21+</b>, and nobody is driving after.</label>
+      <button class="btn big" id="sipgo" disabled>Turn it on 🥂</button>${cur.on ? '<button class="btn red" id="sipoff">Turn it off</button>' : ''}<button class="btn navy" id="sipx">Back</button></div></div>`;
+    let kind = cur.kind || 'sip';
+    app.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => { kind = b.dataset.k; app.querySelectorAll('[data-k]').forEach((x) => x.classList.toggle('on', x === b)); }));
+    const ok = $('#sip21'), go = $('#sipgo');
+    ok.onchange = () => (go.disabled = !ok.checked);
+    go.onclick = () => { prefs.sip = { on: true, kind }; savePrefs(); menu(); };
+    $('#sipx').onclick = menu;
+    if ($('#sipoff')) $('#sipoff').onclick = () => { prefs.sip = { on: false, kind }; savePrefs(); menu(); };
+    app.onclick = null;
   }
 
   function needName(then) {
@@ -144,7 +187,7 @@ export function startTable(G) {
   function startLocal(extra = {}) {
     stop();
     isHost = true; T = null;
-    H = { phase: 'game', seats: freshSeats([{ kind: 'human', pid: myPid, name: prefs.name || 'You' }]), level: extra.level || prefs.level, opts: { ...prefs.opts }, practice: !!extra.practice, feed: [], bubble: null };
+    H = { phase: 'game', sipCfg: prefs.sip && prefs.sip.on ? prefs.sip : null, sipCount: {}, seats: freshSeats([{ kind: 'human', pid: myPid, name: prefs.name || 'You' }]), level: extra.level || prefs.level, opts: { ...prefs.opts }, practice: !!extra.practice, feed: [], bubble: null };
     if (extra.practice && G.practiceOpts) Object.assign(H.opts, G.practiceOpts);
     H.g = G.R.newGame(H.opts);
     feed(G.startLine ? G.startLine(H.g, H.seats) : 'Shuffle up and deal!');
@@ -159,7 +202,7 @@ export function startTable(G) {
       let code; for (let k = 0; k < 8; k++) { code = roomCode(); if (!(await T.roomExists(code))) break; }
       await T.createRoom(code);
       isHost = true;
-      H = { phase: 'lobby', code, seats: [{ kind: 'human', pid: myPid, name: prefs.name }, null, null, null], level: prefs.level, opts: { ...prefs.opts }, feed: [], bubble: null, online: true };
+      H = { phase: 'lobby', sipCfg: prefs.sip && prefs.sip.on ? prefs.sip : null, sipCount: {}, code, seats: [{ kind: 'human', pid: myPid, name: prefs.name }, null, null, null], level: prefs.level, opts: { ...prefs.opts }, feed: [], bubble: null, online: true };
       T.onInput(onInput);
       if (T.onPresence) T.onPresence((map) => { H.present = map; });
       publish();
@@ -173,7 +216,7 @@ export function startTable(G) {
       if (!(await T.roomExists(code))) { app.innerHTML = `<div class="tb-menu"><div class="tb-panel"><h2>No table called ${esc(code)}</h2><p>Check the code with whoever started it.</p><button class="btn big" id="bk">Back</button></div></div>`; $('#bk').onclick = menu; return; }
       isHost = false;
       await T.joinRoom(code, myPid);
-      T.onState((st) => { if (!st || st.game !== G.id) return; V = { ...st, g: st.g ? JSON.parse(st.g) : null, seats: JSON.parse(st.seats || '[]'), feed: st.feed ? JSON.parse(st.feed) : [] }; draw(); });
+      T.onState((st) => { if (!st || st.game !== G.id) return; V = { ...st, g: st.g ? JSON.parse(st.g) : null, seats: JSON.parse(st.seats || '[]'), feed: st.feed ? JSON.parse(st.feed) : [], sip: st.sip ? JSON.parse(st.sip) : null }; draw(); });
       const hello = () => T.sendInput({ t: 'join', pid: myPid, name: prefs.name });
       hello(); setTimeout(hello, 1500);
     } catch (e) { console.error(e); app.innerHTML = `<div class="tb-menu"><div class="tb-panel"><h2>Couldn't join</h2><p>${esc(e.message || e)}</p><button class="btn" onclick="location.reload()">Back</button></div></div>`; }
@@ -204,8 +247,8 @@ export function startTable(G) {
 
   function publish() {
     if (!isHost) return;
-    V = { game: G.id, phase: H.phase, code: H.code || null, seats: H.seats, g: H.g || null, feed: H.feed, bubble: H.bubble, level: H.level, opts: H.opts, online: !!H.online, practice: !!H.practice };
-    if (T) T.publishState({ game: G.id, phase: H.phase, code: H.code, seats: JSON.stringify(H.seats), g: H.g ? JSON.stringify(H.g) : '', feed: JSON.stringify(H.feed), bubble: H.bubble || '', level: H.level, opts: H.opts, online: true, at: Date.now() });
+    V = { game: G.id, phase: H.phase, code: H.code || null, seats: H.seats, g: H.g || null, feed: H.feed, bubble: H.bubble, sip: H.sip || null, sipOn: !!H.sipCfg, level: H.level, opts: H.opts, online: !!H.online, practice: !!H.practice };
+    if (T) T.publishState({ game: G.id, phase: H.phase, code: H.code, seats: JSON.stringify(H.seats), g: H.g ? JSON.stringify(H.g) : '', feed: JSON.stringify(H.feed), bubble: H.bubble || '', sip: H.sip ? JSON.stringify(H.sip) : '', sipOn: !!H.sipCfg, level: H.level, opts: H.opts, online: true, at: Date.now() });
     draw();
     schedule();
   }
@@ -213,6 +256,23 @@ export function startTable(G) {
     H.feed.push({ t: line, at: Date.now() });
     if (H.feed.length > 8) H.feed.shift();
   }
+  function sipCall(seats, key, title) {
+    const cfg = H.sipCfg; if (!cfg) return;
+    const drink = [], water = [];
+    for (const i of seats) {
+      const st = H.seats[i]; if (!st) continue;
+      if (st.kind === 'bot') { drink.push(i); continue; }
+      const c = H.sipCount[st.pid] || 0;
+      if (c >= 6) water.push(i); else { H.sipCount[st.pid] = c + 1; drink.push(i); }
+    }
+    const lines = SIP_LINES[key] || [''];
+    H.sip = { id: Date.now(), title, line: lines[Math.floor(Math.random() * lines.length)], drink, water, verb: sipText(cfg.kind) };
+    feed(`${title.replace('🥃 ', '🥃 ')}: ${drink.map((i) => H.seats[i].name).join(', ')} ${sipText(cfg.kind)}${water.length ? ` · 💧 ${water.map((i) => H.seats[i].name).join(', ')}: water` : ''}`);
+    const bot = drink.find((i) => H.seats[i].kind === 'bot');
+    if (bot !== undefined && Math.random() < 0.6) say(bot, ['*sips* 😩', '*takes it like a champ* 🥃', 'Pour it up… *sips*', "I'mma need a chaser for this one", '*sips water* 💧 pacing myself'][Math.floor(Math.random() * 5)]);
+  }
+  const winSeats = (w) => (G.solo ? [w] : [w, w + 2]);
+  const loseSeats = (w) => [0, 1, 2, 3].filter((x) => !winSeats(w).includes(x));
   function say(seat, text) { if (text) H.bubble = { seat, text, at: Date.now() }; }
   function greet() { const b = H.seats.map((x, i) => [x, i]).filter(([x]) => x.kind === 'bot'); if (b.length) { const [bot, i] = b[Math.floor(Math.random() * b.length)]; say(i, lineFor('start', bot)); } }
 
@@ -226,24 +286,41 @@ export function startTable(G) {
       if (tk) {
         const bot = H.seats[tk.seat];
         if (bot && bot.kind === 'bot' && Math.random() < Math.min(1, (tk.p || 0.85) * (0.5 + chatty(bot)))) { const l = lineFor(tk.key, bot, G.lines); if (l) say(tk.seat, l.replace('{n}', tk.n ?? '')); }
-        else if (bot && bot.kind === 'human') { const pb = H.seats[(tk.seat + 2) % 4]; if (pb.kind === 'bot' && ['cut', 'made', 'score', 'domino', 'boston'].includes(tk.key) && Math.random() < 0.5) { const l = lineFor('nice', pb); if (l) say((tk.seat + 2) % 4, l); } }
+        else if (bot && bot.kind === 'human' && !G.solo) { const pb = H.seats[(tk.seat + 2) % 4]; if (pb.kind === 'bot' && ['cut', 'made', 'score', 'domino', 'boston'].includes(tk.key) && Math.random() < 0.5) { const l = lineFor('nice', pb); if (l) say((tk.seat + 2) % 4, l); } }
       }
-      if (e.type === 'over') { const w = e.winner; const bw = [w, w + 2].find((x) => H.seats[x].kind === 'bot'); const bl = [1 - w, 3 - w].find((x) => H.seats[x].kind === 'bot'); if (bw !== undefined) say(bw, lineFor('win', H.seats[bw])); else if (bl !== undefined) say(bl, lineFor('lose', H.seats[bl])); }
+      const sk = H.sipCfg && G.sipKey ? G.sipKey(e, H.g) : null;
+      if (H.sipCfg && e.type === 'over') sipCall(loseSeats(e.winner), 'lose', G.solo ? "🥃 Everybody who didn't win: sip!" : "🥃 Loser's sip!");
+      else if (sk) sipCall(sk.seats, sk.key, sk.title);
+      if (e.type === 'over') { const w = e.winner; const bw = winSeats(w).find((x) => H.seats[x].kind === 'bot'); const bl = loseSeats(w).find((x) => H.seats[x].kind === 'bot'); if (bw !== undefined) say(bw, lineFor('win', H.seats[bw])); else if (bl !== undefined) say(bl, lineFor('lose', H.seats[bl])); }
     }
     publish();
     return true;
   }
-  function humanMove(seat, move) { if (H.g && H.g.turn === seat) handle(seat, move); }
+  function humanMove(seat, move) { if (H.g && (H.g.turn === seat || (G.R.anytime && G.R.anytime(H.g, seat, move)))) handle(seat, move); }
   function nextHand() {
     if (!H.g || H.g.phase !== 'hand') return;
     const ev = G.R.advance(H.g);
-    for (const e of ev) { const line = G.narrate(e, H.g, H.seats); if (line) feed(line); if (e.type === 'over') sfx('fanfare'); }
+    for (const e of ev) { const line = G.narrate(e, H.g, H.seats); if (line) feed(line); if (e.type === 'over') { sfx('fanfare'); if (H.sipCfg) sipCall(loseSeats(e.winner), 'lose', "🥃 Loser's sip!"); } }
     publish();
+  }
+  const reacts = {};
+  function scheduleReactions(g) {
+    // out-of-turn stuff (Cookout: calling COOK, catching people, jumping in) + timed windows
+    clearTimeout(dlTimer);
+    const dl = G.R.deadline ? G.R.deadline(g) : 0;
+    if (dl) dlTimer = setTimeout(() => { if (!H.g) return; const ev = G.R.expire(H.g); if (ev.length) { for (const e of ev) { const l = G.narrate(e, H.g, H.seats); if (l) feed(l); } publish(); } }, Math.max(0, dl - Date.now()) + 60);
+    if (!G.R.botReactions) return;
+    const lv = H.practice ? 'easy' : H.level;
+    for (const r of G.R.botReactions(g, (i) => H.seats[i] && H.seats[i].kind === 'bot', lv, (i) => ({ bold: boldOf(H.seats[i]), chat: chatty(H.seats[i]) }))) {
+      if (reacts[r.key]) continue;
+      reacts[r.key] = setTimeout(() => { if (H.g && G.R.anytime(H.g, r.seat, r.move)) handle(r.seat, r.move); }, r.delay);
+    }
   }
   function schedule() {
     clearTimeout(timer);
     if (!isHost || !H || H.phase !== 'game' || !H.g) return;
     const g = H.g;
+    scheduleReactions(g);
     if (g.phase === 'trick') { timer = setTimeout(() => { const ev = G.R.advance(g); for (const e of ev) { const l = G.narrate(e, g, H.seats); if (l) feed(l); if (e.type === 'handend') sfx('reveal'); } publish(); }, 1700); return; }
     if (g.phase === 'hand') { if (H.online) timer = setTimeout(nextHand, 25000); return; }
     if (g.phase === 'over') return;
@@ -256,7 +333,7 @@ export function startTable(G) {
       timer = setTimeout(() => { const r = G.R.think(g, seat, lv, { bold: boldOf(S) }); if (r) handle(seat, r.move); }, a + Math.random() * (b - a));
     } else {
       // a human is thinking: after a while, a bot gives them a friendly nudge
-      const k = H.g.handNo + ':' + (g.played || g.board?.order || []).length + ':' + g.phase;
+      const k = G.turnKey ? G.turnKey(g) : H.g.handNo + ':' + (g.played || g.board?.order || []).length + ':' + g.phase;
       timer = setTimeout(() => {
         if (!H.g || H.g.turn !== seat) return;
         const bots = H.seats.map((x, i) => [x, i]).filter(([x]) => x.kind === 'bot');
@@ -264,7 +341,7 @@ export function startTable(G) {
       }, 22000);
     }
   }
-  function stop() { clearTimeout(timer); }
+  function stop() { clearTimeout(timer); clearTimeout(dlTimer); for (const k in reacts) { clearTimeout(reacts[k]); delete reacts[k]; } }
 
   // ================= RENDER =================
   function mySeat() { if (!V) return 0; const i = V.seats.findIndex((s) => s && s.kind === 'human' && s.pid === myPid); return i < 0 ? 0 : i; }
@@ -286,10 +363,11 @@ export function startTable(G) {
       <div class="tb-link"><input readonly value="${esc(link)}"><button class="btn sm" id="cp">Copy</button></div>
       <div class="tb-seats">${[0, 1, 2, 3].map((i) => {
         const s = V.seats[i];
-        const tm = i % 2 === me % 2 ? 'Your team' : 'Other team';
+        const tm = G.solo ? 'Seat ' + (i + 1) : i % 2 === me % 2 ? 'Your team' : 'Other team';
         return `<div class="tb-seat ${s ? 'full' : ''}" data-i="${i}"><span class="ts-team">${i === me ? 'You' : tm}</span><b>${s ? esc(s.name) : 'Open seat'}</b><small>${s ? (s.kind === 'bot' ? '🤖 bot' : '📱 player') : 'a bot sits here if nobody joins'}</small>${isHost && s && i !== 0 ? `<button class="x" data-kick="${i}">✕</button>` : ''}</div>`;
       }).join('')}</div>
-      <p class="tb-note">Partners sit across from each other: seats 1 & 3 vs. 2 & 4.${isHost ? ' Tap two seats to swap them.' : ''}</p>
+      ${G.rulesSummary ? `<div class="tb-house">${G.rulesSummary(V.opts || {})}</div>` : ''}
+      <p class="tb-note">${G.solo ? 'Every player for themselves. No partners at this cookout!' : 'Partners sit across from each other: seats 1 & 3 vs. 2 & 4.'}${isHost ? ' Tap two seats to swap them.' : ''}</p>
       ${isHost ? '<button class="btn big" id="deal">🃏 Deal! (bots fill empty seats)</button>' : '<p class="tb-wait">Waiting for the host to deal…</p>'}
       <button class="btn navy" id="lv">Leave</button>
     </div></div>`;
@@ -325,22 +403,24 @@ export function startTable(G) {
     const myTurn = g.turn === me && !['trick', 'hand', 'over'].includes(g.phase);
     // coach: on your turn, what would a strong player do and why
     let coach = '';
-    const key = `${g.handNo}:${g.phase}:${g.turn}:${(g.played || g.board?.order || []).length}:${(g.bids || []).join()}`;
+    const key = G.turnKey ? G.turnKey(g) : `${g.handNo}:${g.phase}:${g.turn}:${(g.played || g.board?.order || []).length}:${(g.bids || []).join()}`;
     if (key !== lastSeen) { lastSeen = key; coachMsg = ''; selected = null; if (myTurn) sfx('tick'); }
     const tip = myTurn ? G.R.think(g, me, 'hard') : null;
     if (coachMsg) coach = coachMsg;
     else if (myTurn && tip) coach = prefs.coach ? `<b>Coach says:</b> ${tip.why}` : `It's your turn. ${G.turnHint(g, me)} <button class="btn sm" id="hint">💡 Hint</button>`;
     else if (g.phase === 'trick' || g.phase === 'hand' || g.phase === 'over') coach = '';
-    else if (g.turn >= 0) coach = `Waiting on <b>${esc(seats[g.turn].name)}</b>…`;
+    const cx = G.coachLine ? G.coachLine(g, me, seats) : '';
+    if (cx && !coachMsg) coach = cx;
+    else if (coach) { /* keep */ } else if (g.turn >= 0) coach = `Waiting on <b>${esc(seats[g.turn].name)}</b>…`;
     const lastFeed = V.feed.length ? V.feed[V.feed.length - 1].t : '';
     const bub = V.bubble && Date.now() - V.bubble.at < 4500 ? V.bubble : null;
     const seatBox = (seat) => {
       const s = seats[seat], p = pos(seat, me);
       const img = s.img || s.av ? botFace(s) : `<span class="ini">${esc((s.name || '?')[0])}</span>`;
       const st = s.kind === 'bot' && STYLES[s.style] ? `<small class="sty">${STYLES[s.style].label}</small>` : '';
-      return `<div class="tb-p p${p} ${g.turn === seat ? 'turn' : ''} t${seat % 2}">
+      return `<div class="tb-p p${p} ${g.turn === seat ? 'turn' : ''} ${G.solo ? 'tsolo' : 't' + (seat % 2)}">
         ${bub && bub.seat === seat ? `<div class="tb-bub">${esc(bub.text)}</div>` : ''}
-        <div class="av">${img}</div><div class="nm">${esc(p === 0 ? 'You' : s.name)}${p === 2 ? ' <small>partner</small>' : ''}</div>
+        <div class="av">${img}</div><div class="nm">${esc(p === 0 ? 'You' : s.name)}${p === 2 && !G.solo ? ' <small>partner</small>' : ''}</div>
         <div class="inf">${G.seatInfo(g, seat)}</div>${p !== 0 && g.handNo === 1 && (g.played || g.board?.order || []).length < 2 ? st : ''}</div>`;
     };
     app.innerHTML = `<div class="tb-game">
@@ -357,8 +437,9 @@ export function startTable(G) {
       </div>
       <div class="tb-feed ${myTurn ? 'yt' : ''}">${myTurn ? '<b class="ytb">👉 YOUR TURN</b> ' : ''}${lastFeed ? esc(lastFeed) : ''}</div>
       <div class="tb-coach ${myTurn ? 'mine' : ''}">${G.coach.img ? `<img src="${G.coach.img}" alt="" onerror="this.outerHTML='<span class=ce>🧑🏾‍🏫</span>'">` : '<span class="ce">🧑🏾‍🏫</span>'}<div>${coach || '&nbsp;'}</div></div>
-      <div class="tb-hand" id="hand">${G.hand(g, me, { myTurn, selected, tip: prefs.coach && tip ? tip.move : null })}</div>
+      <div class="tb-hand" id="hand">${G.hand(g, me, { myTurn, selected, names: seats.map((x) => x.name), tip: prefs.coach && tip ? tip.move : null })}</div>
       ${g.phase === 'hand' || g.phase === 'over' ? summary(g, me) : ''}
+      ${sipCardHtml(me)}
     </div>`;
     $('#quit').onclick = () => { if (confirm('Leave this game?')) { if (T && !isHost) T.sendInput({ t: 'leave', pid: myPid }); location.href = location.pathname; } };
     $('#snd').onclick = () => { setSound(!soundOn()); game(); };
@@ -374,9 +455,10 @@ export function startTable(G) {
     const fm = myTurn && G.forced ? G.forced(g, me) : null;
     if (fm && autoKey !== key) {
       autoKey = key;
-      coachMsg = fm.pass ? "✊🏾 No bone fits, so you knock. The game does it for you." : 'Only one card you can play. Playing it for you…';
+      coachMsg = G.forcedMsg ? G.forcedMsg(fm, g) : fm.pass ? "✊🏾 No bone fits, so you knock. The game does it for you." : 'Only one card you can play. Playing it for you…';
       setTimeout(() => { if (V && V.g && V.g.turn === me) tryMove(fm); }, 1100);
     }
+    const so = $('#sipok'); if (so) so.onclick = () => { sipSeen = V.sip && V.sip.id; game(); };
     const nx = $('#nexthand');
     if (nx) nx.onclick = () => { if (isHost) nextHand(); else T.sendInput({ t: 'next', pid: myPid }); };
     const again = $('#again');
@@ -385,12 +467,23 @@ export function startTable(G) {
     if (bub) setTimeout(() => { if (V && V.bubble === bub) game(); }, 4600 - (Date.now() - bub.at));
   }
 
+  function sipCardHtml(me) {
+    const c0 = V.sip;
+    if (!V.sipOn || !c0 || sipSeen === c0.id || Date.now() - c0.id > 20000) return '';
+    const c = { ...c0, drink: c0.drink || [], water: c0.water || [] };
+    const mine = c.drink.includes(me), water = c.water.includes(me);
+    if (!mine && !water) return '';
+    if (sipBuzz !== c.id) { sipBuzz = c.id; try { navigator.vibrate && navigator.vibrate([60, 40, 120]); } catch (e) { /* */ } }
+    return `<div class="ph-sip tb-sip"><div class="sipc"><div class="sip-t">${esc(c.title)}</div>${c.line ? `<div class="sip-l">${esc(c.line)}</div>` : ''}
+      <div class="sip-who">${water ? "You've hit your limit: water or soda from here 💧" : esc(c.verb[0].toUpperCase() + c.verb.slice(1)) + '! 🥃 (Not drinking? Water counts 💧)'}</div>
+      <button class="btn big" id="sipok">🥂 Done</button><div class="sip-r">${esc(SIP_SHORT)}</div></div></div>`;
+  }
   function summary(g, me) {
     const over = g.phase === 'over' || (g.winner !== null && g.winner !== undefined && g.phase === 'hand');
-    const won = over && g.winner === me % 2;
+    const won = over && (G.solo ? g.winner === me : g.winner === me % 2);
     const sk = g.handNo + ':' + g.phase, fresh = sk !== handShown; handShown = sk;
     return `<div class="tb-sum ${fresh ? 'new' : ''}"><div class="tb-sumcard ${over ? (won ? 'won' : 'lost') : ''}">
-      ${over ? `<div class="big">${won ? '🏆 You won!' : '😤 They got you this time'}</div>` : ''}
+      ${over ? `<div class="big">${won ? '🏆 You won!' : G.solo ? `😤 ${esc(V.seats[g.winner]?.name || 'Somebody')} got you this time` : '😤 They got you this time'}</div>` : ''}
       ${G.handSummary(g, me, V.seats)}
       ${over ? `<div class="tb-sumbtns"><button class="btn big" id="${g.phase === 'over' ? 'again' : 'nexthand'}">${g.phase === 'over' ? '🔁 Play again' : 'See final score →'}</button><button class="btn navy" id="tohome">Menu</button></div>`
         : `<button class="btn big" id="nexthand">${isHost || !V.online ? 'Deal next hand →' : 'Ready for next hand →'}</button>`}

@@ -2,6 +2,7 @@
 // GENERATIONS — Phone controller
 // ============================================================
 import { applyWorld } from './world.js';
+import { SIP_SHORT } from './sipdata.js';
 import { createTransport } from './transport.js';
 import { GENERATIONS, genFromYear, uid, esc, money, $, LETTERS } from './util.js';
 import { renderAvatar, AVATAR_OPTIONS, randomAvatar } from './avatar.js';
@@ -138,7 +139,7 @@ function sendJoin() {
   sessionStorage.setItem('gen-joined', room);
   localStorage.setItem('gen-last', JSON.stringify({ room, pid, at: Date.now() }));
   saveProfile();
-  T.sendInput({ type: 'join', pid, audience: !!profile.audience, remote: !!profile.remote, name: profile.name, year: profile.year ? +profile.year : null, gen: profile.gen || genFromYear(profile.year), avatar: profile.avatar });
+  T.sendInput({ type: 'join', pid, audience: !!profile.audience, remote: !!profile.remote, name: profile.name, year: profile.year ? +profile.year : null, gen: profile.gen || genFromYear(profile.year), avatar: profile.avatar, side: profile.side || null, nodrink: !!profile.nodrink });
 }
 function saveProfile() {
   sessionStorage.setItem('gen-profile', JSON.stringify(profile));
@@ -179,13 +180,33 @@ function draw() {
   const keep = {};
   el.querySelectorAll('input[id],textarea[id]').forEach((x) => { if (x.type !== 'checkbox' && x.type !== 'range') keep[x.id] = x.value; });
   const focus = document.activeElement && document.activeElement.id;
-  setHTML(el, header() + coachStrip() + `<div class="ph-body">${body()}</div>` + captainBar() + reactBar() + (local.prefsOpen ? prefsSheet() : ''));
+  setHTML(el, header() + coachStrip() + `<div class="ph-body">${body()}</div>` + captainBar() + reactBar() + (local.prefsOpen ? prefsSheet() : '') + sipCard());
   // "your turn" nudge: buzz the phone + flash when an action shows up for you
   const act = !!el.querySelector('.ph-body .buzzer.live, .ph-body [data-act=answer]:not([disabled]), .ph-body [data-act=wq], .ph-body [data-act=lifeline], .ph-body [data-act=pickboard], .ph-body [data-act=spin], .ph-body [data-act=chgot], .ph-body [data-act=sisong], .ph-body [data-act=twsend], .ph-body [data-act=ttsend], .ph-body [data-act=fanswer], .ph-body [data-act=blitz], .ph-body [data-act=sguess]');
   if (act && !wasAct) { vib([70, 40, 70]); const b = el.querySelector('.ph-body'); if (b) { b.classList.remove('ping'); void b.offsetWidth; b.classList.add('ping'); } }
   wasAct = act;
   for (const [id, v] of Object.entries(keep)) { const x = document.getElementById(id); if (x && !x.value && v) x.value = v; }
   if (focus) { const x = document.getElementById(focus); if (x && document.activeElement !== x) { x.focus(); try { x.setSelectionRange(x.value.length, x.value.length); } catch (e) { /* */ } } }
+}
+
+// 🥃 Grown Folks: a drink card pops up on the phones it's meant for
+let sipBuzzed = null;
+function sipCard() {
+  const raw = S && S.settings && S.settings.sip && S.settings.sip.on ? S.sip : null;
+  if (!raw || local.sipSeen === raw.id) return '';
+  const c = { ...raw, drink: raw.drink || [], water: raw.water || [], hydrate: raw.hydrate || [], verb: raw.verb || 'take a sip' };
+  const mine = c.drink.includes(pid), water = c.water.includes(pid);
+  if (!c.honor && !mine && !water) return '';
+  if (sipBuzzed !== c.id) { sipBuzzed = c.id; vib([60, 40, 60, 40, 120]); }
+  const nodrink = profile.nodrink || water;
+  const what = c.honor ? (c.key === 'card' ? `If that's you: ${nodrink ? 'sip your water or soda 💧' : esc(c.verb) + ' 🥃'}` : '') : nodrink ? 'Sip your water or soda 💧' : `${esc(c.verb[0].toUpperCase() + c.verb.slice(1))}! 🥃`;
+  return `<div class="ph-sip"><div class="sipc"><div class="sip-t">${esc(c.title)}</div>
+    ${c.text ? `<div class="sip-x">${esc(c.text)}</div>` : ''}${c.line ? `<div class="sip-l">${esc(c.line)}</div>` : ''}
+    ${what ? `<div class="sip-who">${what}</div>` : ''}
+    ${c.hydrate.includes(pid) ? '<div class="sip-who" style="font-size:15px">💧 That\'s 3. Grab some water too!</div>' : ''}
+    <button class="btn big" data-act="sipdone">🥂 Done</button>
+    ${nodrink ? '' : '<button class="btn navy" data-act="sipwater">💧 Switch me to water tonight</button>'}
+    <div class="sip-r">${esc(SIP_SHORT)}</div></div></div>`;
 }
 
 const REACTS = ['👏🏾', '🔥', '😂', '🙌🏾', '😱', '🤦🏾', '💯', '🃏'];
@@ -230,6 +251,10 @@ function joinView() {
       <div class="sub">Rather not say? <button class="btn ghost" style="width:auto;padding:6px 10px;font-size:13px" data-act="pickgen">Pick my generation</button></div>
       ${profile.gen && !profile.year ? `<div class="sub" style="color:var(--gold)">Generation: ${GENERATIONS[profile.gen].label}</div>` : ''}
       <div id="genpick" class="hidden picker"><div class="opts-row" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${Object.values(GENERATIONS).map((g) => `<button class="tx" data-act="gen" data-gen="${g.key}">${g.icon} ${g.label}</button>`).join('')}</div></div>
+      <div class="field"><label>⚔️ For Battle of the Sexes, I'm on… <small>(optional)</small></label><div class="side-pick">
+        <button class="tx ${profile.side === 'fella' ? 'on' : ''}" data-act="side" data-v="fella">👨🏾 Team Fellas</button>
+        <button class="tx ${profile.side === 'lady' ? 'on' : ''}" data-act="side" data-v="lady">👩🏾 Team Ladies</button>
+        <button class="tx ${!profile.side ? 'on' : ''}" data-act="side" data-v="">Skip</button></div></div>
       <label class="sub" style="display:flex;gap:8px;align-items:center;justify-content:center"><input type="checkbox" id="j-aud" style="width:auto" ${profile.audience ? 'checked' : ''}> 👀 I'm just watching (Audience — no team)</label>
       <label class="sub" style="display:flex;gap:8px;align-items:center;justify-content:center"><input type="checkbox" id="j-remote" style="width:auto" ${profile.remote ? 'checked' : ''}> 🏠 I'm playing from somewhere else</label>
       <button class="btn big" data-act="step2">Next: My Avatar →</button>
@@ -312,6 +337,8 @@ function prefsSheet() {
     <div class="pf-row"><span>Text size</span><div>${opt('size', 'normal', 'Normal')}${opt('size', 'big', 'Big')}${opt('size', 'huge', 'Huge')}</div></div>
     <div class="pf-row"><span>Layout</span><div>${opt('layout', 'simple', '✨ Simple')}${opt('layout', 'full', '🎛️ Everything')}</div><small>Simple shows only what you need. Everything adds reactions & extras.</small></div>
     <div class="pf-row"><span>Buttons on</span><div>${opt('hand', 'right', '👉 Right')}${opt('hand', 'left', '👈 Left')}</div></div>
+    ${S && S.settings && S.settings.sip && S.settings.sip.on ? `<div class="pf-row"><span>🥃 Grown Folks</span><div><button class="pf-opt ${profile.nodrink ? 'on' : ''}" data-act="nodrink">${profile.nodrink ? '✓ ' : ''}💧 I'm not drinking tonight</button></div><small>Every sip becomes a sip of your water or soda. Still fun, still in the game.</small></div>` : ''}
+    <div class="pf-row"><span>⚔️ Battle of the Sexes</span><div><button class="pf-opt ${profile.side === 'fella' ? 'on' : ''}" data-act="side" data-v="fella">👨🏾 Fellas</button><button class="pf-opt ${profile.side === 'lady' ? 'on' : ''}" data-act="side" data-v="lady">👩🏾 Ladies</button><button class="pf-opt ${!profile.side ? 'on' : ''}" data-act="side" data-v="">Skip</button></div></div>
     <div class="pf-row"><span>Extras</span><div>${tog('tips', '“What\'s next” tips')}${tog('vib', 'Buzz my phone')}${tog('contrast', 'High contrast')}</div></div>
     <button class="btn big" data-act="prefsclose">Done</button>
     <button class="btn navy" data-act="editav" style="margin-top:8px">✏️ Change my avatar</button>
@@ -823,6 +850,14 @@ async function onClick(e) {
     case 'bigtext': bigText = !bigText; localStorage.setItem('gen-bigtext', bigText ? '1' : '0'); document.body.classList.toggle('bigtext', bigText); cache.delete(app()); draw(); break;
     case 'pickgen': $('#genpick').classList.toggle('hidden'); break;
     case 'gen': profile.gen = el.dataset.gen; profile.year = ''; cache.delete(app()); draw(); break;
+    case 'side': {
+      const nm = $('#j-name'); if (nm) profile.name = nm.value.trim();
+      const yr = $('#j-year'); if (yr && yr.value) profile.year = yr.value;
+      profile.side = v || null; saveProfile(); if (joined) send({ type: 'side', side: profile.side }); cache.delete(app()); draw(); break;
+    }
+    case 'sipdone': local.sipSeen = S.sip && S.sip.id; send({ type: 'sipdone' }); vib(30); draw(); break;
+    case 'sipwater': local.sipSeen = S.sip && S.sip.id; profile.nodrink = true; saveProfile(); send({ type: 'nodrink', on: true }); toast('💧 Water and soda from here on. Smart move!'); draw(); break;
+    case 'nodrink': profile.nodrink = !profile.nodrink; saveProfile(); send({ type: 'nodrink', on: profile.nodrink }); cache.delete(app()); draw(); break;
     case 'step2': {
       const code = ($('#j-room').value || '').toUpperCase();
       profile.name = ($('#j-name').value || '').trim();

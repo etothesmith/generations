@@ -17,7 +17,7 @@ const PHOTO = [
   { name: 'Pitmaster Pete', img: 'assets/cookout/guest_grill.webp' },
 ];
 // drawn characters (a brand-new face every time)
-const NAMES = ['Aunt Bev', 'Cousin Pookie', 'Deacon Jones', 'Uncle Junebug', 'Ms. Pat', 'Big Ant', 'Nae Nae', 'Lil Rodney', 'Auntie Pam', 'Cousin Dre', 'Sister Gloria', 'Uncle Clyde', 'Tiny', 'Peaches', 'Boo', 'Cousin Kiki', 'Unc Leroy', 'Mama Jean', 'Cousin Shay', 'Big Rob', 'Lil Tay', 'Mr. Willie', 'Miss Ruby', 'Coach T', 'Dee Dee', 'Brother Marcus', 'Auntie Vee', 'JJ', 'Cousin Man-Man', 'Granny Lou', 'Uncle Smitty', 'Keisha', 'Tyrone', 'Cousin Bree', 'Pop-Pop', 'Aunt Sharon', 'Lil Mike', 'Sweet Pea', 'Cousin Ronnie', 'Ms. Hattie'];
+const NAMES = ['Aunt Bev', 'Cousin Pookie', 'Deacon Jones', 'Uncle Junebug', 'Ms. Pat', 'Big Ant', 'Nae Nae', 'Lil Rodney', 'Auntie Pam', 'Cousin Dre', 'Sister Gloria', 'Uncle Clyde', 'Tiny', 'Peaches', 'Boo', 'Cousin Kiki', 'Unc Leroy', 'Mama Jean', 'Cousin Shay', 'Big Rob', 'Lil Tay', 'Mr. Willie', 'Miss Ruby', 'Coach T', 'Dee Dee', 'Brother Marcus', 'Auntie Vee', 'JJ', 'Cousin Man-Man', 'Granny Lou', 'Uncle Smitty', 'Keisha', 'Tyrone', 'Cousin Bree', 'Pop-Pop', 'Aunt Sharon', 'Lil Mike', 'Sweet Pea', 'Cousin Ronnie', 'Ms. Hattie', 'Uncle Bootsie', 'Aunt Lottie', 'Cousin Quan', 'Mr. Earl', 'Sis Bernice', 'Lil Jojo', 'Cousin Tweety', 'Deacon Floyd', 'Auntie Neecy', 'Big Ced', 'Ms. Odessa', 'Uncle Pete', 'Cousin Lala', 'Grandpa Otis', 'Tee Tee', 'Cousin Bam', 'Mama Pearl', 'Unc Reggie', 'Shonda', 'Lil Brother'];
 
 export const STYLES = {
   shark: { label: '🦈 plays to win', bold: 0.35, chat: 0.55, speed: [500, 1000] },
@@ -26,6 +26,8 @@ export const STYLES = {
   careful: { label: '🐢 plays it safe', bold: -0.5, chat: 0.3, speed: [900, 1700] },
   mouth: { label: '🗣️ all mouth', bold: 0.2, chat: 1, speed: [450, 950] },
   sweet: { label: '🍬 sweet as pie', bold: -0.15, chat: 0.6, speed: [650, 1200] },
+  oldschool: { label: '📻 old school', bold: 0.1, chat: 0.5, speed: [800, 1500] },
+  hype: { label: '📣 hype man', bold: 0.5, chat: 0.9, speed: [350, 800] },
 };
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -60,7 +62,21 @@ const COMMON = {
   oops: ['Ooh, that hurt', 'Whew. Next hand.', 'My bad, partner 😬', "Don't look at me like that"],
   nice: ['Okay partner, I SEE you! 🙌🏾', 'That\'s my partner!', 'Yes ma\'am / yes sir!', 'We cooking now 🔥'],
 };
+// more shared lines so a long night at the table doesn't repeat
+const MORE = {
+  start: ['Deal me in, I feel lucky tonight 🍀', "I got my lucky socks on. Y'all in trouble", "Whoever loses is on dish duty", 'Phones down, cards up!', "Let's see what you got, family", 'I came to win, not to socialize 😤', 'Put the gospel on low and let\'s go', "The table's HOT tonight 🔥", "Somebody say grace, 'cause y'all gonna need it", 'Same table, new victims 😂'],
+  nudge: ["We aging over here 👴🏾", 'The ice is melting, cuz 🧊', 'Should I come help you? 😂', 'Clock is ticking ⏰', 'Big Mama is falling asleep waiting', 'You writing a novel over there?', 'Ope, still thinking? 🤔'],
+  win: ['Put it on the family group chat 📱', 'I told y\'all at the door 😂', 'Champion of the cookout table 🏆', 'Next victim, step right up', "Don't be mad, be better 😎", 'I need a trophy for this', 'Somebody take a picture 📸'],
+  lose: ["I'll let you have that one", 'Rematch. Right now.', 'The cards were NOT with me tonight', 'Y\'all got lucky, and I want it on record', 'Okay okay, good game 🤝🏾', 'I demand a recount 😂', 'Next time it\'s personal'],
+  cut: ['Snatched it! ✂️', "Didn't see that coming, huh?", 'Mine now 😈', 'Chop chop!', 'Thank you very much 🙏🏾', 'Hold that L'],
+  set: ['Sit DOWN 😂', 'Set! Put that in the history books 📚', "That's what greed gets you", "Bid what you can take next time 😂", 'SETTTT! 🗣️'],
+  made: ['Right on the money 💰', 'Called it and took it', 'Like clockwork ⏰', "That's how you do it"],
+  bigbid: ["I'm feeling it tonight", 'Watch and learn 👀', 'Go big or go home!', "Y'all better keep up"],
+  boston: ['BOSTON! Clean sweep 🧹', 'Every. Single. Book. 😤', "Y'all ain't get NOTHING"],
+};
 const FLAVOR = {
+  oldschool: { start: ["Back in my day we played for real money 😂", 'Let me show you young folks how it\'s done'], win: ["Experience, baby. Experience."], lose: ['Kids these days got LUCKY'], nudge: ['In my day we played FAST'] },
+  hype: { start: ["LET'S GOOOO 📣", "IT'S GAME TIME Y'ALL"], win: ['AND THE CROWD GOES WILD 📣🔥'], lose: ['Respect, respect 🙌🏾'], cut: ['OHHHH! 📣'] },
   mouth: { start: ["I'mma talk trash the WHOLE game", 'Get your crying towels ready 😂'], win: ['Sit DOWN somewhere 😂', 'Put some respect on my name'] },
   sweet: { start: ['Have fun, babies 🥰', 'Good luck everybody!'], lose: ['Y\'all played so good! 🥰'], nudge: ['No rush, sugar ❤️'] },
   careful: { start: ['Slow and steady wins the race'] },
@@ -71,7 +87,7 @@ const SAID_KEY = 'tbl-said';
 function recent() { try { return JSON.parse(localStorage.getItem(SAID_KEY) || '[]'); } catch (e) { return []; } }
 /** A line nobody has heard recently (remembered across games). */
 export function lineFor(key, bot, gameLines = {}) {
-  const pool = [...(gameLines[key] || []), ...(COMMON[key] || []), ...((FLAVOR[bot && bot.style] || {})[key] || [])];
+  const pool = [...(gameLines[key] || []), ...(COMMON[key] || []), ...(MORE[key] || []), ...((FLAVOR[bot && bot.style] || {})[key] || [])];
   if (!pool.length) return null;
   const r = recent();
   const fresh = pool.filter((l) => !r.includes(l));

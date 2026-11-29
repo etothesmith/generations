@@ -20903,5 +20903,320 @@
   "acceptAlso": [],
   "culturalContext": "He was a player-coach for the Boston Celtics and won two more titles that way.",
   "needsReview": false
+ },
+ {
+  "id": "hh-001",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "'Henny' is slang for which cognac?",
+  "choices": [
+   "Hennessy",
+   "Hpnotiq",
+   "Hendrick's",
+   "Heineken"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Shouted out in more rap songs than anybody can count.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-002",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "A drink that tastes like a cocktail but has no alcohol is called a…",
+  "choices": [
+   "Mocktail",
+   "Spritzer",
+   "Shandy",
+   "Chaser"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Mocktails count in Sip Mode. Always.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-003",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "What's in an Arnold Palmer?",
+  "choices": [
+   "Iced tea and lemonade",
+   "Rum and Coke",
+   "Orange juice and soda",
+   "Sweet tea and milk"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "No alcohol at all, and a cookout classic.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-004",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "'Gin and Juice' (1994) was a hit for…",
+  "choices": [
+   "Snoop Doggy Dogg",
+   "Dr. Dre",
+   "Warren G",
+   "Ice Cube"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Laid back, with his mind on his money…",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-005",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "'Pass the Courvoisier' (2002) was a hit for which rapper?",
+  "choices": [
+   "Busta Rhymes",
+   "Ludacris",
+   "Nelly",
+   "Fabolous"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Featuring P. Diddy and Pharrell.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-006",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Which Jamie Foxx and T-Pain song (2008) told everybody to blame it on the alcohol?",
+  "choices": [
+   "'Blame It'",
+   "'Shots'",
+   "'Drunk in Love'",
+   "'Bartender'"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It spent weeks at No. 1 on the R&B charts.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-007",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "Which mogul became the face and partner of Cîroc vodka in 2007?",
+  "choices": [
+   "Sean 'Diddy' Combs",
+   "Jay-Z",
+   "50 Cent",
+   "Dr. Dre"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He turned it into one of the best-known vodkas in the country.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-008",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "Jay-Z's champagne brand, Armand de Brignac, is nicknamed…",
+  "choices": [
+   "Ace of Spades",
+   "Gold Bottle",
+   "The Black Card",
+   "Big Joker"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Named for the spade logo on the gold bottle.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-009",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "'Champagne Papi' is a nickname for which rapper?",
+  "choices": [
+   "Drake",
+   "Future",
+   "Rick Ross",
+   "Lil Wayne"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "His Instagram handle for years.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-010",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "Which crunk king is featured on LMFAO's 2009 party anthem 'Shots'?",
+  "choices": [
+   "Lil Jon",
+   "Ludacris",
+   "Pitbull",
+   "T-Pain"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "SHOTS! SHOTS! SHOTS! (In Sip Mode, sips count.)",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-011",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Kendrick Lamar's 'Swimming Pools (Drank)' (2012) is really a song about…",
+  "choices": [
+   "Peer pressure and the dangers of drinking",
+   "A pool party",
+   "Summer vacation",
+   "His first car"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It sounds like a party song, but it's a warning.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-012",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "Which cognac brand did Jay-Z help launch in 2012?",
+  "choices": [
+   "D'USSÉ",
+   "Rémy Martin",
+   "Courvoisier",
+   "Martell"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He later sold his stake back to Bacardi.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-013",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 500,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Uncle Nearest whiskey honors Nathan 'Nearest' Green, an enslaved man who taught whiskey-making to…",
+  "choices": [
+   "Jack Daniel",
+   "Jim Beam",
+   "Johnnie Walker",
+   "Elijah Craig"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He was Jack Daniel's first master distiller, and his story was nearly erased.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-014",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 500,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Who founded Uncle Nearest Premium Whiskey in 2017?",
+  "choices": [
+   "Fawn Weaver",
+   "Oprah Winfrey",
+   "Issa Rae",
+   "Tracee Ellis Ross"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It became one of the fastest-growing American whiskey brands.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-015",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 500,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "In the old saying, 'Liquor before beer…'",
+  "choices": [
+   "…you're in the clear",
+   "…you'll shed a tear",
+   "…the night is near",
+   "…stay right here"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "And 'beer before liquor, never been sicker.' Either way: drink water too 💧",
+  "needsReview": false,
+  "adult": true
  }
 ]

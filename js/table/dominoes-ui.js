@@ -195,6 +195,12 @@ export const DOMINOES = {
   },
   sound(e) { return e.type === 'play' ? (e.pts ? 'stamp' : 'tick') : e.type === 'knock' ? 'tock' : e.type === 'domino' ? 'airhorn' : e.type === 'blocked' ? 'crickets' : null; },
   lines: LINES,
+  sipKey(e) {
+    if (e.type === 'domino') { const t = 1 - (e.seat % 2); return { seats: [t, t + 2], key: 'domino', title: '🥃 They dominoed on you' }; }
+    if (e.type === 'blocked' && e.result.team !== null) { const t = 1 - e.result.team; return { seats: [t, t + 2], key: 'blocked', title: '🥃 Blocked! Most pips drinks' }; }
+    if (e.type === 'knock' && Math.random() < 0.35) return { seats: [e.seat], key: 'knock', title: '🥃 Knock knock' };
+    return null;
+  },
   talkKey(e) {
     if (e.type === 'play' && e.pts) return { seat: e.seat, key: 'score', n: e.pts, p: 0.8 };
     if (e.type === 'domino') return { seat: e.seat, key: 'domino' };
