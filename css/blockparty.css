@@ -390,3 +390,31 @@ body[data-world=royal] .phone .hint, body[data-world=royal] .phone p, body[data-
   .tour-imgs.n3 { grid-template-columns: repeat(3, 1fr); }
   .tour-big { font-size: 80px; }
 }
+
+/* ---------- hosting from a phone ---------- */
+#rotgate { display: none; }
+@media (orientation: portrait) and (max-width: 760px) {
+  body:not(.rot-ok) #rotgate { display: grid; position: fixed; inset: 0; z-index: 9999; place-items: center; padding: 20px; background: var(--world, #FFC23C); background-image: repeating-conic-gradient(from 0deg at 50% 40%, rgba(255,255,255,.16) 0 10deg, transparent 10deg 20deg); overflow: auto; }
+}
+.rg-card, .rg-card h2, .rg-card p, .rg-card small, .rg-card span { color: var(--ink); text-shadow: none; -webkit-text-stroke: 0; }
+.rg-card { background: var(--paper, #FFF6E3); border: 4px solid var(--ink); border-radius: 26px; box-shadow: 6px 8px 0 var(--ink); padding: 22px 20px; text-align: center; max-width: 380px; display: grid; gap: 12px; justify-items: center; }
+.rg-card h2 { font-family: var(--display); font-size: 30px; margin: 0; line-height: 1.05; }
+.rg-card p { margin: 0; font-weight: 700; font-size: 15px; line-height: 1.35; }
+.rg-phone { width: 74px; height: 74px; display: grid; place-items: center; font-size: 52px; animation: rgTurn 2.2s ease-in-out infinite; }
+@keyframes rgTurn { 0%, 25% { transform: rotate(0); } 50%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+.rg-code { background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 14px; display: grid; width: 100%; }
+.rg-code small { font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: 11px; }
+.rg-code b { font-family: var(--display); font-size: 44px; color: var(--acc, #D9480F); letter-spacing: .1em; line-height: 1.1; }
+.rg-code span { font-size: 12px; font-weight: 700; word-break: break-all; opacity: .8; }
+.rg-skip { background: none; border: 0; text-decoration: underline; font-weight: 800; color: var(--ink); opacity: .7; cursor: pointer; font-size: 13px; }
+
+/* phones held sideways: squeeze the TV lobby so nothing hides under the bottom bar */
+@media (max-height: 500px) {
+  .lobby-right .tagline, .lobby-right .fresh-meter + .hint { display: none; }
+  .lobby-right .logo.huge img { height: 13vh; }
+  .lobby-right { gap: .6vh; padding: 1vh 0; overflow: auto; }
+  .join-card { padding: 1.4vh 1.2vw; }
+  .join-card .qr { width: min(100%, 30vh); }
+  .join-card .code { font-size: clamp(30px, 4.4vw, 60px); }
+}
+.lobby .btn.ghost { background: var(--paper, #FFF6E3); color: var(--ink); }

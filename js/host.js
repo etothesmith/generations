@@ -97,6 +97,7 @@ async function boot() {
   E.publish();
   wireTvSocial('tv-' + code, '📺 The House');
   window.GEN = { engine: E, transport: T }; // handy for debugging in the browser console
+  rotateGate(code);
   if (SOLO) startSolo(code);
   else { const au = new URLSearchParams(location.search).get('auto'); if (au === '0' || au === '1') E.setSetting('autoHost', au === '1'); }
 
@@ -354,6 +355,32 @@ function showProgress(s) {
   else if (s.round === 2 && segs.length) { label = `Game ${Math.min(segIdx + 1, segs.length)} of ${segs.length}`; pct = (fmt === 'party' ? 0 : 45) + segIdx / segs.length * (fmt === 'party' ? 100 : 45); }
   else { label = 'Final Wager'; pct = 92; }
   return { label, pct: Math.round(pct), mins };
+}
+
+// Hosting on a phone held upright: the TV screen needs it sideways.
+function rotateGate(code) {
+  if (document.getElementById('rotgate')) return;
+  try { if (sessionStorage.getItem('gen-rot-ok')) document.body.classList.add('rot-ok'); } catch (e) { /* */ }
+  const url = joinUrl(code);
+  const g = document.createElement('div');
+  g.id = 'rotgate';
+  g.innerHTML = `<div class="rg-card">
+    <div class="rg-phone"><span>📱</span></div>
+    <h2>Turn your phone sideways</h2>
+    <p>This is the <b>TV screen</b> for the whole family. It's built wide, so hold your phone sideways. Even better: cast it to a TV.</p>
+    <button class="btn big" id="rg-go">🔄 Go sideways (full screen)</button>
+    <div class="rg-code"><small>Everybody joins with code</small><b>${esc(code)}</b><span>${esc(url.replace(/^https?:\/\//, ''))}</span></div>
+    <button class="btn navy sm" id="rg-copy">🔗 Copy the join link</button>
+    <button class="rg-skip" id="rg-skip">Show it upright anyway</button>
+  </div>`;
+  document.body.appendChild(g);
+  g.querySelector('#rg-go').onclick = async () => {
+    unlockAudio();
+    try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { /* */ }
+    try { await screen.orientation.lock('landscape'); } catch (e) { g.querySelector('h2').textContent = 'Turn your phone sideways 🔄'; g.querySelector('p').innerHTML = 'Your phone won\'t let us turn it for you. Turn on auto-rotate (swipe down from the top of the screen) and tip your phone on its side.'; }
+  };
+  g.querySelector('#rg-copy').onclick = (e) => { try { navigator.clipboard.writeText(url); e.target.textContent = '✅ Copied! Text it to the family'; } catch (x) { /* */ } };
+  g.querySelector('#rg-skip').onclick = () => { document.body.classList.add('rot-ok'); try { sessionStorage.setItem('gen-rot-ok', '1'); } catch (e) { /* */ } };
 }
 
 function joinUrl(code) {
