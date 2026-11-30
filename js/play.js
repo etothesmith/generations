@@ -646,7 +646,7 @@ function questionBody() {
     const label = local.buzzed ? 'BUZZED!' : (q.lockouts && q.lockouts[pid] > now ? 'TOO SOON!' : q.stage === 'open' ? 'BUZZ!' : 'WAIT…');
     return `${qBox(q)}<div class="buzz-say ${q.stage === 'open' ? 'go' : ''}">${q.steal ? (q.stage === 'open' ? '🔔 STEAL — BUZZ NOW!' : 'STEAL CHANCE — wait for it…') : q.stage === 'open' ? '🔔 BUZZ NOW!' : "✋ Read first — DON'T buzz yet"}</div>
       <button class="buzzer ${q.stage === 'open' && !locked ? 'live' : ''} ${local.buzzed ? 'won' : ''} ${locked && !local.buzzed && q.stage !== 'reading' ? 'locked' : ''} ${q.stage === 'reading' ? 'locked' : ''}" data-act="buzz">${label}</button>
-      ${timerBar(q.stage === 'open' ? q.timerEnd : 0, q.timerTotal)}`;
+      ${q.stage === 'reading' ? '<div class="sub">Buzzers open when this bar runs out 👇</div>' : ''}${timerBar(['open', 'reading'].includes(q.stage) ? q.timerEnd : 0, q.timerTotal)}`;
   }
   // bench (+ secret play-along)
   const myPod = t && q.podium[t.id];

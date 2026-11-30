@@ -88,7 +88,7 @@ export const SetupMixin = {
         return;
       case 'back': return this.setupBack();
       case 'pause': return this.togglePause();
-      case 'set': if (['format', 'boardSize', 'remixLength', 'answerTime', 'autoHost'].includes(m.k) && s.phase === 'lobby') this.setSetting(m.k, m.k === 'autoHost' ? !!m.v : m.v); return;
+      case 'set': if (['format', 'boardSize', 'remixLength', 'answerTime', 'pace', 'autoHost'].includes(m.k) && s.phase === 'lobby') this.setSetting(m.k, m.k === 'autoHost' ? !!m.v : m.v); return;
       case 'split': if (s.phase === 'teams') { this.setTeamMode(m.mode, +m.n || 2); this.formTeams(); } return;
     }
   },

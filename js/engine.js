@@ -120,7 +120,19 @@ function similar(a, b) {
   return lev(a, b) <= (long.length >= 7 ? 2 : long.length >= 4 ? 1 : 0);
 }
 const VALUES = [100, 200, 300, 400, 500];
-const readMs = (text) => Math.max(2500, Math.min(7000, 1600 + String(text).split(/\s+/).length * 220));
+// Show pace: how long everybody gets to READ (question + all the choices) before buzzers open,
+// and how long results stay up before the show moves on. Testers said it moved too fast, so Relaxed is the default.
+export const PACE = {
+  relaxed: { label: '🐢 Relaxed', perWord: 330, base: 2500, min: 5000, max: 16000, wait: 1.6, botBuzz: 1500 },
+  normal: { label: '🙂 Normal', perWord: 260, base: 2000, min: 3500, max: 11000, wait: 1.25, botBuzz: 700 },
+  quick: { label: '⚡ Quick', perWord: 220, base: 1600, min: 2500, max: 7000, wait: 1, botBuzz: 0 },
+};
+const paceOf = (k) => PACE[k] || PACE.relaxed;
+const readMs = (text, choices, pace) => {
+  const P = paceOf(pace);
+  const words = String(text).split(/\s+/).length + (choices || []).join(' ').split(/\s+/).filter(Boolean).length;
+  return Math.round(Math.max(P.min, Math.min(P.max, P.base + words * P.perWord)));
+};
 
 export class Engine {
   constructor(transport, bank, { onChange, onFx, extras }) {
@@ -138,7 +150,7 @@ export class Engine {
       players: {}, teams: [], teamMode: 'gen', teamCount: 2, canMerge: false,
       round: 0, controlTeam: null, board: null, remix: null, final: null,
       q: null, fx: null, categories: DEFAULT_CATS.slice(),
-      settings: { answerTime: 'relaxed', remixLength: 'short', theme: 'classic', playAlong: true, format: 'classic', remixOff: {}, autoHost: true, boardSize: 'quick', lineup: null },
+      settings: { pace: 'relaxed', answerTime: 'relaxed', remixLength: 'short', theme: 'classic', playAlong: true, format: 'classic', remixOff: {}, autoHost: true, boardSize: 'quick', lineup: null },
       season: null,
       stats: {},
       survey: null,
@@ -425,6 +437,7 @@ export class Engine {
     this.publish();
   }
   setSetting(k, v) { this.s.settings[k] = v; this.publish(); }
+  pace() { return paceOf(this.s.settings.pace); }
   answerMs() { return ANSWER_TIMES[this.s.settings.answerTime] || TIMES.answer; }
   stat(pid) { return (this.s.stats[pid] = this.s.stats[pid] || { correct: 0, crossovers: 0, steals: 0, points: 0 }); }
 
@@ -531,7 +544,7 @@ export class Engine {
       this.fx('dailydouble', { team });
     } else {
       // "Ready?" card: show who's at the podium BEFORE the question appears
-      q.stage = 'ready'; q.ready = {}; q.readMs = readMs(full.prompt);
+      q.stage = 'ready'; q.ready = {}; q.readMs = readMs(full.prompt, q.choices, this.s.settings.pace);
       this.setTimer(TIMES.ready);
     }
     this.publish();

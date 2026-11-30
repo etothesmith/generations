@@ -116,7 +116,7 @@ export const AutoHostMixin = {
         if (q.type === 'family_survey') break;
         for (const [tid, pid] of podBots) if (q.eligible.includes(tid)) {
           const sk = s.players[pid].skill;
-          if (Math.random() < 0.25 + sk * 0.6) this.botLater('buzz' + pid, 900 + Math.random() * 3600 * (1.3 - sk), () => say({ type: 'buzz', pid, t: this.now() }));
+          if (Math.random() < 0.25 + sk * 0.6) this.botLater('buzz' + pid, 900 + this.pace().botBuzz + Math.random() * 3600 * (1.3 - sk), () => say({ type: 'buzz', pid, t: this.now() }));
         }
         break;
       case 'answering':
@@ -189,7 +189,7 @@ export const AutoHostMixin = {
       const pending = s.setup.step === 'beef' && (s.beefs || []).some((b) => b.status === 'pending');
       const sigL = 'L|' + s.setup.step + '|' + pr.done + '/' + pr.n + '|' + pending;
       if (sigL !== this.ahSig) { this.ahSig = sigL; this.ahSince = this.now(); }
-      if (pr.n && pr.done >= pr.n && !pending && this.now() - this.ahSince > 3500) { this.ahSince = this.now() + 60000; this.setupNext(); }
+      if (pr.n && pr.done >= pr.n && !pending && this.now() - this.ahSince > 3500 * this.pace().wait) { this.ahSince = this.now() + 60000; this.setupNext(); }
       return;
     }
     if (['lobby', 'teams', 'champion'].includes(s.phase)) return;
@@ -198,7 +198,8 @@ export const AutoHostMixin = {
     if (sig !== this.ahSig) { this.ahSig = sig; this.ahSince = now; }
     const idle = now - this.ahSince;
     const timerRunning = (q && q.timerEnd && q.timerEnd > now) || (s.final && s.final.timerEnd && s.final.timerEnd > now);
-    const after = (ms, fn) => { if (idle >= ms) { this.ahSince = now + 60000; fn(); } };
+    const W = this.pace().wait;
+    const after = (ms0, fn) => { const ms = ms0 === 14000 || ms0 === 25000 ? ms0 : ms0 * W; if (idle >= ms) { this.ahSince = now + 60000; fn(); } };
 
     if (s.phase === 'segment') return after(4000, () => this.next());
     if (s.phase === 'round_end') return after(6500, () => this.next());

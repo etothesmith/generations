@@ -56,12 +56,15 @@ function menu() {
       <label class="qp-l">Your name <input id="nm" maxlength="14" value="${esc(prefs.name || '')}" placeholder="Your name"></label>
       <div class="qp-l">How tough is the family?</div>
       <div class="qp-lv">${Object.entries(LEVELS).map(([k, v]) => `<button class="chip ${k === lv ? 'on' : ''}" data-lv="${k}">${v.label}</button>`).join('')}</div>
+      <div class="qp-l">Reading time</div>
+      <div class="qp-lv">${[['relaxed', '🐢 Relaxed'], ['normal', '🙂 Normal'], ['quick', '⚡ Quick']].map(([k, l]) => `<button class="chip ${k === (prefs.pace || 'relaxed') ? 'on' : ''}" data-pace="${k}">${l}</button>`).join('')}</div>
       <div class="qp-how"><b>How it works:</b> everybody answers every question at once. Right answers score; the fastest right answer gets a ⚡ bonus. Three rounds: <b>The Board → Lightning → Final Wager</b>.</div>
       <button class="btn big" id="go">▶️ Let's Play</button>
     </div>
     <div class="qp-more"><a href="solo.html">🎬 Full show solo (TV + phone)</a><a href="learn.html">🎓 Practice by topic</a></div>
   </div>`;
   app.querySelectorAll('[data-lv]').forEach((b) => (b.onclick = () => { prefs.level = b.dataset.lv; save(); menu(); }));
+  app.querySelectorAll('[data-pace]').forEach((b) => (b.onclick = () => { prefs.pace = b.dataset.pace; save(); menu(); }));
   $('#go').onclick = () => { unlockAudio(); prefs.name = $('#nm').value.trim() || 'You'; save(); start(); };
 }
 const save = () => { try { localStorage.setItem('qp-prefs', JSON.stringify(prefs)); } catch (e) { /* */ } };
@@ -95,7 +98,7 @@ function intro(k, title, line, next) {
   clearAll(); world(k === 'ROUND 1' ? 'board' : k === 'ROUND 2' ? 'lightning' : 'final'); sfx('whoosh');
   app.innerHTML = `<div class="qp-intro"><div class="qp-k">${k}</div><h1>${title}</h1><p>${line}</p><button class="btn big" id="nx">Ready →</button></div>`;
   $('#nx').onclick = next;
-  timer = setTimeout(next, 6000);
+  timer = setTimeout(next, 6000 * ({ relaxed: 1.6, normal: 1.25, quick: 1 }[prefs.pace || 'relaxed']));
 }
 
 // ---------------- top bar ----------------
@@ -165,29 +168,35 @@ function ask(q, o) {
   }
   const n = P.players.length, secs = o.secs;
   const ans = new Array(n).fill(null), at = new Array(n).fill(null);
-  const t0 = Date.now();
+  // everybody gets to READ the question and the choices before answers unlock (testers said it went too fast)
+  const PACE = { relaxed: [330, 2500, 4500, 14000, 14000], normal: [260, 2000, 3000, 10000, 9000], quick: [200, 1400, 2000, 6000, 6000] }[prefs.pace || 'relaxed'];
+  const words = (q.prompt + ' ' + q.choices.join(' ')).split(/\s+/).length;
+  const readMs = Math.round(Math.max(PACE[2], Math.min(PACE[3], PACE[1] + words * PACE[0])) * (o.speedBonus ? 0.7 : 1));
+  let reading = true, first = true;
+  const t0 = Date.now() + readMs;
   let done = false;
   const correct = LET.indexOf(q.answer);
   const plans = P.players.map((p) => (p.me ? null : botAnswer(p, q, secs)));
   const render = (res, say) => {
     app.innerHTML = `${topbar(o.label)}${chips({ locked: ans.map((x) => x !== null), res, say })}
-      <div class="qp-q"><div class="qp-cat-tag">${esc(q.category)}${o.value ? ` · ${o.value}` : ''}${o.wagerNote || ''}</div>
+      <div class="qp-q ${first ? '' : 'still'}"><div class="qp-cat-tag">${esc(q.category)}${o.value ? ` · ${o.value}` : ''}${o.wagerNote || ''}</div>
         <div class="qp-prompt">${esc(q.prompt)}</div>
-        ${res ? '' : `<div class="qp-timer"><i style="animation-duration:${secs}s"></i></div>`}
+        ${res ? '' : reading ? `<div class="qp-read">👀 Read it… answers unlock in a sec</div><div class="qp-timer read"><i style="animation-duration:${readMs}ms;animation-delay:-${Math.max(0, readMs - (t0 - Date.now()))}ms"></i></div>` : `<div class="qp-timer"><i style="animation-duration:${secs}s;animation-delay:-${Math.max(0, Date.now() - t0)}ms"></i></div>`}
       </div>
-      <div class="qp-opts">${q.choices.map((c, k) => `<button class="qp-opt o${k} ${res ? (k === correct ? 'right' : ans[0] === k ? 'wrong' : 'dim') : ans[0] === k ? 'mine' : ''}" data-k="${k}" ${res || ans[0] !== null ? 'disabled' : ''}><span class="L">${LET[k]}</span>${esc(c)}</button>`).join('')}</div>
+      <div class="qp-opts">${q.choices.map((c, k) => `<button class="qp-opt o${k} ${res ? (k === correct ? 'right' : ans[0] === k ? 'wrong' : 'dim') : ans[0] === k ? 'mine' : ''}" data-k="${k}" ${res || reading || ans[0] !== null ? 'disabled' : ''}><span class="L">${LET[k]}</span>${esc(c)}</button>`).join('')}</div>
       ${res && q.culturalContext ? `<div class="qp-ctx">💡 ${esc(q.culturalContext)}</div>` : ''}
-      ${res ? '<button class="btn big qp-next" id="nx">Next →</button>' : ''}`;
+      ${res ? `<button class="btn big qp-next" id="nx"><i class="qp-auto" style="animation-duration:${o.autoMs || 0}ms"></i><span>Next →</span></button><div class="qp-stay">Tap anywhere to stay on this screen</div>` : ''}`;
+    first = false;
     bindTop();
     if (!res) app.querySelectorAll('.qp-opt').forEach((b) => (b.onclick = () => {
-      if (ans[0] !== null) return; ans[0] = +b.dataset.k; at[0] = Date.now() - t0; sfx('tick');
+      if (ans[0] !== null || reading) return; ans[0] = +b.dataset.k; at[0] = Date.now() - t0; sfx('tick');
       // no waiting around: once you've answered, the bots who are still thinking lock in fast
       plans.forEach((pl, i) => { if (pl && ans[i] === null) setTimeout(() => { if (done || ans[i] !== null) return; ans[i] = pl.ans; at[i] = Date.now() - t0; render(); check(); }, 300 + Math.random() * 1300); });
       render(); check();
     }));
   };
   // bots
-  plans.forEach((pl, i) => { if (pl) setTimeout(() => { if (done || ans[i] !== null) return; ans[i] = pl.ans; at[i] = pl.t; render(); check(); }, pl.t); });
+  plans.forEach((pl, i) => { if (pl) setTimeout(() => { if (done || ans[i] !== null) return; ans[i] = pl.ans; at[i] = pl.t; render(); check(); }, readMs + pl.t); });
   const check = () => { if (!done && ans.every((x) => x !== null)) finish(); };
   const finish = () => {
     if (done) return; done = true; clearAll();
@@ -206,12 +215,16 @@ function ask(q, o) {
     render(res, say);
     const fastMsg = fastest >= 0 ? (fastest === 0 ? '⚡ You were fastest!' : `⚡ ${P.players[fastest].name} was fastest`) : 'Nobody got it!';
     const tag = document.createElement('div'); tag.className = 'qp-fast'; tag.textContent = o.wagers ? '' : fastMsg; if (!o.wagers) app.querySelector('.qp-q').appendChild(tag);
-    const go = () => { clearAll(); o.after(); };
-    $('#nx').onclick = go;
-    timer = setTimeout(go, q.culturalContext ? 7000 : 4500);
+    const go = () => { app.onclick = null; clearAll(); o.after(); };
+    // results stay up long enough to actually read them; tap anywhere to keep them up
+    const autoMs = (q.culturalContext ? 11000 : 7000) * ({ relaxed: 1.6, normal: 1.25, quick: 1 }[prefs.pace || 'relaxed']);
+    const bar = app.querySelector('.qp-auto'); if (bar) bar.style.animationDuration = autoMs + 'ms';
+    $('#nx').onclick = (e) => { e.stopPropagation(); go(); };
+    app.onclick = (e) => { if (e.target.closest('#nx') || e.target.closest('.qp-top, .tb-home, button')) return; clearTimeout(timer); app.classList.add('qp-held'); const st = app.querySelector('.qp-stay'); if (st) st.textContent = 'Take your time. Tap Next when you\'re ready'; };
+    timer = setTimeout(go, autoMs);
   };
   render();
-  timer = setTimeout(() => { for (let i = 0; i < n; i++) if (ans[i] === null) { ans[i] = -1; at[i] = Infinity; } finish(); }, secs * 1000);
+  timer = setTimeout(() => { reading = false; sfx('tick'); render(); timer = setTimeout(() => { for (let i = 0; i < n; i++) if (ans[i] === null) { ans[i] = -1; at[i] = Infinity; } finish(); }, secs * 1000); }, readMs);
 }
 
 // ---------------- round 2: lightning ----------------
@@ -268,7 +281,7 @@ function confetti() {
   c.innerHTML = Array.from({ length: 60 }, (_, i) => `<i style="left:${Math.random() * 100}%;animation-delay:${Math.random() * 1.5}s;background:${['#FF3D8B', '#14B8A6', '#7B4DFF', '#19C26B', '#fff'][i % 5]}"></i>`).join('');
   app.appendChild(c);
 }
-function clearAll() { clearTimeout(timer); clearInterval(tick); }
+function clearAll() { clearTimeout(timer); clearInterval(tick); if (app) { app.onclick = null; app.classList.remove("qp-held"); } }
 
 window.QP = { get P() { return P; } };
 load();

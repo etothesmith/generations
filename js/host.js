@@ -479,6 +479,9 @@ function viewJoinStep(s) {
           <button class="cat-toggle cust" data-act="lobbyopen">${lobbyOpen ? '✓ Done' : '⚙️ Customize the show'}</button>
         </div>
         <div class="grp" style="flex-basis:100%"><span>Teams</span>${splitChips(s, 'mode')}</div>
+        <div class="grp"><span>Show pace</span><div class="seg">
+            ${[['relaxed', '🐢 Relaxed (more reading time)'], ['normal', '🙂 Normal'], ['quick', '⚡ Quick']].map(([k, l]) => `<button data-act="set" data-k="pace" data-v="${k}" class="${(s.settings.pace || 'relaxed') === k ? 'on' : ''}">${l}</button>`).join('')}
+          </div></div>
         <div class="grp"><span>Answer time</span><div class="seg">
             ${[['quick', 'Quick 10s'], ['relaxed', 'Relaxed 15s'], ['family', 'Grandma-Friendly 20s']].map(([k, l]) => `<button data-act="set" data-k="answerTime" data-v="${k}" class="${s.settings.answerTime === k ? 'on' : ''}">${l}</button>`).join('')}
           </div></div>

@@ -21,6 +21,7 @@ One screen (TV or laptop) runs the show. Everybody else plays on their own phone
 
 **Made for every generation:**
 - **Generation Crossover Bonus:** many questions are tagged for one generation (👑 OGs, 📻 Gen X, 📱 Millennials, ⚡ Gen Z). If someone from a *different* generation gets it right, their team earns +50% extra. Teens who know Motown and grandmas who know Doc McStuffins get celebrated.
+- **Show pace** (added after tester feedback): 🐢 Relaxed (default), 🙂 Normal or ⚡ Quick. Pace sets how long everyone gets to read the question *and all four choices* before buzzers open. Relaxed gives about a third of a second per word, 5 to 16 seconds total. Phones show a bar counting down to BUZZ. Pace also sets how long results stay on screen before Auto-Host moves on (Relaxed is about 60% longer) and how quickly practice bots buzz. Quick Play has the same Reading time choice. Its answers unlock after the reading bar, and results stay up until you tap Next or the bar fills. Tap anywhere to hold a result on screen.
 - **Answer time:** Quick 10s, Relaxed 15s, or Grandma-Friendly 20s. Steals get half that time.
 - **Remix length:** Short, Normal or Long Round 2.
 - **Shuffled answers:** choices come up in a new order every game, so nobody learns "it's always A."
