@@ -27,6 +27,14 @@ const pos = (seat, me) => (seat - me + 4) % 4; // 0 me (bottom), 1 left, 2 top (
 export function startTable(G) {
   const app = $('#app');
   const qs = new URLSearchParams(location.search);
+  if (qs.get('event')) sessionStorage.setItem('fn-event', qs.get('event').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4));
+  // played inside a Party Room / Weekend: the result counts for the party, with a way back
+  function fnResult(won, g) {
+    const ev = sessionStorage.getItem('fn-event'); if (!ev) return '';
+    const k = 'fn-res-' + G.id + ':' + (g.handNo || 0) + ':' + (g.scores || []).join(',');
+    try { if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); const L = JSON.parse(localStorage.getItem('fn-results') || '[]'); L.push({ event: ev, game: G.id, won: !!won, rid: k, at: Date.now() }); localStorage.setItem('fn-results', JSON.stringify(L.slice(-20))); } } catch (e) { /* storage blocked */ }
+    return `<a class="btn" href="guest.html?e=${ev}${/[?&]demo\b/.test(location.search) ? '&demo' : ''}" style="display:block;margin:8px 0">🎉 Back to the party ${won ? '(+40 for the win)' : '(+15 for playing)'}</a>`;
+  }
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('tbl-' + k) || 'null'); localStorage.setItem('tbl-' + k, JSON.stringify(v)); } catch (e) { return null; } return v; };
   const prefs = Object.assign({ name: '', level: 'medium', coach: true, opts: {} }, store(G.id + '-prefs2') || {});
   for (const o of G.options) if (prefs.opts[o.key] === undefined) prefs.opts[o.key] = o.def;
@@ -485,6 +493,7 @@ export function startTable(G) {
     return `<div class="tb-sum ${fresh ? 'new' : ''}"><div class="tb-sumcard ${over ? (won ? 'won' : 'lost') : ''}">
       ${over ? `<div class="big">${won ? '🏆 You won!' : G.solo ? `😤 ${esc(V.seats[g.winner]?.name || 'Somebody')} got you this time` : '😤 They got you this time'}</div>` : ''}
       ${G.handSummary(g, me, V.seats)}
+      ${over ? fnResult(won, g) : ''}
       ${over ? `<div class="tb-sumbtns"><button class="btn big" id="${g.phase === 'over' ? 'again' : 'nexthand'}">${g.phase === 'over' ? '🔁 Play again' : 'See final score →'}</button><button class="btn navy" id="tohome">Menu</button></div>`
         : `<button class="btn big" id="nexthand">${isHost || !V.online ? 'Deal next hand →' : 'Ready for next hand →'}</button>`}
     </div></div>`;

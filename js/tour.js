@@ -4,8 +4,14 @@
 // Swipe, tap the arrows, or use the keyboard.
 // ============================================================
 const SLIDES = [
-  { k: 'WELCOME', title: 'Welcome to GENERATIONS', world: '#FFC23C', img: ['assets/tour/tv_question.webp'],
-    pts: ['A family game show about Black culture & history, plus a whole card table.', 'Every generation gets questions from its own era, so Big Mama and the grandkids can both win.', 'This tour takes about a minute. Swipe or tap → to go on.'] },
+  { k: 'WELCOME', title: 'Welcome to The Function', world: '#FFC23C', img: ['assets/tour/fn_door.webp'],
+    pts: ['One app for <b>🎮 Game Night</b>, a <b>🎉 Party Room</b> or a whole <b>🏕️ Weekend</b>. Pick your version, name it, tap Start.', 'Phones join by scanning a code. <b>No app, no account.</b> Just a name.', 'This tour takes about a minute. Swipe or tap → to go on.'] },
+  { k: 'PARTY ROOM', title: 'Keep the whole party playing', world: '#FF3D8B', img: ['assets/tour/fn_party_tv.webp', 'assets/tour/fn_party_ph.webp'],
+    pts: ['📸 <b>Missions</b> all night: photo, talk-to-somebody and in-person ones. The room votes 👍🏾.', '🕵🏾 <b>Undercover Cousin:</b> everybody gets a secret mission on somebody else. They confirm when you get them.', '⚡ The host drops <b>flash quizzes, hot-take polls and pop-ups</b> (Soul Train line, toast time) on every phone.', '🏆 Awards and a <b>📖 Yearbook</b> at the end.'], cta: [['index.html', '🎉 Start a Party Room']] },
+  { k: 'THE WEEKEND', title: 'Friday to Sunday, one app', world: '#2FA8FF', img: ['assets/tour/fn_weekend_tv.webp'],
+    pts: ['📅 The schedule, daily themes and announcements on every phone.', '🛏️ Rooms, 🍽️ meals, 🚗 rides and 📝 sign-ups (who\'s bringing the ice?).', '🏆 A <b>Family Cup</b> between branches all weekend, plus 🏅 brackets for Spades, Dominoes and Cookout.', '🎙️ <b>Story Booth:</b> the kids interview the elders, and Sunday\'s finale asks "Who told this story?"'], cta: [['index.html', '🏕️ Plan a Weekend']] },
+  { k: 'GAME NIGHT', title: 'GENERATIONS: the game show', world: '#FFC23C', img: ['assets/tour/tv_question.webp'],
+    pts: ['A family game show about Black culture & history, plus a whole card table.', 'Every generation gets questions from its own era, so Big Mama and the grandkids can both win.', 'It runs inside Game Night, and as a pop-up in the Party Room and The Weekend.'] },
   { k: 'THE SHOW', title: 'One TV, everybody\'s phones', world: '#FF7A1A', img: ['assets/tour/tv_lobby.webp', 'assets/tour/ph_warm.webp'],
     pts: ['Put the show on a TV or laptop and tap <b>Host</b>.', 'Everybody scans the code with their phone. <b>No app to download.</b>', 'The first person in is the <b>👑 Captain</b> and runs the show from their phone.', 'Turn on <b>🎮 The game runs itself</b>, and the host gets to play too.'] },
   { k: 'SETUP', title: 'Set it up together', world: '#14B8A6', img: ['assets/tour/ph_warm.webp'],

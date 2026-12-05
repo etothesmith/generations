@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GENERATIONS — The Family Game Show</title>
+<title>The Function: game night, the party, the whole weekend</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="GENERATIONS — The Family Game Show">
-<meta property="og:description" content="Black culture &amp; history trivia, hot takes, charades and more. TV is the stage, phones are the buzzers. Free.">
+<meta property="og:title" content="The Function: game night, the party, the whole weekend">
+<meta property="og:description" content="Run game night, a party or a whole family weekend from one app. The GENERATIONS game show, card tables, missions, photo wall, brackets and a yearbook. Free.">
 <meta property="og:image" content="https://etothesmith.github.io/generations/assets/share_card.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFC23C">
@@ -16,29 +16,40 @@
 </head>
 <body>
 <div class="stage-bg"><div class="floor"></div></div>
-<div class="landing entry">
-  <div class="s2-ribbon">NEW SEASON</div>
-  <div class="logo huge" id="logo">GENERATIONS <span class="s2">SEASON 2</span></div>
-  <div class="bp-title">☀️ The Block Party Edition</div>
-  <button class="tour-btn" id="tourbtn">🗺️ Take the Tour <small>1 minute: see every game first</small></button>
-  <div class="tagline">The Family Game Show · Culture · History · Generations</div>
-  <div class="entry-cards">
-    <form class="entry-card join" id="joinForm" autocomplete="off">
-      <div class="ec-k">📱 PLAYING?</div>
-      <h2>Join a Game</h2>
-      <p>Type the 4-letter code on the TV<br>(or just scan its QR code).</p>
-      <input id="code" maxlength="4" placeholder="CODE" aria-label="Room code" autocapitalize="characters" spellcheck="false">
-      <button class="btn big red" type="submit">Join →</button>
-    </form>
-    <div class="entry-card host">
-      <div class="ec-k">📺 ON THE TV OR LAPTOP</div>
-      <h2>Host a Game</h2>
-      <p>Who's running the show?</p>
-      <label class="ec-opt"><input type="radio" name="mode" value="1" checked><span><b>🎮 The game runs itself</b><small>Auto-Host. Everybody plays — even you. Recommended.</small></span></label>
-      <label class="ec-opt"><input type="radio" name="mode" value="0"><span><b>🎙️ I'll host it</b><small>You press the buttons and judge answers (you don't play).</small></span></label>
-      <button class="btn big" id="hostBtn">Start a Room →</button>
+<div class="landing entry fn-door">
+  <div class="fn-door-logo">THE FUNCTION</div>
+  <div class="fn-door-sub">Game night. The party. The whole weekend. One app.</div>
+  <button class="tour-btn" id="tourbtn">🗺️ Take the Tour <small>1 minute: see it all first</small></button>
+  <div id="resume"></div>
+  <h2 class="fn-door-h">Pick your version</h2>
+  <div class="fn-versions">
+    <button class="fn-v" data-mode="night" style="--c:#FF6B35"><span class="e">🎮</span><b>Game Night</b><small>One evening, everybody playing. The GENERATIONS game show plus Spades, Bid Whist, Dominoes and Cookout.</small></button>
+    <button class="fn-v" data-mode="party" style="--c:#FF3D8B"><span class="e">🎉</span><b>Party Room</b><small>Hosting a gathering? Check-in at the door, missions and secret missions, a photo wall, pop-up games and awards.</small></button>
+    <button class="fn-v" data-mode="weekend" style="--c:#2FA8FF"><span class="e">🏕️</span><b>The Weekend</b><small>Friday to Sunday from one app: schedule, rooms, meals and rides, a Family Cup, brackets, Story Booth and a yearbook.</small></button>
+  </div>
+  <div class="fn-sheet hidden" id="sheet">
+    <div class="fn-sheet-in">
+      <div class="fn-sheet-k" id="sheetK"></div>
+      <label class="fn-lbl">Name it <small>(optional)</small><input id="ename" maxlength="40" placeholder="Big Mama's 80th, Smith Reunion 2027…"></label>
+      <details class="fn-more" id="moreNight"><summary>More options</summary>
+        <label class="ec-opt"><input type="radio" name="mode" value="1" checked><span><b>🎮 The game runs itself</b><small>Auto-Host. Everybody plays, even you.</small></span></label>
+        <label class="ec-opt"><input type="radio" name="mode" value="0"><span><b>🎙️ I'll host it</b><small>You press the buttons and judge answers.</small></span></label>
+      </details>
+      <details class="fn-more" id="moreParty"><summary>More options</summary>
+        <label class="fn-lbl">Sides or family branches <small>(one per line, leave blank for everybody-for-themselves)</small><textarea id="sides" rows="3" placeholder="The Johnsons&#10;The Smiths"></textarea></label>
+        <p class="fn-small">You can change all of this later from the Host controls.</p>
+      </details>
+      <button class="btn big" id="go">Start →</button>
+      <p class="fn-small" id="where"></p>
+      <button class="fn-x" id="sheetX">Cancel</button>
     </div>
   </div>
+  <form class="fn-joinbar" id="joinForm" autocomplete="off">
+    <span>📱 Joining? Type the code on the TV</span>
+    <input id="code" maxlength="4" placeholder="CODE" aria-label="Room code" autocapitalize="characters" spellcheck="false">
+    <button class="btn red" type="submit">Join →</button>
+  </form>
+  <h2 class="fn-door-h sm">Play now: GENERATIONS & the card tables</h2>
   <div class="whats-new"><b>NEW THIS SEASON</b>
     <span>🗳️ Everybody picks the games</span><span>🥊 Settle a Beef</span><span>👑 Captain runs it from a phone</span><span>📋 Warm-Up survey</span><span>🎨 Every game has its own color</span><span>⚙️ Set up your phone your way</span><span>♠️ Spades, 🃏 Bid Whist & 🁫 Dominoes lessons</span><span>🚗 Rides & Car Culture</span><span>⚡ Quick Play vs. bots</span><span>⚔️ Battle of the Sexes</span><span>🥃 Grown Folks Sip Mode (21+)</span><span>🍔 Cookout: the card game with YOUR house rules</span>
   </div>
@@ -57,16 +68,44 @@
   </div>
 </div>
 <script>
-  document.getElementById('joinForm').onsubmit = (e) => {
+  const $ = (id) => document.getElementById(id);
+  const demo = /[?&]demo\b/.test(location.search) ? '&demo' : '';
+  let pick = null;
+  const narrow = () => Math.min(innerWidth, innerHeight) < 600;
+  $('joinForm').onsubmit = (e) => {
     e.preventDefault();
-    const c = (document.getElementById('code').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-    location.href = 'play.html' + (c ? '?room=' + encodeURIComponent(c) : '');
+    const c = ($('code').value || '').trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+    location.href = c ? 'guest.html?e=' + encodeURIComponent(c) + demo : 'play.html';
   };
-  document.getElementById('code').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase(); });
-  document.getElementById('hostBtn').onclick = () => {
-    const v = document.querySelector('input[name=mode]:checked').value;
-    location.href = 'host.html?auto=' + v;
+  $('code').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase(); });
+  const T = { night: '🎮 Game Night', party: '🎉 Party Room', weekend: '🏕️ The Weekend' };
+  document.querySelectorAll('.fn-v').forEach((b) => b.onclick = () => {
+    pick = b.dataset.mode;
+    $('sheetK').textContent = T[pick];
+    $('moreNight').classList.toggle('hidden', pick !== 'night');
+    $('moreParty').classList.toggle('hidden', pick === 'night');
+    $('where').textContent = pick === 'night' ? 'Start it on the TV or laptop everyone can see. Phones join with the code.' : narrow() ? 'Starting on your phone: you can plan from here, then put it on the TV with one link.' : 'This screen becomes the party TV. Run it from your phone with the Host QR code.';
+    $('sheet').classList.remove('hidden');
+    setTimeout(() => $('ename').focus(), 50);
+  });
+  $('sheetX').onclick = () => $('sheet').classList.add('hidden');
+  $('sheet').onclick = (e) => { if (e.target.id === 'sheet') $('sheet').classList.add('hidden'); };
+  $('ename').onkeydown = (e) => { if (e.key === 'Enter') $('go').click(); };
+  $('go').onclick = () => {
+    const name = encodeURIComponent($('ename').value.trim());
+    if (pick === 'night') { location.href = 'host.html?auto=' + document.querySelector('input[name=mode]:checked').value + (name ? '&ename=' + name : '') + demo; return; }
+    const sides = encodeURIComponent($('sides').value.split('\n').map((x) => x.trim()).filter(Boolean).join('|'));
+    location.href = (narrow() ? 'guest.html' : 'event.html') + '?new=' + pick + (name ? '&name=' + name : '') + (sides ? '&sides=' + sides : '') + demo;
   };
+  // pick up where you left off
+  try {
+    const L = JSON.parse(localStorage.getItem('fn-last') || 'null');
+    if (L && L.code && Date.now() - L.at < 5 * 86400e3) {
+      const label = (L.name || (L.mode === 'weekend' ? 'The Weekend' : 'Party Room'));
+      $('resume').innerHTML = `<a class="fn-resume" href="${L.host ? (narrow() ? 'guest.html' : 'event.html') : 'guest.html'}?e=${L.code}${demo}">▶ Start where you left off: <b></b> <small>${L.code}</small></a>`;
+      $('resume').querySelector('b').textContent = label;
+    }
+  } catch (e) { /* no storage */ }
 </script>
 
 <script type="module">

@@ -100,6 +100,11 @@ class DemoTransport {
   async closeRoom() {
     localStorage.removeItem('gen-demo-room-' + this.code);
   }
+  // hand the room to another device (The Function: phone planning -> TV)
+  async transferHost(uid) { localStorage.setItem('fn-demo-host-' + this.code, uid); return true; }
+  async amHost(code) { const h = localStorage.getItem('fn-demo-host-' + code); return !h || h === this.myUid; }
+  claimHost(code) { localStorage.setItem('fn-demo-host-' + code, this.myUid); }
+  get myUid() { this._uid = this._uid || sessionStorage.getItem('gen-demo-uid') || Math.random().toString(36).slice(2); sessionStorage.setItem('gen-demo-uid', this._uid); return this._uid; }
 
   // ---------- family chat + voice notes ----------
   _chatKey() { return 'gen-demo-chat-' + this.code; }
@@ -211,12 +216,15 @@ class FirebaseTransport {
   }
 
   async watchRoom(code) { this.code = code; }
+  get myUid() { return this.uid; }
+  async transferHost(uid) { await this.fb.set(this.r('meta/hostUid'), uid); }
+  async amHost(code) { const s = await this.fb.get(this.fb.ref(this.db, `rooms/${code}/meta/hostUid`)); return s.val() === this.uid; }
   // ---------- family chat + voice notes ----------
   sendChat(msg) {
     return this.fb.push(this.r('chat'), { ...msg, uid: this.uid, at: this.serverNow() });
   }
-  onChat(cb) {
-    const q = this.fb.query(this.r('chat'), this.fb.limitToLast(40));
+  onChat(cb, limit = 40) {
+    const q = this.fb.query(this.r('chat'), this.fb.limitToLast(limit));
     this.fb.onChildAdded(q, (s) => cb({ ...s.val(), id: s.key }));
   }
   // ---------- video call signaling (WebRTC offers/answers/ICE over the database) ----------

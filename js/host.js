@@ -17,6 +17,10 @@ import { applyWorld } from './world.js';
 import { SIP_RESPONSIBLE, SIP_SHORT } from './sipdata.js';
 import { SETUP_STEPS, stepsFor, GAME_PITCH, BEEF_TOPICS } from './setupdata.js';
 
+const FNQ = new URLSearchParams(location.search);
+const FN_EVENT = (FNQ.get('event') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+const FN_NAME = (FNQ.get('ename') || '').slice(0, 40);
+const FN_CODE = (FNQ.get('code') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 const WATCH = (new URLSearchParams(location.search).get('watch') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 // TV social layer: family chat feed, voice notes, and the video wall
 const tvs = { feed: true, voices: true, call: null, wall: null, seen: new Set(), q: [] };
@@ -78,7 +82,9 @@ async function boot() {
     code = saved.s.code;
     try { await T.createRoom(code); } catch (e) { saved = null; }
   }
-  if (!saved) {
+  if (saved && FN_CODE && saved.s.code !== FN_CODE) saved = null;
+  if (!saved && FN_CODE) { code = FN_CODE; try { await T.createRoom(code); } catch (e) { code = null; } }
+  if (!saved && !code) {
     code = roomCode();
     for (let i = 0; i < 5 && await T.roomExists(code); i++) code = roomCode();
     await T.createRoom(code);
@@ -337,7 +343,7 @@ function renderTop(s) {
   const [a, b] = roundName(s);
   const logo = ART.logo ? `<div class="logo small" style="height:5vh"><img src="${ART.logo}" alt="GENERATIONS"></div>` : `<div class="logo small">GENERATIONS <span class="s2">S2</span></div>`;
   const pr = showProgress(s);
-  setHTML(ui.top, `${logo}<div class="round-label">${a}<small>${b}</small></div><div class="top-right">${pr ? `<div class="prog-pill" title="How much show is left"><span class="pp-bar"><i style="width:${pr.pct}%"></i></span>${esc(pr.label)} · ~${pr.mins} min left</div>` : ''}<div class="room-pill">Room <b>${s.code}</b></div></div>`);
+  setHTML(ui.top, `${logo}<div class="round-label">${a}<small>${b}</small></div><div class="top-right">${pr ? `<div class="prog-pill" title="How much show is left"><span class="pp-bar"><i style="width:${pr.pct}%"></i></span>${esc(pr.label)} · ~${pr.mins} min left</div>` : ''}${FN_NAME ? `<div class="room-pill fn-ename">🎉 ${esc(FN_NAME)}</div>` : ''}<div class="room-pill">Room <b>${s.code}</b></div></div>`);
 }
 // "Game 3 of 9 · ~22 min left" — people stay when they can see the finish line
 function showProgress(s) {
@@ -1042,6 +1048,7 @@ function viewChampion(s) {
     <div style="display:flex;gap:1vw;justify-content:center;flex-wrap:wrap">
       <button class="btn green" data-act="nextep" title="Same teams, fresh questions, season totals keep counting">📺 Next Episode (same teams)</button>
       <button class="btn navy" data-act="newgame">New Teams / Lobby</button>
+      ${FN_EVENT ? `<a class="btn" href="event.html?e=${FN_EVENT}${/[?&]demo\b/.test(location.search) ? '&demo' : ''}">🎉 Back to the party</a>` : ''}
     </div>
   </div>`;
 }

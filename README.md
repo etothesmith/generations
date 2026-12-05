@@ -1,4 +1,4 @@
-# GENERATIONS 👑
+# The Function 🎉 (home of GENERATIONS 👑)
 ### A live multiplayer family game show: culture, history & generations
 
 One screen (TV or laptop) runs the show. Everybody else plays on their own phone: buzzers, votes, wagers and answers.
@@ -32,6 +32,23 @@ One screen (TV or laptop) runs the show. Everybody else plays on their own phone
 - **End-of-game awards:** ⭐ MVP · 🌉 Bridge Builder (most crossover answers) · 🦹🏾 Master Thief (most steals).
 
 ---
+
+## 🎉 The Function: Game Night, Party Room, The Weekend
+
+The app is now **The Function**. GENERATIONS is still the game show inside it. The front door (`index.html`) asks one question, **Pick your version**, then you name the event (optional) and tap Start:
+
+- **🎮 Game Night:** the GENERATIONS show plus the card tables, exactly as before. The event name shows on the TV.
+- **🎉 Party Room** (`event.html` on the TV, `guest.html` on phones): door check-in, missions, secret Undercover Cousin missions, a photo wall, pop-up events, flash quizzes, hot-take polls, a night-long leaderboard, awards and a Yearbook.
+- **🏕️ The Weekend:** everything in Party Room, plus the schedule with daily themes, announcements, rooms, meals, rides, sign-ups, a **Family Cup** between branches, brackets, and the **Story Booth**. Stories feed the Sunday **Family Finale** ("Who told this story?").
+
+How it works:
+- **Setup is 3 taps.** Tap a version, name it or skip, then tap Start. Sides and family branches sit under *More options* and can be changed later. **Start where you left off** reopens your last event.
+- **Phones get one screen.** The *Now bar* is on top, the *big card* (the one thing to do right now) is in the middle, and the *dock* at the bottom has Home, Missions, Photos, Plan, Me and Host. Joining asks for a name only. The phone buzzes when something new needs you. There's a Big Text switch, and phones never redraw mid-tap.
+- **Nobody sits idle.** When nothing is happening, the big card offers a photo to vote on, your secret mission, or a mission to try.
+- **The host runs it from a phone.** The Host tab has the pop-ups, flash quiz, poll, Start GENERATIONS, approvals, schedule, logistics, brackets, the Finale and awards. On the TV, press **H** or tap 🎛️ Host. You can start on your phone to plan, then open the *Put it on the TV* link. The TV takes over hosting (the room's host is handed over, so the existing database rules still apply).
+- **Photos** are shrunk on the phone (about 640 px JPEG) and travel on the room's chat channel. They don't need Firebase Storage. The room approves them with 👍🏾 votes. The host can approve too, and anything nobody objects to is approved after 4 minutes.
+- **Games count for the party.** Start GENERATIONS from the Host tab: the TV switches to the show and phones get a *Join the game* button. When the game ends, *Back to the party* adds +40 for a win or +15 for playing. Card games opened from a bracket count the same way.
+- Files: `js/fn/brain.js` (the event's rules, which run on the host device), `event.js` (TV), `guest.js` (phones), `hostpanel.js`, `yearbook.js`, `data.js` (missions, secret missions, pop-ups, polls, story prompts, awards, starter plans), and `css/fn.css`.
 
 ## 🎨 Season 2: the "Block Party" look
 Bright color worlds replace the old dark navy stage. Each part of the show has its own color, so everyone can tell where they are at a glance:

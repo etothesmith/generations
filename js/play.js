@@ -80,6 +80,8 @@ async function boot() {
     profile = { ...profile, name: (QS.get('name') || 'You').slice(0, 16), year: QS.get('year') || '', gen: QS.get('year') ? '' : 'millennial', audience: false, remote: false, avatar: profile.avatar || randomAvatar() };
     await connect(room); sendJoin();
   } else if (room && sessionStorage.getItem('gen-joined') === room && profile.name) { await connect(room); sendJoin(); } // auto-rejoin after a refresh/sleep
+  else if (room && QS.get('go') && QS.get('name')) { profile = { ...profile, name: profile.name || QS.get('name').slice(0, 16), avatar: profile.avatar || randomAvatar() }; if (profile.gen || profile.year) { await connect(room); sendJoin(); } }
+  if (QS.get('event')) sessionStorage.setItem('fn-event', QS.get('event').toUpperCase());
   draw();
   requestAnimationFrame(frame);
 }
@@ -544,7 +546,8 @@ function body() {
       const mine = [aw.mvp && aw.mvp.pid === pid ? '⭐ MVP' : '', aw.crossover && aw.crossover.pid === pid ? '🌉 Bridge Builder' : '', aw.thief && aw.thief.pid === pid ? '🦹🏾 Master Thief' : '', aw.closer && aw.closer.pid === pid ? '🎤 The Closer' : '', aw.clown && aw.clown.pid === pid ? '😂 Family Comedian' : '', aw.liar && aw.liar.pid === pid ? '🤥 Smooth Liar' : '', aw.legend && aw.legend.pid === pid ? '👑 Most Likely Legend' : '', aw.singer && aw.singer.pid === pid ? '🎤 Songbird' : ''].filter(Boolean);
       return `<div class="big-emoji">${won ? '🏆' : '👏🏾'}</div><h2>${won ? 'CHAMPIONS!' : 'Good Game!'}</h2><div class="msg">${won ? 'Your team won it all!' : 'Run it back?'}</div>
         ${mine.length ? `<div class="team-banner" style="background:var(--violet)">You won: ${mine.join(' · ')}</div>` : ''}
-        ${st ? `<div class="sub">Your game: ${st.correct || 0} correct · ${st.crossovers || 0} crossover · ${money(st.points || 0)} earned</div>` : ''}`;
+        ${st ? `<div class="sub">Your game: ${st.correct || 0} correct · ${st.crossovers || 0} crossover · ${money(st.points || 0)} earned</div>` : ''}
+        ${fnBack(won)}`;
     }
   }
   return '';
@@ -993,3 +996,19 @@ async function onClick(e) {
 }
 
 boot();
+
+// Played inside a Party Room / Weekend: save the result for the party and offer the way back
+function fnBack(won) {
+  const ev = sessionStorage.getItem('fn-event');
+  if (!ev) return '';
+  try {
+    const k = 'fn-res-' + ev + ':' + room;
+    if (!sessionStorage.getItem(k)) {
+      sessionStorage.setItem(k, '1');
+      const L = JSON.parse(localStorage.getItem('fn-results') || '[]');
+      L.push({ event: ev, game: 'generations', won: !!won, rid: room, at: Date.now() });
+      localStorage.setItem('fn-results', JSON.stringify(L.slice(-20)));
+    }
+  } catch (e) { /* storage blocked */ }
+  return `<a class="btn big" href="guest.html?e=${ev}${/[?&]demo\b/.test(location.search) ? '&demo' : ''}">🎉 Back to the party</a>`;
+}
