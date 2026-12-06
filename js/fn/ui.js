@@ -15,7 +15,7 @@ export const yearbookUrl = (code) => `${base()}yearbook.html?e=${code}${demoQ()}
 export const av = (p, size = 44, expr = 'idle') => (p && p.av ? renderAvatar(p.av, expr, size) : `<span class="fn-av0" style="width:${size}px;height:${size}px">${esc(((p && p.name) || '?').slice(0, 1))}</span>`);
 export const mission = (id) => MISSIONS.find((m) => m.id === id);
 export const modeOf = (s) => MODES[s.mode] || MODES.party;
-export const title = (s) => s.name || (s.mode === 'weekend' ? 'The Weekend' : 'The Party Room');
+export const title = (s) => s.name || (s.mode === 'weekend' ? 'The Weekend' : s.mode === 'killer' ? 'Who Did It?' : 'The Party Room');
 export const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m}m ago` : `${Math.round(m / 60)}h ago`; };
 
 /** Photos travel on the room's chat channel (kind 'photo'), keyed by a media id. */

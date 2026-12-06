@@ -50,6 +50,20 @@ How it works:
 - **Games count for the party.** Start GENERATIONS from the Host tab: the TV switches to the show and phones get a *Join the game* button. When the game ends, *Back to the party* adds +40 for a win or +15 for playing. Card games opened from a bracket count the same way.
 - Files: `js/fn/brain.js` (the event's rules, which run on the host device), `event.js` (TV), `guest.js` (phones), `hostpanel.js`, `yearbook.js`, `data.js` (missions, secret missions, pop-ups, polls, story prompts, awards, starter plans), and `css/fn.css`.
 
+## 🔪 Who Did It? (the killer-at-the-party game)
+A secret killer is loose at the party. It's its own version on the front door (**🔪 Who Did It?**), and it's also in the Host controls of Party Room and The Weekend, where it runs alongside the missions.
+
+- **Setup:** the host picks the options and taps Start (4+ people, 6+ is better). 1 or 2 guests are secretly the killer. Everybody's phone shows the same *Tap to see your secret role* card, so peeking over a shoulder gives nothing away, and it hides itself again after 9 seconds.
+- **Killers strike in real life.** Host picks how: 🎯 **Secret missions** (a target and a "weapon", like the Poisoned Cup: get them to hold your drink), 😉 **Winks** (wink, then tap who), or 🔀 **Both**. There's a 1-minute warm-up and a cooldown between kills. Two killers know each other and can't kill each other.
+- **The victim finds out minutes later** (1–3 min in a 20–30 min round, up to 8 min all night), so nobody can tell who did it from who they were just talking to. Their phone buzzes: *You got got*, with a hint about how. Dead don't talk.
+- **Every body drops a clue on the TV**, true about the killer and false about plenty of others: side or family branch, name letters, checked in early or late, and what their avatar is wearing (the TV shows the whole lineup), plus alibis (*Pearl is NOT a killer*).
+- **Accusations:** each living guest gets 1 (or 2). The TV does a drumroll. Right: the killer is caught. Wrong: the accuser dies of embarrassment. A killer can bluff an accusation, but if they're wrong they're caught too.
+- **Ghosts** vote on who they suspect; the TV shows the top picks.
+- **Length:** a 20, 30 or 45 minute round (the killer wins if time runs out) or 🌙 all night (until the killer is caught, gets everybody, or the host ends it).
+- **Points only at the end** so the leaderboard never gives the killer away: +30 per kill, +100 to killers who get away, +100 per killer caught, +25 to survivors. New awards: 🔪 Smooth Criminal and 🔍 Master Detective.
+- The host is usually playing too, so the Host controls never show who the killer is: just counts, *End it and reveal*, *Bring somebody back* (for a mis-tap) and *New round, new killer*.
+- Files: `js/fn/murder.js` (rules, runs in the event brain) and `js/fn/murderui.js` (phone, TV, host panel). The killer list in the shared state is lightly scrambled, not encrypted.
+
 ## 🎨 Season 2: the "Block Party" look
 Bright color worlds replace the old dark navy stage. Each part of the show has its own color, so everyone can tell where they are at a glance:
 setup ☀️ yellow · the Board 🟧 tangerine · survey games 🟦 teal · hot takes 🩷 pink · music games 🟪 grape · party games 🔵 sky · charades 🟩 lime · Remix trivia 🟥 coral · Settle a Beef red · Final Wager royal purple · Champions gold.

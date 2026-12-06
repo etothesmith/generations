@@ -2,11 +2,13 @@
 import { POPUPS, BRACKET_GAMES, PLANS } from './data.js';
 import { esc, av, mission, tvUrl, guestUrl, yearbookUrl, qrSvg, fmtTime } from './ui.js';
 import { DAYS, gameName, cupStandings } from './brain.js';
+import { mmHostBody } from './murderui.js';
 
-let open = 'now';
+let open = null;
 const sec = (id, t, body, s) => `<section class="hp-sec ${open === id ? 'open' : ''}"><button class="hp-h" data-hp-open="${id}">${t}</button>${open === id ? `<div class="hp-b">${body(s)}</div>` : ''}</section>`;
 
 export function hostPanelHtml(s, ctx) {
+  if (open === null) open = s.mode === 'killer' ? 'mm' : 'now';
   const pend = Object.entries(s.subs || {}).filter(([, x]) => x.st === 'wait');
   const n = s.now || {};
   const nowBody = () => `
@@ -44,7 +46,7 @@ export function hostPanelHtml(s, ctx) {
   const eventBody = () => `
     <div class="hp-row"><input id="hp-name" maxlength="40" value="${esc(s.name || '')}" placeholder="Name your event"><button class="btn sm" data-hp="name">Save</button></div>
     <div class="hp-l">Version</div>
-    <div class="hp-chips"><button class="chip ${s.mode === 'party' ? 'on' : ''}" data-hp="mode" data-m="party">🎉 Party Room</button><button class="chip ${s.mode === 'weekend' ? 'on' : ''}" data-hp="mode" data-m="weekend">🏕️ The Weekend</button><a class="chip" href="host.html?ename=${encodeURIComponent(s.name || '')}">🎮 Just a Game Night</a></div>
+    <div class="hp-chips"><button class="chip ${s.mode === 'party' ? 'on' : ''}" data-hp="mode" data-m="party">🎉 Party Room</button><button class="chip ${s.mode === 'weekend' ? 'on' : ''}" data-hp="mode" data-m="weekend">🏕️ The Weekend</button><button class="chip ${s.mode === 'killer' ? 'on' : ''}" data-hp="mode" data-m="killer">🔪 Just Who Did It?</button><a class="chip" href="host.html?ename=${encodeURIComponent(s.name || '')}">🎮 Just a Game Night</a></div>
     <div class="hp-l">Sides / family branches <small>(one per line, blank = everybody for themselves)</small></div>
     <textarea id="hp-branches" rows="3" placeholder="The Johnsons&#10;The Smiths">${esc((s.branches || []).join('\n'))}</textarea>
     <button class="btn sm" data-hp="branches">Save sides</button>
@@ -53,8 +55,11 @@ export function hostPanelHtml(s, ctx) {
     ${ctx.onTv ? '' : `<div class="hp-qr"><div>${qrSvg(tvUrl(s.code, ctx.key))}</div><p><b>Put it on the TV:</b> open this link on the TV or laptop. It takes over hosting from this phone.<br><a href="${tvUrl(s.code, ctx.key)}" target="_blank" rel="noopener">${esc(tvUrl(s.code, ctx.key))}</a></p></div>`}
     <p class="hp-muted">Guests join at <b>${esc(guestUrl(s.code))}</b> or with code <b>${s.code}</b>.</p>
     <p><a class="btn sm navy" href="${yearbookUrl(s.code)}" target="_blank" rel="noopener">📖 Open the Yearbook</a></p>`;
+  const mmSec = sec('mm', `🔪 Who Did It?${(s.mm || {}).phase === 'live' ? ' <span class="hp-badge">LIVE</span>' : ''}`, mmHostBody, s);
+  if (s.mode === 'killer') return `<div class="hp">${mmSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
   return `<div class="hp">
     ${sec('now', '🎛️ Right now', nowBody, s)}
+    ${mmSec}
     ${sec('approve', `✅ Approve${pend.length ? ` <span class="hp-badge">${pend.length}</span>` : ''}`, approveBody, s)}
     ${s.mode === 'weekend' ? sec('plan', '📅 Schedule', planBody, s) : ''}
     ${s.mode === 'weekend' ? sec('logi', '🧳 Rooms, meals, rides, sign-ups', logiBody, s) : ''}
@@ -68,7 +73,7 @@ function listEd(list, label, fields, items, line) {
     <div class="hp-row wrap">${fields.map(([k, ph]) => `<input data-f="${list}.${k}" placeholder="${ph}" maxlength="60">`).join('')}<button class="btn sm" data-hp="logiadd" data-list="${list}">Add</button></div>`;
 }
 export function nowLabel(n) {
-  return ({ ambient: 'the party screen (photos, scores, what\'s next)', popup: `${n.emoji || ''} ${n.t || ''}`, flash: '⚡ Flash quiz', poll: '📊 Hot-take poll', game: '🎬 GENERATIONS', finale: '🎙️ Family Finale', finaleEnd: '🎙️ Family Finale results', awards: '🏆 Awards' })[n.kind] || n.kind;
+  return ({ ambient: 'the party screen (photos, scores, what\'s next)', popup: `${n.emoji || ''} ${n.t || ''}`, flash: '⚡ Flash quiz', poll: '📊 Hot-take poll', game: '🎬 GENERATIONS', finale: '🎙️ Family Finale', finaleEnd: '🎙️ Family Finale results', awards: '🏆 Awards', mmEnd: '🔪 Who Did It? reveal' })[n.kind] || n.kind;
 }
 
 /** Wire the panel. send(cmdObject) sends a host command; rerender() redraws. */
@@ -96,6 +101,8 @@ export function bindHostPanel(root, send, rerender) {
       case 'bwin': send({ cmd: 'bwin', bid: d.bid, r: +d.r, m: +d.m, w: d.w }); break;
       case 'name': send({ cmd, name: v('hp-name') }); break;
       case 'mode': send({ cmd, mode: d.m }); break;
+      case 'mmopt': send({ cmd: 'mm', op: 'opt', opt: { [d.k]: d.v } }); break;
+      case 'mmop': if (d.op === 'end' && !confirm('End Who Did It? and reveal the killer?')) return; send({ cmd: 'mm', op: d.op, pid: d.pid }); break;
       case 'branches': send({ cmd, list: v('hp-branches').split('\n') }); break;
       default: return;
     }

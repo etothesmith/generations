@@ -4,6 +4,7 @@ export const MODES = {
   night: { id: 'night', title: 'Game Night', emoji: '🎮', blurb: 'One evening, everybody playing. The GENERATIONS game show and the card tables.', color: '#FF6B35' },
   party: { id: 'party', title: 'Party Room', emoji: '🎉', blurb: 'Hosting a gathering? Check-in at the door, missions all night, photo wall, pop-up games and awards.', color: '#FF3D8B' },
   weekend: { id: 'weekend', title: 'The Weekend', emoji: '🏕️', blurb: 'Friday to Sunday from one app: schedule, rooms and meals, a Family Cup, brackets, Story Booth and a yearbook.', color: '#2FA8FF' },
+  killer: { id: 'killer', title: 'Who Did It?', emoji: '🔪', blurb: 'A secret killer is loose at the party. Find them before they get everybody.', color: '#B3203A' },
 };
 
 // Photo missions: proved with a picture the room approves with a thumbs-up.
@@ -149,6 +150,8 @@ export const AWARDS = [
   { id: 'story', emoji: '🎙️', t: 'Keeper of the Stories', why: 'most stories recorded' },
   { id: 'judge', emoji: '👍🏾', t: 'The Judge', why: 'most photo votes cast' },
   { id: 'champ', emoji: '🃏', t: 'Table Champion', why: 'most game wins' },
+  { id: 'killer', emoji: '🔪', t: 'Smooth Criminal', why: 'most Who Did It? kills' },
+  { id: 'detective', emoji: '🔍', t: 'Master Detective', why: 'caught a killer' },
 ];
 
 export const BRANCH_COLORS = ['#FF6B35', '#2FA8FF', '#2E9E4F', '#FF3D8B', '#8A5CF6', '#F5B800'];
