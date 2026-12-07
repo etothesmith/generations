@@ -7,6 +7,7 @@
 // - Reveal: the real split, who guessed right, who's "on an island", and who dropped it.
 import { OPINIONS, UO_CATS, bankFor, tallyUO, cleanOpinion, UO_HOT } from '../opinions.js';
 import { ob, unob } from './murder.js';
+import { tidy, slowX } from './rules.js';
 
 export const UO_T = { vote: 25000, who: 20000, reveal: 13000 };
 export const UO_PTS = { right: 20, who: 15, hot: 30, fooled: 5 };
@@ -53,7 +54,7 @@ export function uoInput(B, pid, m) {
   const s = B.s, u = normalizeUO(s);
   if (!B.P(pid)) return;
   if (m.type === 'uoSub') {
-    const t = cleanOpinion(m.t);
+    const t = tidy(s, cleanOpinion(m.t));
     if (t.length < 6 || subsOf(u, pid).length >= UO_MAXSUB) return;
     if (Object.values(u.subs).some((x) => x.t.toLowerCase() === t.toLowerCase())) return;
     u.subs[rid()] = { t, by: ob(pid), named: m.named !== false, at: Date.now() };
@@ -101,8 +102,9 @@ function next(B) {
   let t, c, by = '', named = false;
   if (item.sid && u.subs[item.sid]) { const x = u.subs[item.sid]; x.used = true; t = x.t; c = 'family'; by = x.by; named = x.named; }
   else { const O = OPINIONS[item.bi]; if (!O) return next(B); t = O.t; c = O.c; u.used = [...u.used, item.bi]; if (u.used.length > OPINIONS.length - 10) u.used = []; }
-  u.cur = { id: rid(), t, c, by, named, sid: item.sid || '', stage: 'vote', end: Date.now() + UO_T.vote, votes: {}, who: {}, res: null };
-  B.later('uo', UO_T.vote + 300, () => { advance(B); B.publish(); });
+  const tv = UO_T.vote * slowX(s);
+  u.cur = { id: rid(), t, c, by, named, sid: item.sid || '', stage: 'vote', end: Date.now() + tv, dur: tv, votes: {}, who: {}, res: null };
+  B.later('uo', tv + 300, () => { advance(B); B.publish(); });
 }
 
 function advance(B, forced) {
@@ -110,8 +112,9 @@ function advance(B, forced) {
   if (cur.stage === 'vote') {
     // a named guest opinion gets a "who dropped it?" stage (needs 3+ people to be any fun)
     if (cur.by && cur.named && Object.keys(s.players).length >= 3 && Object.keys(cur.votes).length) {
-      cur.stage = 'who'; cur.end = Date.now() + UO_T.who;
-      B.later('uo', UO_T.who + 300, () => { advance(B); B.publish(); });
+      const tw = UO_T.who * slowX(s);
+      cur.stage = 'who'; cur.end = Date.now() + tw; cur.dur = tw;
+      B.later('uo', tw + 300, () => { advance(B); B.publish(); });
       return;
     }
     return reveal(B);

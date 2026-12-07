@@ -50,6 +50,14 @@ How it works:
 - **Games count for the party.** Start GENERATIONS from the Host tab: the TV switches to the show and phones get a *Join the game* button. When the game ends, *Back to the party* adds +40 for a win or +15 for playing. Card games opened from a bracket count the same way.
 - Files: `js/fn/brain.js` (the event's rules, which run on the host device), `event.js` (TV), `guest.js` (phones), `hostpanel.js`, `yearbook.js`, `data.js` (missions, secret missions, pop-ups, polls, story prompts, awards, starter plans), and `css/fn.css`.
 
+## 🏠 House Rules
+One section in the Host controls (every version) that applies to the whole event:
+- **😇 Family-friendly / 🌶️ Grown folks:** which decks the games draw from (Unpopular Opinion's grown-folks deck, adult flash-quiz questions).
+- **🤬 Bleep cuss words** (on by default): masks cussing in anything guests type: names, dropped opinions, mission captions, Story Booth. Shows as `f***`.
+- **🐢 Extra time:** about 60% longer timers on Unpopular Opinion and flash quizzes, so elders and little ones aren't rushed.
+- **Remove somebody:** they drop off every screen and can't rejoin that event. The host can't be removed.
+- File: `js/fn/rules.js`.
+
 ## 🔥 Unpopular Opinion
 Say it with your chest. It's its own version on the front door (**🔥 Unpopular Opinion**), a host-launched moment in Party Room and The Weekend (*Play a set* or *Just one, right now*), and a round in the Game Night show (**🌶️ Unpopular Opinion**, in the remix and the game vote).
 

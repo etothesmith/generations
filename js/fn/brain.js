@@ -3,6 +3,7 @@
 import { MISSIONS, SECRETS, POPUPS, POLLS, AWARDS, PLANS } from './data.js';
 import { mmHost, mmInput, mmTick, normalizeMM, newMM } from './murder.js';
 import { uoHost, uoInput, uoTick, normalizeUO, newUO } from './opinion.js';
+import { rulesOf, slowX, tidy } from './rules.js';
 
 const rid = () => Math.random().toString(36).slice(2, 8);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -105,9 +106,10 @@ export class Brain {
     const isHost = m.key && m.key === this.key;
     switch (m.type) {
       case 'join': {
+        if ((s.kicked || {})[pid]) return;
         const p = s.players[pid] || { pts: 0, joined: Date.now(), st: {} };
         const isNew = !s.players[pid];
-        p.name = String(m.name || 'Guest').slice(0, 18); p.av = m.av || p.av; p.seen = Date.now();
+        p.name = tidy(s, String(m.name || 'Guest').slice(0, 18)); p.av = m.av || p.av; p.seen = Date.now();
         if (m.branch !== undefined && s.branches[m.branch]) p.branch = m.branch;
         if (isHost) p.host = true;
         s.players[pid] = p;
@@ -148,7 +150,7 @@ export class Brain {
     if (p.done[mi.id]) return;
     if (Object.values(s.subs).some((x) => x.pid === pid && x.mid === mi.id && x.st === 'wait')) return;
     const sid = rid();
-    s.subs[sid] = { pid, mid: mi.id, at: Date.now(), st: 'wait', text: m.text ? String(m.text).slice(0, 240) : '', media: m.media || '', up: {}, dn: {} };
+    s.subs[sid] = { pid, mid: mi.id, at: Date.now(), st: 'wait', text: m.text ? tidy(s, String(m.text).slice(0, 240)) : '', media: m.media || '', up: {}, dn: {} };
     this.feed(`${mi.kind === 'photo' ? '📸' : '✅'} ${p.name} sent in "${mi.t}". Vote on it!`);
     // a lone host (or 1-2 guests) can't get enough votes: approve those right away
     if (Object.keys(s.players).length <= 2) this.settle(sid, true);
@@ -201,7 +203,8 @@ export class Brain {
   startFlash(q) {
     const s = this.s;
     if (!q) {
-      const pool = this.bank.filter((x) => !x.adult && (x.choices || []).length === 4 && !(s.usedQ || []).includes(x.id));
+      const grown = rulesOf(s).spice === 'grown';
+      const pool = this.bank.filter((x) => (grown || !x.adult) && (x.choices || []).length === 4 && !(s.usedQ || []).includes(x.id));
       q = pick(pool.length ? pool : this.bank.filter((x) => (x.choices || []).length === 4));
       if (!q) return;
       s.usedQ = [...(s.usedQ || []), q.id].slice(-300);
@@ -209,8 +212,8 @@ export class Brain {
     const order = shuffle([0, 1, 2, 3]);
     const correct = typeof q.answer === 'number' ? q.answer : 'ABCD'.indexOf(q.answer);
     const read = PACE_READ(q.prompt, q.choices);
-    s.now = { kind: 'flash', id: rid(), q: q.prompt, cat: q.category || '', ch: order.map((i) => q.choices[i]), a: enc(order.indexOf(correct)), ctx: q.culturalContext || '', openAt: Date.now() + read, closeAt: Date.now() + read + 20000, answers: {}, at: {} };
-    this.later('flash', read + 20200, () => { if (this.s.now.kind === 'flash' && !this.s.now.reveal) { this.revealFlash(); this.publish(); } });
+    s.now = { kind: 'flash', id: rid(), q: q.prompt, cat: q.category || '', ch: order.map((i) => q.choices[i]), a: enc(order.indexOf(correct)), ctx: q.culturalContext || '', openAt: Date.now() + read, closeAt: Date.now() + read + 20000 * slowX(s), answers: {}, at: {} };
+    this.later('flash', read + 20000 * slowX(s) + 200, () => { if (this.s.now.kind === 'flash' && !this.s.now.reveal) { this.revealFlash(); this.publish(); } });
   }
   revealFlash() {
     const n = this.s.now; n.reveal = true;
@@ -232,6 +235,20 @@ export class Brain {
       case 'approve': this.settle(m.sid, !!m.ok, 'host'); break;
       case 'bonus': this.award(m.pid, Number(m.n) || 10, null, m.why || 'host bonus'); break;
       case 'name': s.name = String(m.name || '').slice(0, 40); break;
+      case 'rules': {
+        const r = rulesOf(s);
+        if (['family', 'grown'].includes(m.spice)) { r.spice = m.spice; if (s.uo && s.uo.opt) s.uo.opt.spice = m.spice; }
+        if (m.filter !== undefined) r.filter = !!m.filter;
+        if (m.slow !== undefined) r.slow = !!m.slow;
+        s.rules = r; break;
+      }
+      case 'kick': {
+        const p = this.P(m.pid); if (!p || p.host) break;
+        s.kicked = { ...(s.kicked || {}), [m.pid]: 1 };
+        delete s.players[m.pid]; delete (s.secrets || {})[m.pid];
+        this.feed(`🚪 ${p.name} was removed by the host`);
+        break;
+      }
       case 'mode': if (['party', 'weekend', 'killer', 'opinion'].includes(m.mode)) s.mode = m.mode; break;
       case 'branches': s.branches = (m.list || []).map((x) => String(x).slice(0, 20)).filter(Boolean).slice(0, 6); s.split = s.branches.length ? 'branches' : 'solo'; break;
       case 'ann': { const t = String(m.text || '').slice(0, 200); if (t) { s.ann = [{ id: rid(), t, at: Date.now() }, ...(s.ann || [])].slice(0, 20); this.feed('📣 ' + t); } break; }
@@ -291,7 +308,7 @@ export class Brain {
   // ---------------- Story Booth + the Family Finale ----------------
   story(pid, m) {
     const p = this.P(pid); if (!p) return;
-    const text = String(m.text || '').trim().slice(0, 600); if (text.length < 10) return;
+    const text = tidy(this.s, String(m.text || '').trim().slice(0, 600)); if (text.length < 10) return;
     this.s.stories = [...(this.s.stories || []), { id: rid(), by: pid, elder: String(m.elder || 'An elder').slice(0, 30), prompt: String(m.prompt || '').slice(0, 140), text, at: Date.now() }];
     this.award(pid, 25, 'story', `🎙️ saved ${m.elder || 'an elder'}'s story`);
   }

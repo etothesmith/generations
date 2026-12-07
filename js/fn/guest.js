@@ -97,6 +97,7 @@ function render() {
   if (!S) return;
   const s = S, me = s.players[pid];
   document.body.style.setProperty('--world', modeOf(s).color);
+  if ((s.kicked || {})[pid]) return paint('<div class="fn-big" style="margin:30vh 16px 0"><div class="e">🚪</div><h2>The host removed you from this event.</h2><p>If that was a mistake, ask them to start a new one.</p></div>');
   if (!joined || !me && !key) return renderJoin(s);
   const rank = leaderboard(s).findIndex((p) => p.pid === pid) + 1;
   const tabs = s.mode === 'opinion' ? [['home', '🔥', 'Game'], ['me', '🙂', 'Me'], ...(key ? [['host', '🎛️', 'Host']] : [])]

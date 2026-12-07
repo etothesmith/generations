@@ -4,6 +4,7 @@ import { esc, av, mission, tvUrl, guestUrl, yearbookUrl, qrSvg, fmtTime } from '
 import { DAYS, gameName, cupStandings } from './brain.js';
 import { mmHostBody } from './murderui.js';
 import { uoHostBody } from './opinionui.js';
+import { rulesOf } from './rules.js';
 
 let open = null;
 const sec = (id, t, body, s) => `<section class="hp-sec ${open === id ? 'open' : ''}"><button class="hp-h" data-hp-open="${id}">${t}</button>${open === id ? `<div class="hp-b">${body(s)}</div>` : ''}</section>`;
@@ -57,9 +58,21 @@ export function hostPanelHtml(s, ctx) {
     <p class="hp-muted">Guests join at <b>${esc(guestUrl(s.code))}</b> or with code <b>${s.code}</b>.</p>
     <p><a class="btn sm navy" href="${yearbookUrl(s.code)}" target="_blank" rel="noopener">📖 Open the Yearbook</a></p>`;
   const mmSec = sec('mm', `🔪 Who Did It?${(s.mm || {}).phase === 'live' ? ' <span class="hp-badge">LIVE</span>' : ''}`, mmHostBody, s);
+  const rulesBody = () => {
+    const r = rulesOf(s), ps = Object.entries(s.players || {}).sort((a, b) => a[1].name.localeCompare(b[1].name));
+    const tog = (k, on, label, hint) => `<button class="hp-tog ${on ? 'on' : ''}" data-hp="rule" data-k="${k}" data-v="${on ? '' : '1'}"><span class="sw"></span><span><b>${label}</b><small>${hint}</small></span></button>`;
+    return `<p class="hp-muted">One switch for the whole event. Applies to every game and every phone.</p>
+      <div class="hp-l">Who's in the room?</div>
+      <div class="hp-chips"><button class="chip ${r.spice === 'family' ? 'on' : ''}" data-hp="rule" data-k="spice" data-v="family">😇 Family-friendly</button><button class="chip ${r.spice === 'grown' ? 'on' : ''}" data-hp="rule" data-k="spice" data-v="grown">🌶️ Grown folks</button></div>
+      ${tog('filter', r.filter, '🤬 Bleep cuss words', 'In names, opinions, captions and stories people type')}
+      ${tog('slow', r.slow, '🐢 Extra time', 'About 60% longer timers so nobody gets rushed')}
+      <div class="hp-l">Remove somebody <small>(they can't rejoin this event)</small></div>
+      <div class="hp-chips">${ps.filter(([, p]) => !p.host).map(([pid, p]) => `<button class="chip" data-hp="kick" data-pid="${pid}" data-n="${esc(p.name)}">✖ ${esc(p.name)}</button>`).join('') || '<span class="hp-muted">Nobody else here yet.</span>'}</div>`;
+  };
+  const rulesSec = sec('rules', '🏠 House Rules', rulesBody, s);
   const uoSec = sec('uo', `🔥 Unpopular Opinion${(s.uo || {}).phase === 'play' ? ' <span class="hp-badge">LIVE</span>' : ''}`, uoHostBody, s);
-  if (s.mode === 'opinion') return `<div class="hp">${uoSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
-  if (s.mode === 'killer') return `<div class="hp">${mmSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
+  if (s.mode === 'opinion') return `<div class="hp">${uoSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
+  if (s.mode === 'killer') return `<div class="hp">${mmSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
   return `<div class="hp">
     ${sec('now', '🎛️ Right now', nowBody, s)}
     ${mmSec}
@@ -69,6 +82,7 @@ export function hostPanelHtml(s, ctx) {
     ${s.mode === 'weekend' ? sec('logi', '🧳 Rooms, meals, rides, sign-ups', logiBody, s) : ''}
     ${sec('bracket', '🏅 Brackets', bracketBody, s)}
     ${sec('story', '🎙️ Story Booth + Family Finale', storyBody, s)}
+    ${rulesSec}
     ${sec('event', '⚙️ Event, sides and screens', eventBody, s)}
   </div>`;
 }
@@ -107,6 +121,8 @@ export function bindHostPanel(root, send, rerender) {
       case 'mode': send({ cmd, mode: d.m }); break;
       case 'uoopt': send({ cmd: 'uo', op: 'opt', opt: { [d.k]: d.v } }); break;
       case 'uoop': send({ cmd: 'uo', op: d.op, one: !!d.one, id: d.id }); break;
+      case 'rule': send({ cmd: 'rules', [d.k]: d.k === 'spice' ? d.v : !!d.v }); break;
+      case 'kick': if (confirm(`Remove ${d.n}? They won't be able to rejoin.`)) send({ cmd: 'kick', pid: d.pid }); break;
       case 'mmopt': send({ cmd: 'mm', op: 'opt', opt: { [d.k]: d.v } }); break;
       case 'mmop': if (d.op === 'end' && !confirm('End Who Did It? and reveal the killer?')) return; send({ cmd: 'mm', op: d.op, pid: d.pid }); break;
       case 'branches': send({ cmd, list: v('hp-branches').split('\n') }); break;

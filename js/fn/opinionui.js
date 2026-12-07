@@ -114,11 +114,11 @@ export function uoTvLive(s) {
   const op = `<div class="uo-cat">${catLabel(c.c)}</div><div class="uo-big">“${esc(c.t)}”</div>`;
   const ids = Object.keys(s.players || {});
   if (c.stage === 'vote') {
-    return `<div class="uo-tv">${head}${op}${bar(c, 25000)}<div class="uo-voted">${ids.map((p) => `<div class="${c.votes[p] ? 'in' : ''}">${av(s.players[p], 54, c.votes[p] ? 'cheer' : 'idle')}<span>${nm(s, p)}</span></div>`).join('')}</div>
+    return `<div class="uo-tv">${head}${op}${bar(c, c.dur || 25000)}<div class="uo-voted">${ids.map((p) => `<div class="${c.votes[p] ? 'in' : ''}">${av(s.players[p], 54, c.votes[p] ? 'cheer' : 'idle')}<span>${nm(s, p)}</span></div>`).join('')}</div>
       <div class="uo-foot">On your phone: <b>agree or disagree</b>, then guess how much of the room agrees · ${Object.keys(c.votes).length}/${ids.length} in · ${left(c.end)}s</div></div>`;
   }
   if (c.stage === 'who') {
-    return `<div class="uo-tv">${head}${op}${bar(c, 20000)}<h2 class="uo-whoh">👀 Somebody in this room said this. WHO?</h2>
+    return `<div class="uo-tv">${head}${op}${bar(c, c.dur || 20000)}<h2 class="uo-whoh">👀 Somebody in this room said this. WHO?</h2>
       <div class="uo-voted">${ids.map((p) => `<div class="${c.who[p] ? 'in' : ''}">${av(s.players[p], 54, 'idle')}<span>${nm(s, p)}</span></div>`).join('')}</div>
       <div class="uo-foot">Guess on your phone · ${left(c.end)}s</div></div>`;
   }
