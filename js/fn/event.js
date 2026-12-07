@@ -9,6 +9,7 @@ import { sfx, unlockAudio } from '../audio.js';
 import { confetti } from '../fx.js';
 import { mmTvPanel, mmTvOverlay, mmTvEnd } from './murderui.js';
 import { uoTvLobby, uoTvLive, uoTvEnd } from './opinionui.js';
+import { rsvpCounts } from './rsvp.js';
 
 const app = document.getElementById('app');
 let ev = null, S = null, photos = {}, panel = 0, drawer = false, lastNow = '', lastAnn = '', facts = [], lastBody = 0, lastAcc = '', lastUo = '';
@@ -95,7 +96,7 @@ function render() {
     <header class="fn-top">
       <div class="fn-brand"><span class="fn-logo">THE FUNCTION</span><span class="fn-mode">${M.emoji} ${M.title}</span></div>
       <h1 class="fn-name">${esc(title(s))}</h1>
-      <div class="fn-online">${Object.keys(s.players || {}).length} here${hosting ? '' : ' · <small>hosted from a phone</small>'}</div>
+      <div class="fn-online">${Object.keys(s.players || {}).length} here${rsvpCounts(s).heads ? ` <small>of ${rsvpCounts(s).heads} coming</small>` : ''}${hosting ? '' : ' · <small>hosted from a phone</small>'}</div>
     </header>
     <main class="fn-main">${mainHtml(s, n)}</main>
     <aside class="fn-rail">

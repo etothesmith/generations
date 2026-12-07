@@ -40,6 +40,7 @@ export function normalize(s) {
   if (s.fin) { s.fin.qs = toArr(s.fin.qs).map((q) => ({ ...q, ch: toArr(q.ch) })); s.fin.score = s.fin.score || {}; }
   normalizeMM(s);
   normalizeUO(s);
+  s.invite = s.invite || {}; s.invite.bring = toArr(s.invite.bring).map((b) => ({ ...b, by: toArr(b.by) })); s.rsvp = s.rsvp || {};
   return s;
 }
 export const toArr = (v) => (Array.isArray(v) ? v.filter((x) => x !== null && x !== undefined) : v && typeof v === 'object' ? Object.keys(v).sort((a, b) => a - b).map((k) => v[k]) : []);
@@ -137,6 +138,19 @@ export class Brain {
       case 'host': if (isHost) this.hostCmd(m); break;
       case 'mmKill': case 'mmSwap': case 'mmAcc': case 'mmGhost': mmInput(this, pid, m); break;
       case 'uoSub': case 'uoVote': case 'uoWho': uoInput(this, pid, m); break;
+      case 'rsvp': {
+        if (!pid || !['yes', 'maybe', 'no'].includes(m.ans) || (s.kicked || {})[pid]) break;
+        const name = tidy(s, String(m.name || '').trim().slice(0, 18)); if (!name) break;
+        const was = s.rsvp[pid];
+        s.rsvp[pid] = { name, ans: m.ans, n: m.ans === 'yes' ? Math.max(1, Math.min(12, +m.n || 1)) : 0, note: tidy(s, String(m.note || '').slice(0, 120)), av: m.av || (was && was.av) || null, at: (was && was.at) || Date.now(), up: Date.now() };
+        if (!was || was.ans !== m.ans) this.feed(`💌 ${name} ${m.ans === 'yes' ? 'is coming! 🎉' : m.ans === 'maybe' ? 'might come 🤔' : "can't make it 😢"}`);
+        break;
+      }
+      case 'bring': {
+        const b = (s.invite.bring || []).find((x) => x.id === m.id); if (!b || !s.rsvp[pid]) break;
+        b.by = b.by.includes(pid) ? b.by.filter((x) => x !== pid) : [...b.by, pid].slice(-4);
+        break;
+      }
       default: return;
     }
     this.publish();
@@ -235,6 +249,16 @@ export class Brain {
       case 'approve': this.settle(m.sid, !!m.ok, 'host'); break;
       case 'bonus': this.award(m.pid, Number(m.n) || 10, null, m.why || 'host bonus'); break;
       case 'name': s.name = String(m.name || '').slice(0, 40); break;
+      case 'invite': {
+        const iv = s.invite, cut = (v, n) => String(v || '').trim().slice(0, n);
+        iv.when = /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(m.when || '') ? m.when.slice(0, 16) : '';
+        iv.place = cut(m.place, 60); iv.address = cut(m.address, 140); iv.note = cut(m.note, 400); iv.theme = cut(m.theme, 60);
+        iv.cashapp = cut(m.cashapp, 30).replace(/[^\w$-]/g, ''); iv.venmo = cut(m.venmo, 30).replace(/[^\w@-]/g, ''); iv.amt = String(m.amt || '').replace(/[^\d.]/g, '').slice(0, 6);
+        // keep claims on items that are still on the list
+        const old = iv.bring || [];
+        iv.bring = String(m.bring || '').split('\n').map((t) => t.trim().slice(0, 40)).filter(Boolean).slice(0, 30).map((t) => old.find((o) => o.t === t) || { id: rid(), t, by: [] });
+        break;
+      }
       case 'rules': {
         const r = rulesOf(s);
         if (['family', 'grown'].includes(m.spice)) { r.spice = m.spice; if (s.uo && s.uo.opt) s.uo.opt.spice = m.spice; }

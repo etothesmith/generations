@@ -1,6 +1,7 @@
 // THE FUNCTION: the host's controls. Shown in the phone's Host tab and in the TV's host drawer.
 import { POPUPS, BRACKET_GAMES, PLANS } from './data.js';
-import { esc, av, mission, tvUrl, guestUrl, yearbookUrl, qrSvg, fmtTime } from './ui.js';
+import { esc, av, mission, tvUrl, guestUrl, yearbookUrl, qrSvg, fmtTime, inviteUrl } from './ui.js';
+import { rsvpCounts } from './rsvp.js';
 import { DAYS, gameName, cupStandings } from './brain.js';
 import { mmHostBody } from './murderui.js';
 import { uoHostBody } from './opinionui.js';
@@ -70,9 +71,30 @@ export function hostPanelHtml(s, ctx) {
       <div class="hp-chips">${ps.filter(([, p]) => !p.host).map(([pid, p]) => `<button class="chip" data-hp="kick" data-pid="${pid}" data-n="${esc(p.name)}">✖ ${esc(p.name)}</button>`).join('') || '<span class="hp-muted">Nobody else here yet.</span>'}</div>`;
   };
   const rulesSec = sec('rules', '🏠 House Rules', rulesBody, s);
+  const inviteBody = () => {
+    const iv = s.invite || {}, c = rsvpCounts(s), url = inviteUrl(s.code);
+    const list = Object.values(s.rsvp || {}).sort((a, b) => ({ yes: 0, maybe: 1, no: 2 }[a.ans] - { yes: 0, maybe: 1, no: 2 }[b.ans]) || a.at - b.at);
+    const f = (id, label, val, ph, type = 'text', max = 60) => `<label class="hp-f"><span>${label}</span><input id="${id}" type="${type}" maxlength="${max}" value="${esc(val || '')}" placeholder="${esc(ph)}"></label>`;
+    return `<p class="hp-muted">Text this link to everybody before the party. They RSVP, see who's coming, claim what they're bringing, and on the day it turns into the party.</p>
+      <div class="hp-qr"><div>${qrSvg(url)}</div><p><a href="${url}" target="_blank" rel="noopener">${esc(url)}</a><br><button class="btn sm" data-hp="ivcopy" data-url="${esc(url)}">📋 Copy invite link</button></p></div>
+      <div class="hp-rsvp"><span>🎉 <b>${c.yes}</b> yes${c.heads > c.yes ? ` (${c.heads} people)` : ''}</span><span>🤔 <b>${c.maybe}</b> maybe</span><span>😢 <b>${c.no}</b> can't</span></div>
+      ${list.length ? `<details class="hp-rlist"><summary>See everybody (${list.length})</summary>${list.map((r) => `<div>${r.ans === 'yes' ? '🎉' : r.ans === 'maybe' ? '🤔' : '😢'} <b>${esc(r.name)}</b>${r.n > 1 ? ` +${r.n - 1}` : ''}${r.note ? ` · <i>${esc(r.note)}</i>` : ''}</div>`).join('')}</details>` : ''}
+      <div class="hp-l">The details</div>
+      ${f('iv-when', '📅 When', iv.when, '', 'datetime-local', 20)}
+      ${f('iv-place', '📍 Place', iv.place, "Aunt Denise's house")}
+      ${f('iv-address', '🏠 Address', iv.address, '123 Main St, Orlando FL', 'text', 140)}
+      ${f('iv-theme', '👗 Theme / dress code', iv.theme, 'All white · 90s · Ugly sweaters')}
+      <label class="hp-f"><span>📝 Note to everybody</span><textarea id="iv-note" rows="2" maxlength="400" placeholder="Bring a chair! Kids welcome.">${esc(iv.note || '')}</textarea></label>
+      <label class="hp-f"><span>🧺 Bring list <small>(one per line; people claim them)</small></span><textarea id="iv-bring" rows="3" placeholder="Potato salad&#10;Ice&#10;Cups and plates">${esc((iv.bring || []).map((b) => b.t).join('\n'))}</textarea></label>
+      <div class="hp-l">Chip in <small>(optional; adds Cash App / Venmo buttons)</small></div>
+      <div class="hp-3">${f('iv-cash', 'Cash App $', iv.cashapp, 'yourcashtag', 'text', 30)}${f('iv-venmo', 'Venmo @', iv.venmo, 'your-venmo', 'text', 30)}${f('iv-amt', '$ a head', iv.amt, '20', 'text', 6)}</div>
+      <button class="btn" data-hp="invite">💾 Save the invite</button>
+      <p class="hp-muted">Send updates with 📣 Announcements: the newest one shows on the invite too.</p>`;
+  };
+  const inviteSec = sec('invite', `💌 Invite & RSVPs${Object.keys(s.rsvp || {}).length ? ` <span class="hp-badge">${rsvpCounts(s).heads}</span>` : ''}`, inviteBody, s);
   const uoSec = sec('uo', `🔥 Unpopular Opinion${(s.uo || {}).phase === 'play' ? ' <span class="hp-badge">LIVE</span>' : ''}`, uoHostBody, s);
-  if (s.mode === 'opinion') return `<div class="hp">${uoSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
-  if (s.mode === 'killer') return `<div class="hp">${mmSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
+  if (s.mode === 'opinion') return `<div class="hp">${uoSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${inviteSec}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
+  if (s.mode === 'killer') return `<div class="hp">${mmSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${inviteSec}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
   return `<div class="hp">
     ${sec('now', '🎛️ Right now', nowBody, s)}
     ${mmSec}
@@ -82,6 +104,7 @@ export function hostPanelHtml(s, ctx) {
     ${s.mode === 'weekend' ? sec('logi', '🧳 Rooms, meals, rides, sign-ups', logiBody, s) : ''}
     ${sec('bracket', '🏅 Brackets', bracketBody, s)}
     ${sec('story', '🎙️ Story Booth + Family Finale', storyBody, s)}
+    ${inviteSec}
     ${rulesSec}
     ${sec('event', '⚙️ Event, sides and screens', eventBody, s)}
   </div>`;
@@ -118,6 +141,8 @@ export function bindHostPanel(root, send, rerender) {
       case 'unbracket': send({ cmd: 'bracketDel', id: d.id }); break;
       case 'bwin': send({ cmd: 'bwin', bid: d.bid, r: +d.r, m: +d.m, w: d.w }); break;
       case 'name': send({ cmd, name: v('hp-name') }); break;
+      case 'invite': send({ cmd, when: v('iv-when'), place: v('iv-place'), address: v('iv-address'), theme: v('iv-theme'), note: v('iv-note'), bring: v('iv-bring'), cashapp: v('iv-cash'), venmo: v('iv-venmo'), amt: v('iv-amt') }); flash(); break;
+      case 'ivcopy': { const u = d.url; (navigator.share ? navigator.share({ title: 'You\'re invited', url: u }).catch(() => {}) : navigator.clipboard.writeText(u)); break; }
       case 'mode': send({ cmd, mode: d.m }); break;
       case 'uoopt': send({ cmd: 'uo', op: 'opt', opt: { [d.k]: d.v } }); break;
       case 'uoop': send({ cmd: 'uo', op: d.op, one: !!d.one, id: d.id }); break;

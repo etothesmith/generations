@@ -50,6 +50,16 @@ How it works:
 - **Games count for the party.** Start GENERATIONS from the Host tab: the TV switches to the show and phones get a *Join the game* button. When the game ends, *Back to the party* adds +40 for a win or +15 for playing. Card games opened from a bracket count the same way.
 - Files: `js/fn/brain.js` (the event's rules, which run on the host device), `event.js` (TV), `guest.js` (phones), `hostpanel.js`, `yearbook.js`, `data.js` (missions, secret missions, pop-ups, polls, story prompts, awards, starter plans), and `css/fn.css`.
 
+## 💌 Invites & RSVPs
+Every event has an invite page: `invite.html?e=CODE`. The host fills it in from **Host controls → 💌 Invite & RSVPs** and texts the link (or QR) to everybody before the party.
+- **Guests see:** the date with a live countdown, place with a Directions button, theme / dress code, the host's note, the newest 📣 announcement, who's coming (with +1s), and the bring list.
+- **RSVP:** name, 🎉 I'm there / 🤔 Maybe / 😢 Can't make it, how many in their group, and a note. They can change it anytime. Their name carries over when they join the party.
+- **🧺 Bring list:** the host lists items, guests tap to claim them, and everybody sees who's bringing what.
+- **💸 Chip in:** optional Cash App and Venmo buttons with a suggested amount. Nothing is charged from the page; it just opens the app.
+- **📅 Add to calendar** (.ics) and **📤 Share invite**. On party day the page shows a big *Join the party* button.
+- RSVPs go into the event's inbox, so they count even when the host's screen is closed; the event picks them up next time it opens. The TV shows "9 here of 14 coming".
+- Files: `invite.html`, `js/fn/invite.js`, `js/fn/rsvp.js`.
+
 ## 🏠 House Rules
 One section in the Host controls (every version) that applies to the whole event:
 - **😇 Family-friendly / 🌶️ Grown folks:** which decks the games draw from (Unpopular Opinion's grown-folks deck, adult flash-quiz questions).

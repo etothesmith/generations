@@ -11,6 +11,7 @@ const demoQ = () => (/[?&]demo\b/.test(location.search) ? '&demo' : '');
 export const guestUrl = (code) => `${base()}guest.html?e=${code}${demoQ()}`;
 export const tvUrl = (code, key) => `${base()}event.html?e=${code}&k=${key}&tv=1${demoQ()}`;
 export const hostPhoneUrl = (code, key) => `${base()}guest.html?e=${code}&k=${key}${demoQ()}`;
+export const inviteUrl = (code) => `${base()}invite.html?e=${code}${demoQ()}`;
 export const yearbookUrl = (code) => `${base()}yearbook.html?e=${code}${demoQ()}`;
 export const av = (p, size = 44, expr = 'idle') => (p && p.av ? renderAvatar(p.av, expr, size) : `<span class="fn-av0" style="width:${size}px;height:${size}px">${esc(((p && p.name) || '?').slice(0, 1))}</span>`);
 export const mission = (id) => MISSIONS.find((m) => m.id === id);
