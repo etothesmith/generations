@@ -90,7 +90,7 @@ function overCard(s, pid) {
   return `<div class="fn-big mm over"><div class="e">${m.winner === 'guests' ? '🎉' : '🔪'}</div><div class="k">WHO DID IT? · ROUND ${m.round}</div>
     <h2>${m.winner === 'guests' ? 'The guests win!' : `The killer${m.reveal.length > 1 ? 's' : ''} got away with it!`}</h2>
     <p>It was ${m.reveal.map((r) => `<b>${nm(s, r.pid)}</b> (${r.kills.length} kill${r.kills.length === 1 ? '' : 's'})`).join(' and ')}.</p>
-    <div class="mm-res ${won ? 'ok' : 'no'}">${won ? '🏆 Your side won.' : 'Your side lost this one.'}</div></div>`;
+    <div class="mm-res ${won ? 'ok' : 'no'}">${won ? '🏆 Your side won.' : 'Your side lost this one.'}</div><button class="btn navy sm fn-share" data-act="share-mm">📤 Share the results</button></div>`;
 }
 
 /** Handles a tap on the phone. Returns true if it was a Who Did It? button. */

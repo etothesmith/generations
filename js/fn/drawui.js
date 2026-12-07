@@ -35,7 +35,7 @@ export function drPhone(s, pid) {
 function endCard(s, pid) {
   const d = s.dr || {}, mine = (d.game || {})[pid] || 0;
   const top = Object.entries(d.game || {}).sort((a, b) => b[1] - a[1])[0];
-  return `<div class="fn-big dr"><div class="e">🎨</div><div class="k">DRAW IT! · THAT'S A WRAP</div><h2>${top && top[0] === pid ? '🏆 You won Draw It!' : mine ? `+${mine} for you` : 'Good game!'}</h2>${top ? `<p>Winner: <b>${nm(s, top[0])}</b> with ${top[1]}</p>` : ''}</div>`;
+  return `<div class="fn-big dr"><div class="e">🎨</div><div class="k">DRAW IT! · THAT'S A WRAP</div><h2>${top && top[0] === pid ? '🏆 You won Draw It!' : mine ? `+${mine} for you` : 'Good game!'}</h2>${top ? `<p>Winner: <b>${nm(s, top[0])}</b> with ${top[1]}</p>` : ''}<button class="btn navy sm fn-share" data-act="share-dr">📤 Share the results</button></div>`;
 }
 export function drClick(act, d, send, toast, rerender) {
   switch (act) {

@@ -11,6 +11,7 @@ import { mmPhone, mmClick } from './murderui.js';
 import { uoPhone, uoClick, uoSubmitCard } from './opinionui.js';
 import { kittyHtml, kittyClick } from './kitty.js';
 import { drPhone, drClick, syncPad } from './drawui.js';
+import { shareCard, cardFor } from './share.js';
 
 const app = document.getElementById('app');
 const demo = /[?&]demo\b/.test(location.search);
@@ -159,7 +160,7 @@ function homeHtml(s, me) {
   else if (n.kind === 'poll') { const v = (n.votes || {})[pid]; cards.push(`<div class="fn-big"><div class="k">📊 HOT TAKE</div><h2>${esc(n.q)}</h2><div class="fn-opts">${n.opts.map((o, i) => `<button class="btn ${v === i ? 'on' : ''}" data-act="poll" data-i="${i}">${esc(o)}</button>`).join('')}</div>${v !== undefined ? '<p class="fn-tiny">Voted! You can change it till it closes.</p>' : '<p class="fn-tiny">+5 for voting</p>'}</div>`); }
   else if (n.kind === 'popup') { const inn = (n.in || {})[pid]; cards.push(`<div class="fn-big"><div class="e">${n.emoji}</div><h2>${esc(n.t)}</h2><p>${esc(n.d)}</p>${n.pts ? (inn ? '<div class="fn-done">✅ You\'re in!</div>' : `<button class="btn big" data-act="imin">🙋🏾 I'm in! (+${n.pts})</button>`) : ''}</div>`); }
   else if (n.kind === 'game') { const wait = Math.ceil((n.at + 9000 - Date.now()) / 1000); cards.push(`<div class="fn-big"><div class="e">🎬</div><h2>GENERATIONS is on!</h2><p>The game show is starting on the TV.</p>${wait > 0 ? `<div class="btn big" style="opacity:.6">Getting the TV ready… ${wait}</div>` : `<a class="btn big" href="play.html?room=${n.gcode}&name=${encodeURIComponent(prof.name)}&event=${s.code}&go=1${demo ? '&demo' : ''}">📱 Join the game</a>`}</div>`); }
-  else if (n.kind === 'awards') { const mine = n.list.filter((a) => a.pid === pid); cards.push(`<div class="fn-big"><div class="k">🏆 THE AWARDS</div>${mine.length ? `<h2>You won ${mine.map((a) => `${a.emoji} ${esc(a.t)}`).join(' and ')}!</h2>` : '<h2>Give it up for the winners!</h2>'}<div class="fn-awl">${n.list.map((a) => `<div>${a.emoji} <b>${esc(a.t)}</b> ${esc(a.name)}</div>`).join('')}</div><a class="btn" href="${yearbookUrl(s.code)}">📖 Open the Yearbook</a></div>`); }
+  else if (n.kind === 'awards') { const mine = n.list.filter((a) => a.pid === pid); cards.push(`<div class="fn-big"><div class="k">🏆 THE AWARDS</div>${mine.length ? `<h2>You won ${mine.map((a) => `${a.emoji} ${esc(a.t)}`).join(' and ')}!</h2>` : '<h2>Give it up for the winners!</h2>'}<div class="fn-awl">${n.list.map((a) => `<div>${a.emoji} <b>${esc(a.t)}</b> ${esc(a.name)}</div>`).join('')}</div><a class="btn" href="${yearbookUrl(s.code)}">📖 Open the Yearbook</a><button class="btn navy sm fn-share" data-act="share-aw">📤 Share the results</button></div>`); }
   else if (n.kind === 'mmEnd') cards.push(mmPhone(s, pid));
   else if (n.kind === 'finaleEnd') cards.push('<div class="fn-big"><div class="e">🎙️</div><h2>That\'s the Family Finale!</h2><p>Scores are on the TV.</p></div>');
   const a = (s.ann || [])[0];
@@ -291,7 +292,7 @@ async function onClick(e) {
     case 'storysend': { const tx = document.getElementById('st-t').value.trim(); if (tx.length < 10) { toast('Write down a little more of the story'); return; } send({ type: 'story', elder: document.getElementById('st-e').value.trim() || 'An elder', prompt: document.getElementById('st-p').value, text: tx }); open = null; toast('🎙️ Story saved. +25'); render(); break; }
     case 'claim': send({ type: 'claim', list: d.list, id: d.id }); break;
     case 'bwin': send({ type: 'bwin', bid: d.bid, r: +d.r, m: +d.m, w: d.w }); toast('🏅 Winner reported'); break;
-    default: if (a && a.startsWith('mm-')) mmClick(a, d, send, toast, render); else if (a && a.startsWith('uo-')) uoClick(a, d, send, toast, render); else if (a && a.startsWith('kt-')) kittyClick(a, d, send, toast, render); else if (a && a.startsWith('dr-')) drClick(a, d, send, toast, render); break;
+    default: if (a && a.startsWith('mm-')) mmClick(a, d, send, toast, render); else if (a && a.startsWith('uo-')) uoClick(a, d, send, toast, render); else if (a && a.startsWith('kt-')) kittyClick(a, d, send, toast, render); else if (a && a.startsWith('dr-')) drClick(a, d, send, toast, render); else if (a && a.startsWith('share-')) { const o = cardFor(a.slice(6), S, pid); if (o) { toast('📤 Making your card…'); shareCard(o, S).then((r) => { if (r === 'downloaded') toast('📥 Saved to your phone'); }); } } break;
     case 'rename': { const v = document.getElementById('rn').value.trim(); if (v) { prof.name = v.slice(0, 16); join(); toast('Name changed'); } break; }
   }
 }

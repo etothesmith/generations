@@ -467,3 +467,4 @@ body.big .fn-big h2 { font-size: 30px; } body.big .fn-ans button { font-size: 20
 .dr-got { display: flex; flex-wrap: wrap; gap: .5vw; justify-content: center; } .dr-got span { opacity: .4; display: grid; justify-items: center; } .dr-got span.in { opacity: 1; }
 .dr-gs { text-align: left; background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: .6vw 1vw; font-size: clamp(13px, 1.1vw, 20px); min-height: 5em; }
 .dr-g .btn { width: auto; flex: none; padding: 0 18px; } .dr-g input { min-width: 0; }
+.fn-share { margin-top: 10px; }

@@ -75,7 +75,7 @@ function endCard(s, pid) {
   const rank = Object.entries(u.game || {}).sort((a, b) => b[1] - a[1]).findIndex(([p]) => p === pid);
   return `<div class="fn-big uo"><div class="e">🔥</div><div class="k">UNPOPULAR OPINION · THAT'S A WRAP</div>
     <h2>${pts ? `+${pts} for you` : 'No points this time'}</h2>${rank === 0 ? '<div class="mm-res ok">🔮 You read the room best!</div>' : ''}
-    <p>Check the TV for the hottest take of the night.</p></div>${s.mode === 'opinion' ? uoSubmitCard(s, pid) : ''}`;
+    <p>Check the TV for the hottest take of the night.</p><button class="btn navy sm fn-share" data-act="share-uo">📤 Share the results</button></div>${s.mode === 'opinion' ? uoSubmitCard(s, pid) : ''}`;
 }
 
 export function uoClick(act, d, send, toast, rerender) {
