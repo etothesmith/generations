@@ -9,6 +9,7 @@ import { uid } from '../util.js';
 import { sfx, unlockAudio } from '../audio.js';
 import { mmPhone, mmClick } from './murderui.js';
 import { uoPhone, uoClick, uoSubmitCard } from './opinionui.js';
+import { kittyHtml, kittyClick } from './kitty.js';
 
 const app = document.getElementById('app');
 const demo = /[?&]demo\b/.test(location.search);
@@ -245,6 +246,7 @@ function planHtml(s, me) {
     ${L.rooms.length ? `<div class="fn-l">🛏️ Rooms</div>${L.rooms.map((x) => `<div class="fn-li"><b>${esc(x.name)}</b> ${esc(x.who || '')}</div>`).join('')}` : ''}
     ${L.meals.length ? `<div class="fn-l">🍽️ Meals</div>${L.meals.map((x) => `<div class="fn-li"><b>${esc(x.day || '')} ${esc(x.time || '')}</b> ${esc(x.what)}${x.cook ? ` · ${esc(x.cook)} cooking` : ''}</div>`).join('')}` : ''}
     ${L.rides.length ? `<div class="fn-l">🚗 Rides</div>${L.rides.map((x) => `<div class="fn-li"><b>${esc(x.driver)}</b> from ${esc(x.from || '?')} · ${x.who.length}/${esc(x.seats || 4)} <small>${x.who.map((q) => esc(name(s, q))).join(', ')}</small><button class="chip ${x.who.includes(pid) ? 'on' : ''}" data-act="claim" data-list="rides" data-id="${x.id}">${x.who.includes(pid) ? 'Riding ✓' : 'Ride'}</button></div>`).join('')}` : ''}
+    ${kittyHtml(s, pid)}
     ${L.signups.length ? `<div class="fn-l">📝 Sign-ups</div>${L.signups.map((x) => `<div class="fn-li"><b>${esc(x.item)}</b> ${x.who.length}/${esc(x.need || 1)} <small>${x.who.map((q) => esc(name(s, q))).join(', ')}</small><button class="chip ${x.who.includes(pid) ? 'on' : ''}" data-act="claim" data-list="signups" data-id="${x.id}">${x.who.includes(pid) ? 'Got it ✓' : 'I got it'}</button></div>`).join('')}` : ''}
     ${s.brackets.length ? `<div class="fn-l">🏅 Brackets</div>${s.brackets.map((b) => `<div class="fn-li"><b>${esc(b.title || gameName(b.game))}</b> ${b.champ ? `🏆 ${esc(b.champ)}` : `round ${b.rounds.findIndex((r) => r.some((m) => !m.w && (m.a || m.b))) + 1} of ${b.rounds.length}`}</div>`).join('')}` : ''}`;
 }
@@ -285,7 +287,7 @@ async function onClick(e) {
     case 'storysend': { const tx = document.getElementById('st-t').value.trim(); if (tx.length < 10) { toast('Write down a little more of the story'); return; } send({ type: 'story', elder: document.getElementById('st-e').value.trim() || 'An elder', prompt: document.getElementById('st-p').value, text: tx }); open = null; toast('🎙️ Story saved. +25'); render(); break; }
     case 'claim': send({ type: 'claim', list: d.list, id: d.id }); break;
     case 'bwin': send({ type: 'bwin', bid: d.bid, r: +d.r, m: +d.m, w: d.w }); toast('🏅 Winner reported'); break;
-    default: if (a && a.startsWith('mm-')) mmClick(a, d, send, toast, render); else if (a && a.startsWith('uo-')) uoClick(a, d, send, toast, render); break;
+    default: if (a && a.startsWith('mm-')) mmClick(a, d, send, toast, render); else if (a && a.startsWith('uo-')) uoClick(a, d, send, toast, render); else if (a && a.startsWith('kt-')) kittyClick(a, d, send, toast, render); break;
     case 'rename': { const v = document.getElementById('rn').value.trim(); if (v) { prof.name = v.slice(0, 16); join(); toast('Name changed'); } break; }
   }
 }

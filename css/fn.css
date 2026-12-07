@@ -415,3 +415,20 @@ body.big .fn-big h2 { font-size: 30px; } body.big .fn-ans button { font-size: 20
 .hp-3 { display: grid; grid-template-columns: 1fr 1fr .6fr; gap: 6px; }
 .hp-rsvp { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; } .hp-rsvp span { background: #fff; border: 2px solid var(--ink); border-radius: 99px; padding: 3px 10px; }
 .hp-rlist { margin: 4px 0 8px; font-size: 14px; } .hp-rlist summary { font-weight: 800; cursor: pointer; } .hp-rlist div { padding: 3px 0; }
+
+/* ---------------- 💸 The Kitty ---------------- */
+.kt { text-align: left; }
+.kt-top { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.kt-top div { background: #FFF6E3; border-radius: 14px; padding: 8px 10px; display: grid; }
+.kt-top small { font-size: 10px; font-weight: 900; letter-spacing: .14em; opacity: .7; }
+.kt-top b { font: 22px/1.1 var(--display); }
+.kt-top .up { background: #DDF5E7; } .kt-top .down { background: #FFE1E4; }
+.kt-h { font-size: 11px; font-weight: 900; letter-spacing: .14em; color: var(--world, #2FA8FF); margin: 10px 0 4px; }
+.kt-pay { display: grid; grid-template-columns: 1fr auto; gap: 4px; align-items: center; border: 2px solid var(--ink); border-radius: 12px; padding: 8px 10px; margin: 6px 0; background: #fff; }
+.kt-pay .amt { font: 20px var(--display); }
+.kt-pay div { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+.kt-more { margin-top: 8px; } .kt-more summary { font-weight: 800; cursor: pointer; padding: 4px 0; }
+.kt-x { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #ccc; } .kt-x span { flex: 1; display: grid; } .kt-x small { opacity: .7; }
+.kt-add input, .kt input { width: 100%; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; padding: 8px; font: 700 15px var(--body); }
+.kt-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.kt-add .fn-row { margin-top: 10px; display: flex; gap: 6px; }

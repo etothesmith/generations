@@ -60,6 +60,14 @@ Every event has an invite page: `invite.html?e=CODE`. The host fills it in from 
 - RSVPs go into the event's inbox, so they count even when the host's screen is closed; the event picks them up next time it opens. The TV shows "9 here of 14 coming".
 - Files: `invite.html`, `js/fn/invite.js`, `js/fn/rsvp.js`.
 
+## 💸 The Kitty (The Weekend)
+"Who owes who" on the Weekend's 📅 Plan tab. No sign-ups.
+- Tap **➕ I paid for something**: amount, what for, who paid (the family bookkeeper can enter it for somebody else), and split with everybody or just some people. "Everybody" means everybody there when it's added.
+- **Somebody with no phone?** Add them by name (📵) so they can owe and be owed too.
+- The Kitty works out the **fewest payments** to settle up. Each one has 💚 Cash App / 💙 Venmo buttons (people add their handles once) and a ✅ Paid button either side can tap.
+- You can only delete expenses you added or paid for (the host can delete any).
+- File: `js/fn/kitty.js`.
+
 ## 🏠 House Rules
 One section in the Host controls (every version) that applies to the whole event:
 - **😇 Family-friendly / 🌶️ Grown folks:** which decks the games draw from (Unpopular Opinion's grown-folks deck, adult flash-quiz questions).

@@ -4,6 +4,7 @@ import { MISSIONS, SECRETS, POPUPS, POLLS, AWARDS, PLANS } from './data.js';
 import { mmHost, mmInput, mmTick, normalizeMM, newMM } from './murder.js';
 import { uoHost, uoInput, uoTick, normalizeUO, newUO } from './opinion.js';
 import { rulesOf, slowX, tidy } from './rules.js';
+import { kittyInput, normalizeKitty } from './kitty.js';
 
 const rid = () => Math.random().toString(36).slice(2, 8);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -40,6 +41,7 @@ export function normalize(s) {
   if (s.fin) { s.fin.qs = toArr(s.fin.qs).map((q) => ({ ...q, ch: toArr(q.ch) })); s.fin.score = s.fin.score || {}; }
   normalizeMM(s);
   normalizeUO(s);
+  normalizeKitty(s);
   s.invite = s.invite || {}; s.invite.bring = toArr(s.invite.bring).map((b) => ({ ...b, by: toArr(b.by) })); s.rsvp = s.rsvp || {};
   return s;
 }
@@ -138,6 +140,7 @@ export class Brain {
       case 'host': if (isHost) this.hostCmd(m); break;
       case 'mmKill': case 'mmSwap': case 'mmAcc': case 'mmGhost': mmInput(this, pid, m); break;
       case 'uoSub': case 'uoVote': case 'uoWho': uoInput(this, pid, m); break;
+      case 'kitty': kittyInput(this, pid, m); break;
       case 'rsvp': {
         if (!pid || !['yes', 'maybe', 'no'].includes(m.ans) || (s.kicked || {})[pid]) break;
         const name = tidy(s, String(m.name || '').trim().slice(0, 18)); if (!name) break;
