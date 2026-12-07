@@ -8,9 +8,10 @@ import { BRANCH_COLORS } from './data.js';
 import { sfx, unlockAudio } from '../audio.js';
 import { confetti } from '../fx.js';
 import { mmTvPanel, mmTvOverlay, mmTvEnd } from './murderui.js';
+import { uoTvLobby, uoTvLive, uoTvEnd } from './opinionui.js';
 
 const app = document.getElementById('app');
-let ev = null, S = null, photos = {}, panel = 0, drawer = false, lastNow = '', lastAnn = '', facts = [], lastBody = 0, lastAcc = '';
+let ev = null, S = null, photos = {}, panel = 0, drawer = false, lastNow = '', lastAnn = '', facts = [], lastBody = 0, lastAcc = '', lastUo = '';
 const PANELS = ['board', 'photos', 'missions', 'next', 'fact'];
 
 boot();
@@ -20,7 +21,7 @@ async function boot() {
   app.innerHTML = '<div class="fn-load">🎉 Setting up…</div>';
   try {
     if (create) {
-      ev = await openEvent({ create: { mode: ['weekend', 'killer'].includes(create) ? create : 'party', name: (QS.get('name') || '').slice(0, 40), branches: (QS.get('sides') || '').split('|').map((x) => x.trim()).filter(Boolean) }, onState });
+      ev = await openEvent({ create: { mode: ['weekend', 'killer', 'opinion'].includes(create) ? create : 'party', name: (QS.get('name') || '').slice(0, 40), branches: (QS.get('sides') || '').split('|').map((x) => x.trim()).filter(Boolean) }, onState });
       history.replaceState(null, '', `event.html?e=${ev.code}${/[?&]demo\b/.test(location.search) ? '&demo' : ''}`);
     } else {
       const code = (QS.get('e') || '').toUpperCase();
@@ -33,7 +34,7 @@ async function boot() {
   photos = photoStore(ev.T, () => render());
   try { const r = await fetch('data/questions.json'); const j = await r.json(); facts = (Array.isArray(j) ? j : j.questions || []).filter((q) => q.culturalContext && !q.adult).map((q) => q.culturalContext); } catch (e) { /* no facts */ }
   setInterval(() => { panel = (panel + 1) % PANELS.length; if (S && (S.now || {}).kind === 'ambient') render(); }, 13000);
-  setInterval(() => { if (S && (['flash', 'finale', 'popup', 'poll', 'mmEnd'].includes((S.now || {}).kind) || ['live', 'over'].includes((S.mm || {}).phase))) render(); }, 1000);
+  setInterval(() => { if (S && (['flash', 'finale', 'popup', 'poll', 'mmEnd', 'uo'].includes((S.now || {}).kind) || ['live', 'over'].includes((S.mm || {}).phase))) render(); }, 1000);
   document.addEventListener('keydown', (e) => { if (e.key === 'h' && ev.key) { drawer = !drawer; render(); } });
 }
 function onState(s) {
@@ -44,6 +45,8 @@ function onState(s) {
   if (sig !== lastNow) { lastNow = sig; onNewMoment(n); }
   const a = (s.ann || [])[0];
   if (a && a.id !== lastAnn) { if (lastAnn) sfx('join'); lastAnn = a.id; }
+  const uc = (s.uo || {}).cur, us = uc ? uc.id + uc.stage : '';
+  if (us !== lastUo) { if (uc) sfx(uc.stage === 'vote' ? 'flip' : uc.stage === 'who' ? 'ooh' : uc.res && uc.res.hot ? 'airhorn' : 'reveal'); lastUo = us; }
   const mm = s.mm || {};
   const b = (mm.body || {}).at || 0;
   if (b !== lastBody) { if (lastBody && b) { sfx('ooh'); setTimeout(() => sfx('boo'), 400); } lastBody = b; }
@@ -55,6 +58,7 @@ function onNewMoment(n) {
   if (n.kind === 'flash' || n.kind === 'finale') sfx('whoosh');
   if (n.kind === 'popup') sfx('airhorn');
   if (n.kind === 'awards') { sfx('fanfare'); setTimeout(() => confetti(160), 600); }
+  if (n.kind === 'uoEnd') { sfx('fanfare'); setTimeout(() => confetti(120), 500); }
   if (n.kind === 'mmEnd') { sfx('drumroll'); setTimeout(() => { sfx('fanfare'); if (S && S.mm && S.mm.winner === 'guests') confetti(160); }, 3000); }
   if (n.kind === 'game' && ev && ev.brain) {
     // the TV becomes the GENERATIONS stage; phones follow with the same code
@@ -125,6 +129,8 @@ function mainHtml(s, n) {
     case 'finaleEnd': { const sc = Object.entries(n.score || {}).sort((a, b) => b[1] - a[1]).slice(0, 5); return `<div class="fn-pop"><div class="e">🎙️</div><h2>Who knows the family best?</h2>${sc.map(([pid, k], i) => `<div class="fn-rank">${i === 0 ? '👑' : i + 1} ${av(s.players[pid], 40)} <b>${esc((s.players[pid] || {}).name || '')}</b> <span>${k} right</span></div>`).join('') || '<p>Nobody answered. Next time!</p>'}</div>`; }
     case 'awards': return awardsHtml(s, n);
     case 'mmEnd': return mmTvEnd(s);
+    case 'uo': return uoTvLive(s);
+    case 'uoEnd': return uoTvEnd(s);
     default: return ambientHtml(s);
   }
 }
@@ -149,6 +155,7 @@ function awardsHtml(s, n) {
 function ambientHtml(s) {
   const kind = PANELS[panel];
   // Who Did It?: its own mode always shows the game; at a party it takes every other slot while it's on
+  if (s.mode === 'opinion') return uoTvLobby(s);
   if (s.mode === 'killer' || ((s.mm || {}).phase === 'live' && panel % 2 === 0)) return mmTvPanel(s);
   const approved = Object.values(s.subs || {}).filter((x) => x.st === 'ok' && x.media && photos[x.media]).sort((a, b) => b.at - a.at);
   const waiting = Object.values(s.subs || {}).filter((x) => x.st === 'wait');

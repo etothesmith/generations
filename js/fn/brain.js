@@ -2,6 +2,7 @@
 // Host-authoritative like the game engine: it owns the state, phones send small inputs.
 import { MISSIONS, SECRETS, POPUPS, POLLS, AWARDS, PLANS } from './data.js';
 import { mmHost, mmInput, mmTick, normalizeMM, newMM } from './murder.js';
+import { uoHost, uoInput, uoTick, normalizeUO, newUO } from './opinion.js';
 
 const rid = () => Math.random().toString(36).slice(2, 8);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -37,6 +38,7 @@ export function normalize(s) {
   for (const x of Object.values(s.subs)) { x.up = x.up || {}; x.dn = x.dn || {}; }
   if (s.fin) { s.fin.qs = toArr(s.fin.qs).map((q) => ({ ...q, ch: toArr(q.ch) })); s.fin.score = s.fin.score || {}; }
   normalizeMM(s);
+  normalizeUO(s);
   return s;
 }
 export const toArr = (v) => (Array.isArray(v) ? v.filter((x) => x !== null && x !== undefined) : v && typeof v === 'object' ? Object.keys(v).sort((a, b) => a - b).map((k) => v[k]) : []);
@@ -48,7 +50,7 @@ export function newEvent({ code, mode, name, split, branches }) {
     players: {}, subs: {}, secrets: {}, confirms: {}, results: {},
     now: { kind: 'ambient' }, feed: [], ann: [], sched: [], themes: {}, logi: { rooms: [], meals: [], rides: [], signups: [], info: {} },
     brackets: [], stories: [], awards: [], reacts: [], usedQ: [],
-    mm: newMM(),
+    mm: newMM(), uo: newUO(),
   };
 }
 
@@ -91,6 +93,7 @@ export class Brain {
     if (s.now && s.now.kind === 'flash' && !s.now.reveal && now > s.now.closeAt) { this.revealFlash(); ch = true; }
     if (s.now && s.now.kind === 'finale' && !s.now.reveal && now > s.now.closeAt) { this.revealFinale(); ch = true; }
     if (mmTick(this)) ch = true;
+    if (uoTick(this)) ch = true;
     s.reacts = (s.reacts || []).filter((r) => now - r.at < 8000);
     if (ch || now - (s.brainAt || 0) > 20000) this.publish();
   }
@@ -109,9 +112,9 @@ export class Brain {
         if (isHost) p.host = true;
         s.players[pid] = p;
         if (isNew) { this.award(pid, 10, null, 'checked in'); this.feed(`👋🏾 ${p.name} pulled up`); }
-        if (s.mode !== 'killer' && !s.secrets[pid] && Object.keys(s.players).length >= 3) this.newSecret(pid);
+        if (!['killer', 'opinion'].includes(s.mode) && !s.secrets[pid] && Object.keys(s.players).length >= 3) this.newSecret(pid);
         // give everybody else a secret once there are enough people
-        if (s.mode !== 'killer' && Object.keys(s.players).length === 3) for (const q of Object.keys(s.players)) if (!s.secrets[q]) this.newSecret(q);
+        if (!['killer', 'opinion'].includes(s.mode) && Object.keys(s.players).length === 3) for (const q of Object.keys(s.players)) if (!s.secrets[q]) this.newSecret(q);
         break;
       }
       case 'branch': { const p = this.P(pid); if (p && s.branches[m.i] !== undefined) p.branch = m.i; break; }
@@ -131,6 +134,7 @@ export class Brain {
       case 'takeover': if (isHost && m.uid) { this.handoff = m.uid; this.later('handoff', 50, () => this.T.transferHost && this.T.transferHost(m.uid).then(() => { this.feed('📺 The TV took over hosting'); this.s.brainAt = 0; this.T.publishState(this.s); this.stop(); this.onChange(this.s, 'handoff'); })); } return;
       case 'host': if (isHost) this.hostCmd(m); break;
       case 'mmKill': case 'mmSwap': case 'mmAcc': case 'mmGhost': mmInput(this, pid, m); break;
+      case 'uoSub': case 'uoVote': case 'uoWho': uoInput(this, pid, m); break;
       default: return;
     }
     this.publish();
@@ -224,11 +228,11 @@ export class Brain {
       case 'flash': this.startFlash(); break;
       case 'poll': { const P = m.q ? [m.q, m.opts] : pick(POLLS); s.now = { kind: 'poll', q: P[0], opts: P[1].slice(0, 4), votes: {}, until: Date.now() + 60000 }; break; }
       case 'game': { s.seq = (s.seq || 0) + 1; s.now = { kind: 'game', game: m.game || 'generations', gcode: gameCode(s.code, s.seq), seq: s.seq, at: Date.now() }; this.feed('🎬 GENERATIONS is starting on the TV. Grab your phones!'); break; }
-      case 'end': this.closeNow(); break;
+      case 'end': if (this.s.now.kind === 'uo') uoHost(this, { op: 'end' }); this.closeNow(); break;
       case 'approve': this.settle(m.sid, !!m.ok, 'host'); break;
       case 'bonus': this.award(m.pid, Number(m.n) || 10, null, m.why || 'host bonus'); break;
       case 'name': s.name = String(m.name || '').slice(0, 40); break;
-      case 'mode': if (['party', 'weekend', 'killer'].includes(m.mode)) s.mode = m.mode; break;
+      case 'mode': if (['party', 'weekend', 'killer', 'opinion'].includes(m.mode)) s.mode = m.mode; break;
       case 'branches': s.branches = (m.list || []).map((x) => String(x).slice(0, 20)).filter(Boolean).slice(0, 6); s.split = s.branches.length ? 'branches' : 'solo'; break;
       case 'ann': { const t = String(m.text || '').slice(0, 200); if (t) { s.ann = [{ id: rid(), t, at: Date.now() }, ...(s.ann || [])].slice(0, 20); this.feed('📣 ' + t); } break; }
       case 'sched': {
@@ -256,6 +260,7 @@ export class Brain {
       case 'awards': s.awards = this.computeAwards(); s.now = { kind: 'awards', list: s.awards, at: Date.now() }; break;
       case 'mission': break;
       case 'mm': mmHost(this, m); break;
+      case 'uo': uoHost(this, m); break;
     }
   }
 
@@ -358,7 +363,7 @@ export class Brain {
     const out = [];
     const used = new Set();
     for (const a of AWARDS) {
-      const score = (p) => (a.id === 'mvp' ? p.pts || 0 : a.id === 'social' ? Object.keys(p.done || {}).length : (p.st || {})[{ lens: 'photos', spy: 'spy', brain: 'brain', story: 'story', judge: 'judge', champ: 'champ', killer: 'kill', detective: 'det' }[a.id]] || 0);
+      const score = (p) => (a.id === 'mvp' ? p.pts || 0 : a.id === 'social' ? Object.keys(p.done || {}).length : (p.st || {})[{ lens: 'photos', spy: 'spy', brain: 'brain', story: 'story', judge: 'judge', champ: 'champ', killer: 'kill', detective: 'det', reader: 'read', island: 'island', hottake: 'hot' }[a.id]] || 0);
       const best = ps.filter(([q]) => a.id === 'mvp' || !used.has(q)).map(([q, p]) => [q, score(p)]).filter(([, n]) => n > 0).sort((x, y) => y[1] - x[1])[0];
       if (!best) continue;
       if (a.id !== 'mvp') used.add(best[0]);

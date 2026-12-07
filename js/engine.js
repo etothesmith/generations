@@ -30,15 +30,15 @@ export const CAT_ICONS = {
 const GEN_GROUP = { elders: 'elders', genx: 'genx', millennial: 'millennial', genz: 'genz', alpha: 'genz' };
 export const ANSWER_TIMES = { quick: 10000, relaxed: 15000, family: 20000 };
 export const REMIX_LENGTHS = {
-  short: { majority_rules: 1, hot_take: 1, hashtag: 0, most_likely: 1, saying: 1, top_that: 0, emoji: 1, family_survey: 1, two_truths: 0, sing_it: 1, hum_it: 0, charades: 0, one_gotta_go: 0, name_that_era: 1, blitz: 1 },
-  normal: { majority_rules: 1, hot_take: 1, hashtag: 1, most_likely: 2, saying: 1, top_that: 1, emoji: 1, family_survey: 1, two_truths: 1, sing_it: 2, hum_it: 1, charades: 1, one_gotta_go: 1, name_that_era: 1, blitz: 1 },
-  long: { majority_rules: 2, hot_take: 2, hashtag: 2, most_likely: 3, saying: 2, top_that: 2, emoji: 2, family_survey: 2, two_truths: 2, sing_it: 3, hum_it: 1, charades: 1, one_gotta_go: 1, name_that_era: 2, blitz: 1 },
+  short: { unpopular: 1, majority_rules: 1, hot_take: 1, hashtag: 0, most_likely: 1, saying: 1, top_that: 0, emoji: 1, family_survey: 1, two_truths: 0, sing_it: 1, hum_it: 0, charades: 0, one_gotta_go: 0, name_that_era: 1, blitz: 1 },
+  normal: { unpopular: 1, majority_rules: 1, hot_take: 1, hashtag: 1, most_likely: 2, saying: 1, top_that: 1, emoji: 1, family_survey: 1, two_truths: 1, sing_it: 2, hum_it: 1, charades: 1, one_gotta_go: 1, name_that_era: 1, blitz: 1 },
+  long: { unpopular: 2, majority_rules: 2, hot_take: 2, hashtag: 2, most_likely: 3, saying: 2, top_that: 2, emoji: 2, family_survey: 2, two_truths: 2, sing_it: 3, hum_it: 1, charades: 1, one_gotta_go: 1, name_that_era: 2, blitz: 1 },
 };
 // "Party Night" show format: no board, the whole night is the fun stuff
 export const PARTY_LENGTHS = {
-  short: { majority_rules: 1, hot_take: 2, most_likely: 2, saying: 1, top_that: 1, family_survey: 1, two_truths: 1, sing_it: 2, hum_it: 1, charades: 1, one_gotta_go: 1 },
-  normal: { majority_rules: 1, hot_take: 2, most_likely: 3, saying: 1, top_that: 2, emoji: 1, family_survey: 1, two_truths: 2, sing_it: 3, hum_it: 1, charades: 1, one_gotta_go: 1, blitz: 1 },
-  long: { majority_rules: 2, hot_take: 3, hashtag: 1, most_likely: 4, saying: 1, top_that: 3, emoji: 1, family_survey: 2, two_truths: 3, sing_it: 4, hum_it: 2, charades: 2, one_gotta_go: 2, name_that_era: 1, blitz: 1 },
+  short: { unpopular: 1, majority_rules: 1, hot_take: 2, most_likely: 2, saying: 1, top_that: 1, family_survey: 1, two_truths: 1, sing_it: 2, hum_it: 1, charades: 1, one_gotta_go: 1 },
+  normal: { unpopular: 2, majority_rules: 1, hot_take: 2, most_likely: 3, saying: 1, top_that: 2, emoji: 1, family_survey: 1, two_truths: 2, sing_it: 3, hum_it: 1, charades: 1, one_gotta_go: 1, blitz: 1 },
+  long: { unpopular: 3, majority_rules: 2, hot_take: 3, hashtag: 1, most_likely: 4, saying: 1, top_that: 3, emoji: 1, family_survey: 2, two_truths: 3, sing_it: 4, hum_it: 2, charades: 2, one_gotta_go: 2, name_that_era: 1, blitz: 1 },
 };
 // 🎓 Practice Run: every game once, with practice-only content (data/practice.json) that never enters real games
 export const PRACTICE_PLAN = [
@@ -65,6 +65,7 @@ export const SHOW_FORMATS = {
 export const REMIX_PLAN = [
   { type: 'majority_rules', label: 'Majority Rules', count: 2, icon: 'stamp', blurb: 'EVERYBODY votes on their phone. Match the room, earn 50 for your team!' },
   { type: 'hot_take', label: 'Settle It!', count: 1, icon: 'mic', party: true, blurb: "A hot take hits the screen. EVERYBODY votes Agree or Disagree. One person from each side gets 20 seconds to argue — then we vote again. Whoever flips the room wins 200!" },
+  { type: 'unpopular', label: 'Unpopular Opinion', count: 2, icon: 'mic', party: true, blurb: "An unpopular opinion hits the screen. EVERYBODY votes Agree or Disagree, then guesses how much of the room agrees. Read the room right: +50 for your team. Dropped one yourself in the lobby? It might come up… 👀" },
   { type: 'hashtag', label: 'Hashtag Decode', count: 2, icon: 'hashtag', blurb: 'Podium players: buzz in and decode the hashtag. 200 points!' },
   { type: 'most_likely', label: 'Who in the Family…?', count: 2, icon: 'crown', party: true, blurb: "Who in this family is MOST likely to…? Everybody votes for somebody (not yourself!). Pick who the room picks and your team gets 50. No hard feelings!" },
   { type: 'saying', label: 'Mama Said', count: 2, icon: 'slipper', blurb: 'Every family has the sayings. Buzz in and finish what Mama (or Grandma) always said!' },
@@ -172,13 +173,14 @@ export class Engine {
       if (pv !== this._lastPriv) { this._lastPriv = pv; this.t.publishPrivate(this.hostKey, JSON.parse(pv)); }
     }
     // survive an accidental refresh of the host tab
-    try { sessionStorage.setItem('gen-host-save', JSON.stringify({ s: this.s, cur: this.cur, undo: this.undo, survey: this.surveyAnswers, at: Date.now() })); } catch (e) { /* storage full/blocked */ }
+    try { sessionStorage.setItem('gen-host-save', JSON.stringify({ s: this.s, cur: this.cur, undo: this.undo, survey: this.surveyAnswers, uoSubs: this.uoSubs, at: Date.now() })); } catch (e) { /* storage full/blocked */ }
   }
   restore(saved) {
     Object.assign(this.s, saved.s);
     this.cur = saved.cur;
     this.undo = saved.undo || [];
     if (saved.survey) this.surveyAnswers = saved.survey;
+    if (saved.uoSubs) this.uoSubs = saved.uoSubs;
     if (this.s.paused) this.pausedAt = this.now();
   }
   fx(type, data = {}) {
@@ -1696,6 +1698,7 @@ export class Engine {
         return;
       }
       case 'party': return this.onParty(m.pid, m);
+      case 'uosub': return this.onUoSub(m.pid, m.text);
       case 'gamevote': return this.onGameVote(m.pid, m.list);
       case 'beef': return this.onBeef(m.pid, m.to, m.topic);
       case 'beefreply': return this.onBeefReply(m.pid, m.id, !!m.yes);

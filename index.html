@@ -26,6 +26,7 @@
     <button class="fn-v" data-mode="night" style="--c:#FF6B35"><span class="e">🎮</span><b>Game Night</b><small>One evening, everybody playing. The GENERATIONS game show plus Spades, Bid Whist, Dominoes and Cookout.</small></button>
     <button class="fn-v" data-mode="party" style="--c:#FF3D8B"><span class="e">🎉</span><b>Party Room</b><small>Hosting a gathering? Check-in at the door, missions and secret missions, a photo wall, pop-up games and awards.</small></button>
     <button class="fn-v" data-mode="weekend" style="--c:#2FA8FF"><span class="e">🏕️</span><b>The Weekend</b><small>Friday to Sunday from one app: schedule, rooms, meals and rides, a Family Cup, brackets, Story Booth and a yearbook.</small></button>
+    <button class="fn-v" data-mode="opinion" style="--c:#E8590C"><span class="e">🔥</span><b>Unpopular Opinion</b><small>Say it with your chest. Drop your own takes, guess how the room splits, and find out who said what. Also inside Game Night and Party Room. NEW</small></button>
     <button class="fn-v" data-mode="killer" style="--c:#B3203A"><span class="e">🔪</span><b>Who Did It?</b><small>A secret killer is loose at the party. Missions or winks, bodies found minutes later, clues on the TV. Find them before they get everybody. Also inside Party Room. NEW</small></button>
   </div>
   <div class="fn-sheet hidden" id="sheet">
@@ -79,7 +80,7 @@
     location.href = c ? 'guest.html?e=' + encodeURIComponent(c) + demo : 'play.html';
   };
   $('code').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase(); });
-  const T = { night: '🎮 Game Night', party: '🎉 Party Room', weekend: '🏕️ The Weekend', killer: '🔪 Who Did It?' };
+  const T = { night: '🎮 Game Night', party: '🎉 Party Room', weekend: '🏕️ The Weekend', killer: '🔪 Who Did It?', opinion: '🔥 Unpopular Opinion' };
   document.querySelectorAll('.fn-v').forEach((b) => b.onclick = () => {
     pick = b.dataset.mode;
     $('sheetK').textContent = T[pick];
@@ -102,7 +103,7 @@
   try {
     const L = JSON.parse(localStorage.getItem('fn-last') || 'null');
     if (L && L.code && Date.now() - L.at < 5 * 86400e3) {
-      const label = (L.name || (L.mode === 'weekend' ? 'The Weekend' : L.mode === 'killer' ? 'Who Did It?' : 'Party Room'));
+      const label = (L.name || (L.mode === 'weekend' ? 'The Weekend' : L.mode === 'killer' ? 'Who Did It?' : L.mode === 'opinion' ? 'Unpopular Opinion' : 'Party Room'));
       $('resume').innerHTML = `<a class="fn-resume" href="${L.host ? (narrow() ? 'guest.html' : 'event.html') : 'guest.html'}?e=${L.code}${demo}">▶ Start where you left off: <b></b> <small>${L.code}</small></a>`;
       $('resume').querySelector('b').textContent = label;
     }

@@ -50,6 +50,16 @@ How it works:
 - **Games count for the party.** Start GENERATIONS from the Host tab: the TV switches to the show and phones get a *Join the game* button. When the game ends, *Back to the party* adds +40 for a win or +15 for playing. Card games opened from a bracket count the same way.
 - Files: `js/fn/brain.js` (the event's rules, which run on the host device), `event.js` (TV), `guest.js` (phones), `hostpanel.js`, `yearbook.js`, `data.js` (missions, secret missions, pop-ups, polls, story prompts, awards, starter plans), and `css/fn.css`.
 
+## 🔥 Unpopular Opinion
+Say it with your chest. It's its own version on the front door (**🔥 Unpopular Opinion**), a host-launched moment in Party Room and The Weekend (*Play a set* or *Just one, right now*), and a round in the Game Night show (**🌶️ Unpopular Opinion**, in the remix and the game vote).
+
+- **Each opinion:** everybody votes 👍🏾 Agree or 👎🏾 Disagree, then guesses how much of the room agrees: Nobody / A few / About half / Most / Everybody. Guess the right bucket: +20 (Game Night: +50 for your team).
+- **On an island 🏝️:** if 25% or less of the room is on your side, the TV calls you out.
+- **Guests drop their own** from their phone (Party Room home screen, the Unpopular Opinion lobby, or the Game Night lobby). They're anonymous: the author is stored scrambled, and the host panel shows the text but not who wrote it, so the host can 🙈 skip anything out of line. In The Function, a named drop gets a **"Who dropped this?"** guess (+15 right, +5 to the author for everybody fooled). 35% or less agreeing = **🌶️ Certified Unpopular** (+30, or +100 for their team in Game Night).
+- **The deck:** ~180 built-in opinions in 8 categories, plus 🌶️ Grown Folks ones that only show up when the host turns spice on. Host picks 5/8/12/16 opinions and Mix / only ours / only the deck.
+- **Awards:** 🔮 Mind Reader, 🏝️ Island Dweller, 🌶️ Hottest Take.
+- Files: `js/opinions.js` (bank + scoring, shared), `js/fn/opinion.js` + `js/fn/opinionui.js` (The Function), the `unpopular` round in `js/party.js` (Game Night).
+
 ## 🔪 Who Did It? (the killer-at-the-party game)
 A secret killer is loose at the party. It's its own version on the front door (**🔪 Who Did It?**), and it's also in the Host controls of Party Room and The Weekend, where it runs alongside the missions.
 
