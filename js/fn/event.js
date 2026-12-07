@@ -10,6 +10,7 @@ import { confetti } from '../fx.js';
 import { mmTvPanel, mmTvOverlay, mmTvEnd } from './murderui.js';
 import { uoTvLobby, uoTvLive, uoTvEnd } from './opinionui.js';
 import { rsvpCounts } from './rsvp.js';
+import { drTv, drTvEnd } from './drawui.js';
 
 const app = document.getElementById('app');
 let ev = null, S = null, photos = {}, panel = 0, drawer = false, lastNow = '', lastAnn = '', facts = [], lastBody = 0, lastAcc = '', lastUo = '';
@@ -35,7 +36,7 @@ async function boot() {
   photos = photoStore(ev.T, () => render());
   try { const r = await fetch('data/questions.json'); const j = await r.json(); facts = (Array.isArray(j) ? j : j.questions || []).filter((q) => q.culturalContext && !q.adult).map((q) => q.culturalContext); } catch (e) { /* no facts */ }
   setInterval(() => { panel = (panel + 1) % PANELS.length; if (S && (S.now || {}).kind === 'ambient') render(); }, 13000);
-  setInterval(() => { if (S && (['flash', 'finale', 'popup', 'poll', 'mmEnd', 'uo'].includes((S.now || {}).kind) || ['live', 'over'].includes((S.mm || {}).phase))) render(); }, 1000);
+  setInterval(() => { if (S && (['flash', 'finale', 'popup', 'poll', 'mmEnd', 'uo', 'dr'].includes((S.now || {}).kind) || ['live', 'over'].includes((S.mm || {}).phase))) render(); }, 1000);
   document.addEventListener('keydown', (e) => { if (e.key === 'h' && ev.key) { drawer = !drawer; render(); } });
 }
 function onState(s) {
@@ -59,6 +60,7 @@ function onNewMoment(n) {
   if (n.kind === 'flash' || n.kind === 'finale') sfx('whoosh');
   if (n.kind === 'popup') sfx('airhorn');
   if (n.kind === 'awards') { sfx('fanfare'); setTimeout(() => confetti(160), 600); }
+  if (n.kind === 'drEnd') { sfx('fanfare'); setTimeout(() => confetti(120), 500); }
   if (n.kind === 'uoEnd') { sfx('fanfare'); setTimeout(() => confetti(120), 500); }
   if (n.kind === 'mmEnd') { sfx('drumroll'); setTimeout(() => { sfx('fanfare'); if (S && S.mm && S.mm.winner === 'guests') confetti(160); }, 3000); }
   if (n.kind === 'game' && ev && ev.brain) {
@@ -131,6 +133,8 @@ function mainHtml(s, n) {
     case 'awards': return awardsHtml(s, n);
     case 'mmEnd': return mmTvEnd(s);
     case 'uo': return uoTvLive(s);
+    case 'dr': return drTv(s);
+    case 'drEnd': return drTvEnd(s);
     case 'uoEnd': return uoTvEnd(s);
     default: return ambientHtml(s);
   }

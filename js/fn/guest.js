@@ -10,6 +10,7 @@ import { sfx, unlockAudio } from '../audio.js';
 import { mmPhone, mmClick } from './murderui.js';
 import { uoPhone, uoClick, uoSubmitCard } from './opinionui.js';
 import { kittyHtml, kittyClick } from './kitty.js';
+import { drPhone, drClick, syncPad } from './drawui.js';
 
 const app = document.getElementById('app');
 const demo = /[?&]demo\b/.test(location.search);
@@ -53,7 +54,7 @@ async function boot() {
     if (res.length) { for (const r of res) ev.send({ type: 'result', pid, game: r.game, won: !!r.won, rid: r.rid }); localStorage.setItem('fn-results', JSON.stringify(JSON.parse(localStorage.getItem('fn-results') || '[]').filter((r) => r.event !== ev.code))); }
   } catch (e) { /* none */ }
   if (prof.name && (localStorage.getItem('fn-joined-' + ev.code) === pid || key)) join();
-  setInterval(() => { if (S && (['flash', 'finale'].includes((S.now || {}).kind) || ((S.now || {}).kind === 'game' && Date.now() - S.now.at < 11000) || (((S.mm || {}).phase === 'live' || (S.uo || {}).phase === 'play') && tab === 'home'))) render(); }, 1000);
+  setInterval(() => { if (S && (['flash', 'finale'].includes((S.now || {}).kind) || ((S.now || {}).kind === 'game' && Date.now() - S.now.at < 11000) || (((S.mm || {}).phase === 'live' || (S.uo || {}).phase === 'play' || (S.dr || {}).phase === 'play') && tab === 'home'))) render(); }, 1000);
   app.addEventListener('click', onClick);
   app.addEventListener('change', onChange);
 }
@@ -70,7 +71,7 @@ function onState(s) {
   if (joined && !s.players[pid] && !busy) { busy = true; setTimeout(() => { busy = false; if (S && !S.players[pid]) join(); }, 1500); }
   const n = s.now || {}, mine = Object.values(s.confirms || {}).find((c) => c.to === pid);
   const mm = s.mm || {};
-  const sig = (n.kind || '') + (n.id || n.seq || n.t || '') + (mine ? mine.from : '') + ((s.ann || [])[0] || {}).id + (mm.phase || '') + (mm.round || '') + ((mm.accNow || {}).id || '') + (((s.uo || {}).cur || {}).id || '');
+  const sig = (n.kind || '') + (n.id || n.seq || n.t || '') + (mine ? mine.from : '') + ((s.ann || [])[0] || {}).id + (mm.phase || '') + (mm.round || '') + ((mm.accNow || {}).id || '') + (((s.uo || {}).cur || {}).id || '') + (((s.dr || {}).cur || {}).id || '');
   if (sig !== lastSig) { if (lastSig && joined) { vib([60, 40, 60]); sfx('join'); if (n.kind !== 'ambient' || mine || mm.phase === 'live') tab = 'home'; } lastSig = sig; }
   // Who Did It?: you just found out you're dead
   const myDeath = ((mm.dead || {})[pid] || {}).at || 0;
@@ -96,6 +97,7 @@ function paint(html) {
 function render() {
   if (down) { pending = true; return; }
   if (!S) return;
+  if (joined && ev) syncPad(S, pid, (m) => ev.send({ pid, ...m }));
   const s = S, me = s.players[pid];
   document.body.style.setProperty('--world', modeOf(s).color);
   if ((s.kicked || {})[pid]) return paint('<div class="fn-big" style="margin:30vh 16px 0"><div class="e">🚪</div><h2>The host removed you from this event.</h2><p>If that was a mistake, ask them to start a new one.</p></div>');
@@ -144,9 +146,11 @@ function tabHtml(s, me) {
 function homeHtml(s, me) {
   const n = s.now || {};
   const cards = [];
-  const uoc = ['uo', 'uoEnd'].includes(n.kind) || s.mode === 'opinion' ? uoPhone(s, pid) : '';
+  const drc = ['dr', 'drEnd'].includes(n.kind) ? drPhone(s, pid) : '';
+  if (drc) cards.push(drc);
+  const uoc = !drc && (['uo', 'uoEnd'].includes(n.kind) || s.mode === 'opinion') ? uoPhone(s, pid) : '';
   if (uoc) cards.push(uoc);
-  const mmc = n.kind === 'mmEnd' || uoc ? '' : mmPhone(s, pid);
+  const mmc = n.kind === 'mmEnd' || uoc || drc ? '' : mmPhone(s, pid);
   if (mmc) cards.push(mmc);
   const conf = Object.entries(s.confirms || {}).find(([, c]) => c.to === pid);
   if (conf) { const [cid, c] = conf; cards.push(`<div class="fn-big pink"><div class="k">🕵🏾 UNDERCOVER COUSIN</div><h2>Did ${esc(name(s, c.from))} just get you?</h2><p>Their secret mission: <b>${esc(c.t.replace(/^Get .+? to /, ''))}</b></p><div class="fn-2"><button class="btn big" data-act="conf" data-cid="${cid}" data-y="1">😂 Yep, they got me</button><button class="btn navy" data-act="conf" data-cid="${cid}" data-y="0">Nope</button></div></div>`); }
@@ -253,7 +257,7 @@ function planHtml(s, me) {
 function meHtml(s, me) {
   const L = leaderboard(s);
   return `<div class="fn-big"><div class="fn-me">${av(me || prof, 72, 'cheer')}<div><h2>${esc(prof.name)}</h2><p>${me ? me.pts || 0 : 0} points · #${L.findIndex((p) => p.pid === pid) + 1} of ${L.length}</p>${me && s.branches[me.branch] !== undefined ? `<span class="chip">${esc(s.branches[me.branch])}</span>` : ''}</div></div>
-    <div class="fn-stats">${[['📸', 'photos'], ['🕵🏾', 'spy'], ['🧠', 'brain'], ['🎙️', 'story'], ['👍🏾', 'judge'], ['🏆', 'champ'], ['🔪', 'kill'], ['🔍', 'det'], ['🔮', 'read'], ['🏝️', 'island'], ['🌶️', 'hot']].map(([e, k]) => `<span>${e} <b>${((me || {}).st || {})[k] || 0}</b></span>`).join('')}</div></div>
+    <div class="fn-stats">${[['📸', 'photos'], ['🕵🏾', 'spy'], ['🧠', 'brain'], ['🎙️', 'story'], ['👍🏾', 'judge'], ['🏆', 'champ'], ['🔪', 'kill'], ['🔍', 'det'], ['🔮', 'read'], ['🏝️', 'island'], ['🌶️', 'hot'], ['🎨', 'artist']].map(([e, k]) => `<span>${e} <b>${((me || {}).st || {})[k] || 0}</b></span>`).join('')}</div></div>
     ${s.branches.length ? `<div class="fn-l">🏆 ${s.mode === 'weekend' ? 'Family Cup' : 'Sides'}</div>${cupStandings(s).map((c) => `<div class="fn-li"><b style="color:${BRANCH_COLORS[c.i % 6]}">${esc(c.name)}</b> ${c.pts} pts · ${c.n} people</div>`).join('')}` : ''}
     <div class="fn-l">🏆 Leaderboard</div>${L.slice(0, 12).map((p, i) => `<div class="fn-li ${p.pid === pid ? 'me' : ''}">${i + 1}. ${esc(p.name)} <b>${p.pts || 0}</b></div>`).join('')}
     <div class="fn-l">Settings</div>
@@ -287,7 +291,7 @@ async function onClick(e) {
     case 'storysend': { const tx = document.getElementById('st-t').value.trim(); if (tx.length < 10) { toast('Write down a little more of the story'); return; } send({ type: 'story', elder: document.getElementById('st-e').value.trim() || 'An elder', prompt: document.getElementById('st-p').value, text: tx }); open = null; toast('🎙️ Story saved. +25'); render(); break; }
     case 'claim': send({ type: 'claim', list: d.list, id: d.id }); break;
     case 'bwin': send({ type: 'bwin', bid: d.bid, r: +d.r, m: +d.m, w: d.w }); toast('🏅 Winner reported'); break;
-    default: if (a && a.startsWith('mm-')) mmClick(a, d, send, toast, render); else if (a && a.startsWith('uo-')) uoClick(a, d, send, toast, render); else if (a && a.startsWith('kt-')) kittyClick(a, d, send, toast, render); break;
+    default: if (a && a.startsWith('mm-')) mmClick(a, d, send, toast, render); else if (a && a.startsWith('uo-')) uoClick(a, d, send, toast, render); else if (a && a.startsWith('kt-')) kittyClick(a, d, send, toast, render); else if (a && a.startsWith('dr-')) drClick(a, d, send, toast, render); break;
     case 'rename': { const v = document.getElementById('rn').value.trim(); if (v) { prof.name = v.slice(0, 16); join(); toast('Name changed'); } break; }
   }
 }

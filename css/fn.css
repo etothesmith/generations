@@ -432,3 +432,38 @@ body.big .fn-big h2 { font-size: 30px; } body.big .fn-ans button { font-size: 20
 .kt-add input, .kt input { width: 100%; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; padding: 8px; font: 700 15px var(--body); }
 .kt-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .kt-add .fn-row { margin-top: 10px; display: flex; gap: 6px; }
+
+/* ---------------- 🎨 Draw It! ---------------- */
+.dr-svg { display: block; width: 100%; aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 16px; background: #fff; }
+.dr-svg.sm { max-width: 340px; margin: 8px auto; }
+.dr-blanks { display: flex; justify-content: center; gap: 5px; flex-wrap: wrap; margin: 8px 0; }
+.dr-blanks span { width: 20px; border-bottom: 3px solid var(--ink); text-align: center; font: 22px var(--display); line-height: 1.1; }
+.dr-blanks .sp { width: 12px; }
+.dr-blanks.big span { width: clamp(22px, 2.4vw, 44px); font-size: clamp(24px, 2.6vw, 48px); border-bottom-width: 5px; }
+.dr-g { display: flex; gap: 6px; } .dr-g input { flex: 1; border: 3px solid var(--ink); border-radius: 12px; padding: 10px; font: 700 17px var(--body); }
+.dr-close { font-weight: 900; color: #E8590C; margin-top: 6px; }
+.dr-pad { position: fixed; inset: 0; z-index: 80; background: var(--world, #FF3D8B); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; touch-action: none; overscroll-behavior: none; }
+.dr-top { width: 100%; max-width: 560px; display: flex; justify-content: space-between; align-items: center; background: var(--ink); color: #fff; border-radius: 16px; padding: 8px 14px; box-sizing: border-box; }
+.dr-top small { display: block; font-size: 10px; letter-spacing: .2em; font-weight: 900; opacity: .7; } .dr-top b { font: 26px/1 var(--display); }
+#dr-time { font: 28px var(--display); color: #FFC23C; }
+#dr-cv { background: #fff; border: 4px solid var(--ink); border-radius: 16px; touch-action: none; }
+.dr-tools { width: 100%; max-width: 560px; display: grid; gap: 8px; }
+.dr-cols { display: flex; justify-content: space-between; gap: 4px; }
+.dr-cols button { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--ink); font-size: 16px; cursor: pointer; }
+.dr-cols button.on { outline: 4px solid #fff; outline-offset: 1px; transform: scale(1.12); }
+.dr-sz { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.dr-sz button { min-width: 44px; height: 40px; border: 3px solid var(--ink); border-radius: 12px; background: #fff; display: grid; place-items: center; font: 800 14px var(--body); cursor: pointer; padding: 0 8px; }
+.dr-sz button.on { background: #FFC23C; } .dr-sz button i { display: block; border-radius: 50%; background: var(--ink); }
+.dr-sz button:disabled { opacity: .4; }
+.dr-tv { flex: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.6vw; align-items: center; min-height: 0; }
+.dr-tvl .dr-svg { max-height: 74vh; width: auto; max-width: 100%; margin: 0 auto; box-shadow: 6px 7px 0 var(--ink); }
+.dr-tvr { display: grid; gap: 1vw; align-content: center; text-align: center; }
+.dr-logo { font: clamp(26px, 3vw, 56px)/1 var(--display); color: #2FA8FF; -webkit-text-stroke: .04em var(--ink); paint-order: stroke fill; }
+.dr-logo.big { font-size: clamp(48px, 6vw, 110px); }
+.dr-cnt { font-weight: 800; opacity: .7; }
+.dr-who { display: flex; align-items: center; gap: .8vw; justify-content: center; } .dr-who small { display: block; font-size: 11px; letter-spacing: .2em; font-weight: 900; opacity: .7; } .dr-who b { font: clamp(22px, 2.2vw, 40px) var(--display); }
+.dr-sec { font: clamp(22px, 2vw, 38px) var(--display); }
+.dr-word { font-size: clamp(20px, 2vw, 36px); font-weight: 800; } .dr-word b { display: block; font: clamp(34px, 4vw, 76px) var(--display); color: #1E9E5A; }
+.dr-got { display: flex; flex-wrap: wrap; gap: .5vw; justify-content: center; } .dr-got span { opacity: .4; display: grid; justify-items: center; } .dr-got span.in { opacity: 1; }
+.dr-gs { text-align: left; background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: .6vw 1vw; font-size: clamp(13px, 1.1vw, 20px); min-height: 5em; }
+.dr-g .btn { width: auto; flex: none; padding: 0 18px; } .dr-g input { min-width: 0; }

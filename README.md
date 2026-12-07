@@ -50,6 +50,13 @@ How it works:
 - **Games count for the party.** Start GENERATIONS from the Host tab: the TV switches to the show and phones get a *Join the game* button. When the game ends, *Back to the party* adds +40 for a win or +15 for playing. Card games opened from a bracket count the same way.
 - Files: `js/fn/brain.js` (the event's rules, which run on the host device), `event.js` (TV), `guest.js` (phones), `hostpanel.js`, `yearbook.js`, `data.js` (missions, secret missions, pop-ups, polls, story prompts, awards, starter plans), and `css/fn.css`.
 
+## 🎨 Draw It!
+Draw-and-guess, great for the kids. In every version's Host controls → **🎨 Draw It!** (everybody draws once, or 5 / 8 drawings; Easy, Family or Mix words).
+- The drawer's phone becomes a full-screen **sketch pad** (9 colors, eraser, 3 brush sizes, undo, clear, one 🔄 new word). The TV shows the drawing live.
+- Everybody else types guesses on their phone (wrong guesses scroll on the TV; close ones get 🔥 *So close!*). First right +30, then +20, then +10; the drawer gets +10 for each person who gets it. Halfway through, the TV shows the first letter.
+- New award: 🎨 Picasso of the Family. The word is scrambled in the shared state.
+- Files: `js/fn/draw.js`, `js/fn/drawui.js`.
+
 ## 💌 Invites & RSVPs
 Every event has an invite page: `invite.html?e=CODE`. The host fills it in from **Host controls → 💌 Invite & RSVPs** and texts the link (or QR) to everybody before the party.
 - **Guests see:** the date with a live countdown, place with a Directions button, theme / dress code, the host's note, the newest 📣 announcement, who's coming (with +1s), and the bring list.

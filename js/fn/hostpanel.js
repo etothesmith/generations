@@ -6,6 +6,7 @@ import { DAYS, gameName, cupStandings } from './brain.js';
 import { mmHostBody } from './murderui.js';
 import { uoHostBody } from './opinionui.js';
 import { rulesOf } from './rules.js';
+import { drHostBody } from './drawui.js';
 
 let open = null;
 const sec = (id, t, body, s) => `<section class="hp-sec ${open === id ? 'open' : ''}"><button class="hp-h" data-hp-open="${id}">${t}</button>${open === id ? `<div class="hp-b">${body(s)}</div>` : ''}</section>`;
@@ -71,6 +72,7 @@ export function hostPanelHtml(s, ctx) {
       <div class="hp-chips">${ps.filter(([, p]) => !p.host).map(([pid, p]) => `<button class="chip" data-hp="kick" data-pid="${pid}" data-n="${esc(p.name)}">✖ ${esc(p.name)}</button>`).join('') || '<span class="hp-muted">Nobody else here yet.</span>'}</div>`;
   };
   const rulesSec = sec('rules', '🏠 House Rules', rulesBody, s);
+  const drSec = sec('dr', `🎨 Draw It!${(s.dr || {}).phase === 'play' ? ' <span class="hp-badge">LIVE</span>' : ''}`, drHostBody, s);
   const inviteBody = () => {
     const iv = s.invite || {}, c = rsvpCounts(s), url = inviteUrl(s.code);
     const list = Object.values(s.rsvp || {}).sort((a, b) => ({ yes: 0, maybe: 1, no: 2 }[a.ans] - { yes: 0, maybe: 1, no: 2 }[b.ans]) || a.at - b.at);
@@ -93,12 +95,13 @@ export function hostPanelHtml(s, ctx) {
   };
   const inviteSec = sec('invite', `💌 Invite & RSVPs${Object.keys(s.rsvp || {}).length ? ` <span class="hp-badge">${rsvpCounts(s).heads}</span>` : ''}`, inviteBody, s);
   const uoSec = sec('uo', `🔥 Unpopular Opinion${(s.uo || {}).phase === 'play' ? ' <span class="hp-badge">LIVE</span>' : ''}`, uoHostBody, s);
-  if (s.mode === 'opinion') return `<div class="hp">${uoSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${inviteSec}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
-  if (s.mode === 'killer') return `<div class="hp">${mmSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${inviteSec}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
+  if (s.mode === 'opinion') return `<div class="hp">${uoSec}${drSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${inviteSec}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
+  if (s.mode === 'killer') return `<div class="hp">${mmSec}${drSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${inviteSec}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
   return `<div class="hp">
     ${sec('now', '🎛️ Right now', nowBody, s)}
     ${mmSec}
     ${uoSec}
+    ${drSec}
     ${sec('approve', `✅ Approve${pend.length ? ` <span class="hp-badge">${pend.length}</span>` : ''}`, approveBody, s)}
     ${s.mode === 'weekend' ? sec('plan', '📅 Schedule', planBody, s) : ''}
     ${s.mode === 'weekend' ? sec('logi', '🧳 Rooms, meals, rides, sign-ups', logiBody, s) : ''}
@@ -114,7 +117,7 @@ function listEd(list, label, fields, items, line) {
     <div class="hp-row wrap">${fields.map(([k, ph]) => `<input data-f="${list}.${k}" placeholder="${ph}" maxlength="60">`).join('')}<button class="btn sm" data-hp="logiadd" data-list="${list}">Add</button></div>`;
 }
 export function nowLabel(n) {
-  return ({ ambient: 'the party screen (photos, scores, what\'s next)', popup: `${n.emoji || ''} ${n.t || ''}`, flash: '⚡ Flash quiz', poll: '📊 Hot-take poll', game: '🎬 GENERATIONS', finale: '🎙️ Family Finale', finaleEnd: '🎙️ Family Finale results', awards: '🏆 Awards', mmEnd: '🔪 Who Did It? reveal', uo: '🔥 Unpopular Opinion', uoEnd: '🔥 Unpopular Opinion results' })[n.kind] || n.kind;
+  return ({ ambient: 'the party screen (photos, scores, what\'s next)', popup: `${n.emoji || ''} ${n.t || ''}`, flash: '⚡ Flash quiz', poll: '📊 Hot-take poll', game: '🎬 GENERATIONS', finale: '🎙️ Family Finale', finaleEnd: '🎙️ Family Finale results', awards: '🏆 Awards', mmEnd: '🔪 Who Did It? reveal', uo: '🔥 Unpopular Opinion', uoEnd: '🔥 Unpopular Opinion results', dr: '🎨 Draw It!', drEnd: '🎨 Draw It! results' })[n.kind] || n.kind;
 }
 
 /** Wire the panel. send(cmdObject) sends a host command; rerender() redraws. */
@@ -146,6 +149,8 @@ export function bindHostPanel(root, send, rerender) {
       case 'mode': send({ cmd, mode: d.m }); break;
       case 'uoopt': send({ cmd: 'uo', op: 'opt', opt: { [d.k]: d.v } }); break;
       case 'uoop': send({ cmd: 'uo', op: d.op, one: !!d.one, id: d.id }); break;
+      case 'dropt': send({ cmd: 'dr', op: 'opt', [d.k]: d.v }); break;
+      case 'drop': send({ cmd: 'dr', op: d.op }); break;
       case 'rule': send({ cmd: 'rules', [d.k]: d.k === 'spice' ? d.v : !!d.v }); break;
       case 'kick': if (confirm(`Remove ${d.n}? They won't be able to rejoin.`)) send({ cmd: 'kick', pid: d.pid }); break;
       case 'mmopt': send({ cmd: 'mm', op: 'opt', opt: { [d.k]: d.v } }); break;

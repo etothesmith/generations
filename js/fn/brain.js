@@ -5,6 +5,7 @@ import { mmHost, mmInput, mmTick, normalizeMM, newMM } from './murder.js';
 import { uoHost, uoInput, uoTick, normalizeUO, newUO } from './opinion.js';
 import { rulesOf, slowX, tidy } from './rules.js';
 import { kittyInput, normalizeKitty } from './kitty.js';
+import { drHost, drInput, drTick, normalizeDR, newDR } from './draw.js';
 
 const rid = () => Math.random().toString(36).slice(2, 8);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -42,6 +43,7 @@ export function normalize(s) {
   normalizeMM(s);
   normalizeUO(s);
   normalizeKitty(s);
+  normalizeDR(s);
   s.invite = s.invite || {}; s.invite.bring = toArr(s.invite.bring).map((b) => ({ ...b, by: toArr(b.by) })); s.rsvp = s.rsvp || {};
   return s;
 }
@@ -54,7 +56,7 @@ export function newEvent({ code, mode, name, split, branches }) {
     players: {}, subs: {}, secrets: {}, confirms: {}, results: {},
     now: { kind: 'ambient' }, feed: [], ann: [], sched: [], themes: {}, logi: { rooms: [], meals: [], rides: [], signups: [], info: {} },
     brackets: [], stories: [], awards: [], reacts: [], usedQ: [],
-    mm: newMM(), uo: newUO(),
+    mm: newMM(), uo: newUO(), dr: newDR(),
   };
 }
 
@@ -98,6 +100,7 @@ export class Brain {
     if (s.now && s.now.kind === 'finale' && !s.now.reveal && now > s.now.closeAt) { this.revealFinale(); ch = true; }
     if (mmTick(this)) ch = true;
     if (uoTick(this)) ch = true;
+    if (drTick(this)) ch = true;
     s.reacts = (s.reacts || []).filter((r) => now - r.at < 8000);
     if (ch || now - (s.brainAt || 0) > 20000) this.publish();
   }
@@ -141,6 +144,7 @@ export class Brain {
       case 'mmKill': case 'mmSwap': case 'mmAcc': case 'mmGhost': mmInput(this, pid, m); break;
       case 'uoSub': case 'uoVote': case 'uoWho': uoInput(this, pid, m); break;
       case 'kitty': kittyInput(this, pid, m); break;
+      case 'drStroke': case 'drUndo': case 'drClear': case 'drSkip': case 'drGuess': drInput(this, pid, m); break;
       case 'rsvp': {
         if (!pid || !['yes', 'maybe', 'no'].includes(m.ans) || (s.kicked || {})[pid]) break;
         const name = tidy(s, String(m.name || '').trim().slice(0, 18)); if (!name) break;
@@ -248,7 +252,7 @@ export class Brain {
       case 'flash': this.startFlash(); break;
       case 'poll': { const P = m.q ? [m.q, m.opts] : pick(POLLS); s.now = { kind: 'poll', q: P[0], opts: P[1].slice(0, 4), votes: {}, until: Date.now() + 60000 }; break; }
       case 'game': { s.seq = (s.seq || 0) + 1; s.now = { kind: 'game', game: m.game || 'generations', gcode: gameCode(s.code, s.seq), seq: s.seq, at: Date.now() }; this.feed('🎬 GENERATIONS is starting on the TV. Grab your phones!'); break; }
-      case 'end': if (this.s.now.kind === 'uo') uoHost(this, { op: 'end' }); this.closeNow(); break;
+      case 'end': if (this.s.now.kind === 'uo') uoHost(this, { op: 'end' }); if (this.s.now.kind === 'dr') drHost(this, { op: 'end' }); this.closeNow(); break;
       case 'approve': this.settle(m.sid, !!m.ok, 'host'); break;
       case 'bonus': this.award(m.pid, Number(m.n) || 10, null, m.why || 'host bonus'); break;
       case 'name': s.name = String(m.name || '').slice(0, 40); break;
@@ -305,6 +309,7 @@ export class Brain {
       case 'mission': break;
       case 'mm': mmHost(this, m); break;
       case 'uo': uoHost(this, m); break;
+      case 'dr': drHost(this, m); break;
     }
   }
 
@@ -407,7 +412,7 @@ export class Brain {
     const out = [];
     const used = new Set();
     for (const a of AWARDS) {
-      const score = (p) => (a.id === 'mvp' ? p.pts || 0 : a.id === 'social' ? Object.keys(p.done || {}).length : (p.st || {})[{ lens: 'photos', spy: 'spy', brain: 'brain', story: 'story', judge: 'judge', champ: 'champ', killer: 'kill', detective: 'det', reader: 'read', island: 'island', hottake: 'hot' }[a.id]] || 0);
+      const score = (p) => (a.id === 'mvp' ? p.pts || 0 : a.id === 'social' ? Object.keys(p.done || {}).length : (p.st || {})[{ lens: 'photos', spy: 'spy', brain: 'brain', story: 'story', judge: 'judge', champ: 'champ', killer: 'kill', detective: 'det', reader: 'read', island: 'island', hottake: 'hot', artist: 'artist' }[a.id]] || 0);
       const best = ps.filter(([q]) => a.id === 'mvp' || !used.has(q)).map(([q, p]) => [q, score(p)]).filter(([, n]) => n > 0).sort((x, y) => y[1] - x[1])[0];
       if (!best) continue;
       if (a.id !== 'mvp') used.add(best[0]);

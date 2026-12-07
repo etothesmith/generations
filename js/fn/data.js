@@ -156,6 +156,7 @@ export const AWARDS = [
   { id: 'reader', emoji: '🔮', t: 'Mind Reader', why: 'read the room the most' },
   { id: 'island', emoji: '🏝️', t: 'Island Dweller', why: 'alone on the most opinions' },
   { id: 'hottake', emoji: '🌶️', t: 'Hottest Take', why: 'certified unpopular opinions' },
+  { id: 'artist', emoji: '🎨', t: 'Picasso of the Family', why: 'drawings people guessed' },
 ];
 
 export const BRANCH_COLORS = ['#FF6B35', '#2FA8FF', '#2E9E4F', '#FF3D8B', '#8A5CF6', '#F5B800'];
