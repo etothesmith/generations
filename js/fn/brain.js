@@ -1,6 +1,6 @@
 // THE FUNCTION: the event "brain". Runs on the host device (the TV, or the host's phone while planning).
 // Host-authoritative like the game engine: it owns the state, phones send small inputs.
-import { MISSIONS, SECRETS, POPUPS, POLLS, AWARDS, PLANS } from './data.js';
+import { MISSIONS, SECRETS, POPUPS, POLLS, AWARDS, PLANS, MOST_LIKELY, THIS_OR_THAT, ANSWER_OFF, OCLOCK } from './data.js';
 
 const rid = () => Math.random().toString(36).slice(2, 8);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -14,6 +14,9 @@ export function gameCode(code, seq) {
   for (let i = 0; i < 4; i++) { out += A[h % A.length]; h = Math.floor(h / A.length) + (i + 7) * 97; }
   return out;
 }
+const PARTY_PLAN = [['00', 'popup:photo'], ['30', 'flash'], ['00', 'game'], ['30', 'mlt'], ['00', 'oclock:food'], ['30', 'quip'], ['00', 'popup:soultrain'], ['30', 'tot'], ['00', 'awards']];
+export const CUES = [['', 'Just a heads-up'], ['game', '🎬 Start GENERATIONS'], ['flash', '⚡ Flash quiz'], ['poll', '📊 Hot-take poll'], ['mlt', '🫵🏾 Most Likely To'], ['tot', '↔️ This or That'], ['quip', '😂 Answer Off'], ['oclock:shot', "🥃 Shot O'Clock"], ['oclock:toast', "🥂 Toast O'Clock"], ['oclock:water', "💧 Water O'Clock"], ['oclock:food', "🍽️ Food O'Clock"], ['oclock:photo', "📸 Photo O'Clock"], ['oclock:dance', "💃🏾 Dance O'Clock"], ['oclock:cake', "🎂 Cake O'Clock"], ['oclock:last', '🔔 Last Call'], ['popup:soultrain', '🕺🏾 Soul Train Line'], ['popup:photo', '📸 Group Photo'], ['popup:slides', '🕺🏾 Electric Slide'], ['popup:spotlight', '🔦 Spotlight'], ['popup:dance', '💃🏾 Dance-Off'], ['popup:cards', '🃏 Card tables open'], ['popup:karaoke', '🎤 Karaoke'], ['finale', '🎙️ Family Finale'], ['awards', '🏆 Awards']];
+export const cueTitle = (c) => ((CUES.find((x) => x[0] === c) || [])[1] || (String(c).startsWith('popup:') ? 'Party moment' : 'Event')).replace(/^\S+\s/, '');
 const enc = (n) => (n + 3) * 7 + 11; // light scramble so the answer isn't sitting in plain sight
 export const dec = (n) => (n - 11) / 7 - 3;
 
@@ -23,7 +26,10 @@ export function normalize(s) {
   for (const k of Object.keys(d)) if (s[k] === undefined) s[k] = d[k];
   for (const k of ['rooms', 'meals', 'rides', 'signups']) { s.logi[k] = toArr(s.logi[k]); for (const x of s.logi[k]) x.who = toArr(x.who); }
   s.logi.info = s.logi.info || {};
-  for (const k of ['feed', 'ann', 'sched', 'brackets', 'stories', 'awards', 'reacts', 'usedQ', 'branches']) s[k] = toArr(s[k]);
+  for (const k of ['feed', 'ann', 'sched', 'brackets', 'stories', 'awards', 'reacts', 'usedQ', 'branches', 'book']) s[k] = toArr(s[k]);
+  s.sip = { on: false, cap: 3, every: 0, next: 0, rounds: 0, ...(s.sip || {}) }; s.sip.n = s.sip.n || {};
+  s.guests = s.guests || {}; s.used = s.used || {};
+  for (const k of ['mlt', 'tot', 'quip']) s.used[k] = toArr(s.used[k]);
   for (const b of s.brackets) { b.rounds = toArr(b.rounds).map((r) => toArr(r).map((m) => ({ a: '', b: '', w: '', ...m }))); }
   for (const k of ['players', 'subs', 'secrets', 'confirms', 'results', 'themes']) s[k] = s[k] || {};
   s.now = s.now || { kind: 'ambient' };
@@ -32,6 +38,10 @@ export function normalize(s) {
   if (s.now.kind === 'poll') { s.now.votes = s.now.votes || {}; s.now.opts = toArr(s.now.opts); }
   if (s.now.kind === 'popup') s.now.in = s.now.in || {};
   if (s.now.kind === 'awards') s.now.list = toArr(s.now.list);
+  if (s.now.kind === 'oclock') s.now.res = s.now.res || {};
+  if (s.now.kind === 'mlt') { s.now.votes = s.now.votes || {}; s.now.top = toArr(s.now.top); }
+  if (s.now.kind === 'tot') { s.now.qs = toArr(s.now.qs).map(toArr); s.now.votes = s.now.votes || {}; s.now.res = toArr(s.now.res); }
+  if (s.now.kind === 'quip') { s.now.answers = s.now.answers || {}; s.now.votes = s.now.votes || {}; s.now.list = toArr(s.now.list); }
   for (const p of Object.values(s.players)) { p.st = p.st || {}; p.done = p.done || {}; }
   for (const x of Object.values(s.subs)) { x.up = x.up || {}; x.dn = x.dn || {}; }
   if (s.fin) { s.fin.qs = toArr(s.fin.qs).map((q) => ({ ...q, ch: toArr(q.ch) })); s.fin.score = s.fin.score || {}; }
@@ -46,6 +56,7 @@ export function newEvent({ code, mode, name, split, branches }) {
     players: {}, subs: {}, secrets: {}, confirms: {}, results: {},
     now: { kind: 'ambient' }, feed: [], ann: [], sched: [], themes: {}, logi: { rooms: [], meals: [], rides: [], signups: [], info: {} },
     brackets: [], stories: [], awards: [], reacts: [], usedQ: [],
+    start: 0, guests: {}, book: [], sip: { on: false, cap: 3, every: 0, next: 0, n: {}, rounds: 0 }, used: {},
   };
 }
 
@@ -88,6 +99,16 @@ export class Brain {
     if (s.now && s.now.kind === 'flash' && !s.now.reveal && now > s.now.closeAt) { this.revealFlash(); ch = true; }
     if (s.now && s.now.kind === 'finale' && !s.now.reveal && now > s.now.closeAt) { this.revealFinale(); ch = true; }
     s.reacts = (s.reacts || []).filter((r) => now - r.at < 8000);
+    if (this.cueTick(now)) ch = true;
+    // Shot O'Clock on a timer (only when the screens are free)
+    if (s.sip.on && s.sip.every && s.sip.next && now >= s.sip.next && s.now.kind === 'ambient') { this.oclock('shot'); s.sip.next = now + s.sip.every * 60000; ch = true; }
+    const n = s.now;
+    if (n.kind === 'oclock' && now > n.until) { this.closeNow(); ch = true; }
+    if (n.kind === 'mlt' && !n.reveal && now > n.until) { this.revealMlt(); ch = true; }
+    if (n.kind === 'tot' && now > n.until) { this.stepTot(); ch = true; }
+    if (n.kind === 'quip' && now > n.until) { this.stepQuip(); ch = true; }
+    if (n.kind === 'quip' && n.stage === 'write' && Object.keys(n.answers).length >= Object.keys(s.players).length && Object.keys(s.players).length > 1) { this.stepQuip(); ch = true; }
+    if (n.kind === 'mlt' && !n.reveal && Object.keys(n.votes).length >= Object.keys(s.players).length && Object.keys(s.players).length > 1) { this.revealMlt(); ch = true; }
     if (ch || now - (s.brainAt || 0) > 20000) this.publish();
   }
 
@@ -105,6 +126,7 @@ export class Brain {
         if (isHost) p.host = true;
         s.players[pid] = p;
         if (isNew) { this.award(pid, 10, null, 'checked in'); this.feed(`👋🏾 ${p.name} pulled up`); }
+        this.arrive(pid, p.name);
         if (!s.secrets[pid] && Object.keys(s.players).length >= 3) this.newSecret(pid);
         // give everybody else a secret once there are enough people
         if (Object.keys(s.players).length === 3) for (const q of Object.keys(s.players)) if (!s.secrets[q]) this.newSecret(q);
@@ -121,6 +143,23 @@ export class Brain {
       case 'poll': { const n = s.now; if (n && n.kind === 'poll' && this.P(pid)) { if (n.votes[pid] === undefined) this.award(pid, 5, 'polls'); n.votes[pid] = m.i; } break; }
       case 'imin': { const n = s.now; if (n && n.kind === 'popup' && this.P(pid) && !n.in[pid]) { n.in[pid] = 1; if (n.pts) this.award(pid, n.pts, 'popups', n.t); } break; }
       case 'result': this.result(pid, m); break;
+      case 'rsvp': {
+        const g = s.guests[pid] || { at: Date.now() };
+        g.name = String(m.name || g.name || 'Guest').slice(0, 24); g.rsvp = ['yes', 'maybe', 'no'].includes(m.rsvp) ? m.rsvp : 'yes';
+        g.plus = Math.max(0, Math.min(6, Number(m.plus) || 0)); g.note = String(m.note || '').slice(0, 120); g.pid = pid;
+        // an RSVP from someone the host already listed by name links up with that entry
+        const pre = Object.entries(s.guests).find(([k, x]) => k !== pid && !x.pid && x.name.toLowerCase() === g.name.toLowerCase());
+        if (pre) delete s.guests[pre[0]];
+        s.guests[pid] = g;
+        this.feed(`💌 ${g.name} RSVP'd ${g.rsvp === 'yes' ? 'Going' : g.rsvp === 'maybe' ? 'Maybe' : "Can't make it"}${g.plus ? ` (+${g.plus})` : ''}`);
+        break;
+      }
+      case 'book': { const p = this.P(pid); const t = String(m.msg || '').trim().slice(0, 200); if (p && t.length > 1) { s.book = [...s.book, { pid, name: p.name, t, at: Date.now() }]; if (!p.signed) { p.signed = 1; this.award(pid, 5, null, '✍🏾 signed the guestbook'); } } break; }
+      case 'drink': { const p = this.P(pid); if (p) { p.drink = m.yes && m.age ? 'yes' : 'no'; } break; }
+      case 'oc': this.ocAnswer(pid, m.ans); break;
+      case 'mlt': { const n = s.now; if (n.kind === 'mlt' && !n.reveal && this.P(pid) && this.P(m.target) && m.target !== pid) n.votes[pid] = m.target; break; }
+      case 'tot': { const n = s.now; if (n.kind === 'tot' && !n.between && this.P(pid) && (m.i === 0 || m.i === 1)) n.votes[pid] = m.i; break; }
+      case 'quip': this.quipInput(pid, m); break;
       case 'story': this.story(pid, m); break;
       case 'claim': this.claim(pid, m); break;
       case 'bwin': this.bracketWin(m, isHost || null, pid); break;
@@ -228,7 +267,8 @@ export class Brain {
       case 'ann': { const t = String(m.text || '').slice(0, 200); if (t) { s.ann = [{ id: rid(), t, at: Date.now() }, ...(s.ann || [])].slice(0, 20); this.feed('📣 ' + t); } break; }
       case 'sched': {
         s.sched = s.sched || [];
-        if (m.op === 'add') s.sched.push({ id: rid(), day: m.day || 'Sat', time: m.time || '12:00', t: String(m.t || 'Event').slice(0, 60), where: String(m.where || '').slice(0, 40) });
+        if (m.op === 'add') s.sched.push({ id: rid(), day: m.day || (s.mode === 'party' ? 'Tonight' : 'Sat'), time: m.time || '12:00', t: String(m.t || 'Event').slice(0, 60), where: String(m.where || '').slice(0, 40), cue: String(m.cue || '').slice(0, 30) });
+        if (m.op === 'partyplan') { const base = new Date(); let h = base.getHours() + 1; for (const [t, cue] of PARTY_PLAN) { s.sched.push({ id: rid(), day: 'Tonight', time: `${String(h % 24).padStart(2, '0')}:${t}`, t: cueTitle(cue), where: '', cue }); if (t === '30') h++; } }
         if (m.op === 'del') s.sched = s.sched.filter((x) => x.id !== m.id);
         if (m.op === 'plan') { for (const d of PLANS.weekend) { s.themes[d.day] = d.theme; for (const [time, t] of d.items) s.sched.push({ id: rid(), day: d.day, time, t, where: '' }); } }
         if (m.op === 'theme') s.themes[m.day] = String(m.text || '').slice(0, 40);
@@ -250,6 +290,15 @@ export class Brain {
       case 'next': if (s.now.kind === 'finale') { if (!s.now.reveal) this.revealFinale(); else this.nextFinale(); } break;
       case 'awards': s.awards = this.computeAwards(); s.now = { kind: 'awards', list: s.awards, at: Date.now() }; break;
       case 'mission': break;
+      case 'guestAdd': for (const nm of (m.names || []).map((x) => String(x).trim().slice(0, 24)).filter(Boolean)) { if (!Object.values(s.guests).some((g) => g.name.toLowerCase() === nm.toLowerCase())) s.guests['g-' + rid()] = { name: nm, rsvp: 'invited', at: Date.now() }; } break;
+      case 'guestDel': delete s.guests[m.gid]; break;
+      case 'checkin': { const g = s.guests[m.gid]; if (g) { g.arr = g.arr ? 0 : Date.now(); if (g.arr) this.feed(`👋🏾 ${g.name} is here!`); } break; }
+      case 'start': s.start = Number(m.ts) || 0; break;
+      case 'sip': s.sip.on = !!m.on; s.sip.cap = Math.max(1, Math.min(8, Number(m.cap) || 3)); s.sip.every = Math.max(0, Math.min(180, Number(m.every) || 0)); s.sip.next = s.sip.every ? Date.now() + s.sip.every * 60000 : 0; break;
+      case 'oclock': this.oclock(m.id); break;
+      case 'mlt': this.startMlt(); break;
+      case 'tot': this.startTot(); break;
+      case 'quip': this.startQuip(); break;
     }
   }
 
@@ -347,12 +396,143 @@ export class Brain {
     else { b.champ = winner; this.feed(`🏆 ${winner} won the ${b.title || gameName(b.game)} bracket!`); for (const [q, p] of Object.entries(this.s.players)) if (winner.toLowerCase().includes(p.name.toLowerCase())) this.award(q, 60, 'champ', 'bracket champion'); }
   }
 
+  // ---------------- sign-in list ----------------
+  arrive(pid, name) {
+    const s = this.s;
+    let g = s.guests[pid];
+    if (!g) { const pre = Object.entries(s.guests).find(([k, x]) => k !== pid && !x.arr && x.name.toLowerCase() === String(name).toLowerCase()); if (pre) { g = pre[1]; delete s.guests[pre[0]]; } }
+    g = g || { rsvp: 'walk-in', at: Date.now() };
+    g.name = name; g.pid = pid; if (!g.arr) g.arr = Date.now();
+    s.guests[pid] = g;
+  }
+
+  // ---------------- the party navigator: timed cues ----------------
+  cueTick(now) {
+    const s = this.s, d = new Date(now), today = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()];
+    let ch = false;
+    for (const it of s.sched || []) {
+      if (it.done) continue;
+      if (!(it.day === today || it.day === 'Tonight' || (s.mode === 'party' && !DAYS.includes(it.day)))) continue;
+      const [h, mi] = String(it.time).split(':').map(Number); if (isNaN(h)) continue;
+      const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, mi || 0).getTime();
+      if (!it.warned && now >= at - 5 * 60000 && now < at) { it.warned = 1; s.heads = { t: it.t, at, id: it.id }; this.feed(`⏰ In 5 minutes: ${it.t}`); ch = true; }
+      if (now >= at && now - at < 30 * 60000) {
+        it.done = 1; ch = true;
+        s.heads = { t: it.t, at, id: it.id, now: 1 };
+        if (it.cue && s.now.kind === 'ambient') this.fireCue(it);
+        else if (!it.cue) s.ann = [{ id: rid(), t: `Now: ${it.t}${it.where ? ' @ ' + it.where : ''}`, at: now }, ...(s.ann || [])].slice(0, 20);
+      } else if (now - at >= 30 * 60000 && !it.done) { it.done = 1; ch = true; }
+    }
+    return ch;
+  }
+  fireCue(it) {
+    const [kind, id] = String(it.cue).split(':');
+    if (kind === 'popup') this.hostCmd({ cmd: 'popup', id });
+    else if (kind === 'oclock') this.oclock(id);
+    else if (['flash', 'poll', 'mlt', 'tot', 'quip', 'game', 'awards', 'finale'].includes(kind)) this.hostCmd({ cmd: kind });
+    else this.s.ann = [{ id: rid(), t: `Now: ${it.t}`, at: Date.now() }, ...(this.s.ann || [])].slice(0, 20);
+  }
+
+  // ---------------- O'Clock alerts (Shot O'Clock is 21+ and capped) ----------------
+  oclock(id) {
+    const s = this.s, o = OCLOCK.find((x) => x.id === id); if (!o) return;
+    if (o.sip && !s.sip.on) return this.oclock('toast');
+    s.now = { kind: 'oclock', id: o.id, emoji: o.emoji, t: o.t, d: o.d, sip: !!o.sip, at: Date.now(), until: Date.now() + 75000, res: {}, key: rid() };
+    this.feed(`${o.emoji} ${o.t}!`);
+    if (o.sip) {
+      s.sip.rounds = (s.sip.rounds || 0) + 1;
+      // every second round, a water round follows ten minutes later
+      if (s.sip.rounds % 2 === 0) this.later('water', 10 * 60000, () => { if (this.s.now.kind === 'ambient') { this.oclock('water'); this.publish(); } });
+    }
+  }
+  ocAnswer(pid, ans) {
+    const s = this.s, n = s.now, p = this.P(pid);
+    if (n.kind !== 'oclock' || !p || n.res[pid]) return;
+    let a = ['drank', 'water', 'pass', 'in'].includes(ans) ? ans : 'in';
+    if (n.sip && a === 'drank') {
+      const ok = p.drink === 'yes' && (s.sip.n[pid] || 0) < s.sip.cap;
+      if (!ok) a = 'water';
+      else s.sip.n[pid] = (s.sip.n[pid] || 0) + 1;
+    }
+    n.res[pid] = a;
+    if (a !== 'pass') this.award(pid, 5, null); // same points for water as for a shot
+  }
+
+  // ---------------- party games ----------------
+  deckPick(kind, deck) {
+    const s = this.s, used = s.used[kind] || [];
+    let free = deck.map((_, i) => i).filter((i) => !used.includes(i));
+    if (!free.length) { s.used[kind] = []; free = deck.map((_, i) => i); }
+    const i = pick(free); s.used[kind] = [...(s.used[kind] || []), i].slice(-deck.length + 1);
+    return deck[i];
+  }
+  startMlt() {
+    if (Object.keys(this.s.players).length < 3) { this.feed('Most Likely To needs at least 3 people'); return; }
+    const q = this.deckPick('mlt', MOST_LIKELY);
+    this.s.now = { kind: 'mlt', id: rid(), q: `Who's most likely to ${q}?`, votes: {}, until: Date.now() + 50000 };
+  }
+  revealMlt() {
+    const n = this.s.now; n.reveal = true;
+    const c = {}; for (const t of Object.values(n.votes)) c[t] = (c[t] || 0) + 1;
+    const max = Math.max(0, ...Object.values(c));
+    n.top = Object.keys(c).filter((k) => c[k] === max && max > 0);
+    n.counts = c;
+    for (const [v, t] of Object.entries(n.votes)) if (n.top.includes(t)) this.award(v, 10, 'games');
+    for (const t of n.top) this.award(t, 5, null);
+    if (n.top.length) this.feed(`🫵🏾 The room says ${n.top.map((t) => this.name(t)).join(' & ')} is most likely to ${n.q.replace(/^Who's most likely to /, '').replace(/\?$/, '')}`);
+    this.later('mltend', 12000, () => { if (this.s.now.id === n.id) { this.closeNow(); this.publish(); } });
+  }
+  startTot() {
+    const qs = []; for (let k = 0; k < 5; k++) qs.push(this.deckPick('tot', THIS_OR_THAT));
+    this.s.now = { kind: 'tot', id: rid(), qs, i: 0, votes: {}, res: [], until: Date.now() + 13000 };
+  }
+  stepTot() {
+    const n = this.s.now;
+    if (n.between) {
+      n.between = false; n.i += 1; n.votes = {};
+      if (n.i >= n.qs.length) { n.done = true; n.until = Date.now() + 9000; n.between = true; n.i = n.qs.length; return; }
+      n.until = Date.now() + 12000; return;
+    }
+    if (n.done) { this.closeNow(); return; }
+    const a = Object.values(n.votes).filter((v) => v === 0).length, b = Object.values(n.votes).filter((v) => v === 1).length;
+    const win = a === b ? -1 : a > b ? 0 : 1;
+    n.res = [...n.res, [a, b]];
+    if (win >= 0) for (const [pid, v] of Object.entries(n.votes)) if (v === win) this.award(pid, 5, 'games');
+    n.between = true; n.until = Date.now() + 4000;
+  }
+  startQuip() {
+    if (Object.keys(this.s.players).length < 3) { this.feed('Answer Off needs at least 3 people'); return; }
+    const q = this.deckPick('quip', ANSWER_OFF);
+    this.s.now = { kind: 'quip', id: rid(), q, stage: 'write', answers: {}, votes: {}, list: [], until: Date.now() + 80000 };
+  }
+  quipInput(pid, m) {
+    const n = this.s.now; if (n.kind !== 'quip' || !this.P(pid)) return;
+    if (n.stage === 'write' && m.text) n.answers[pid] = String(m.text).trim().slice(0, 90);
+    if (n.stage === 'vote' && typeof m.vote === 'number' && n.list[m.vote] && n.list[m.vote].by !== pid) n.votes[pid] = m.vote;
+  }
+  stepQuip() {
+    const n = this.s.now;
+    if (n.stage === 'write') {
+      n.list = shuffle(Object.entries(n.answers).filter(([, t]) => t).map(([by, t]) => ({ by, t })));
+      if (n.list.length < 2) { this.feed('Not enough answers for Answer Off. Next time!'); this.closeNow(); return; }
+      n.stage = 'vote'; n.until = Date.now() + 45000; return;
+    }
+    if (n.stage === 'vote') {
+      const c = n.list.map((_, i) => Object.values(n.votes).filter((v) => v === i).length);
+      n.list.forEach((x, i) => { x.v = c[i]; if (c[i]) this.award(x.by, 10 * c[i], 'games'); });
+      const max = Math.max(...c); const w = n.list.filter((x) => x.v === max && max > 0);
+      for (const x of w) this.award(x.by, 20, 'games', `😂 won Answer Off: "${x.t}"`);
+      n.stage = 'reveal'; n.until = Date.now() + 14000; return;
+    }
+    this.closeNow();
+  }
+
   computeAwards() {
     const ps = Object.entries(this.s.players || {});
     const out = [];
     const used = new Set();
     for (const a of AWARDS) {
-      const score = (p) => (a.id === 'mvp' ? p.pts || 0 : a.id === 'social' ? Object.keys(p.done || {}).length : (p.st || {})[{ lens: 'photos', spy: 'spy', brain: 'brain', story: 'story', judge: 'judge', champ: 'champ' }[a.id]] || 0);
+      const score = (p) => (a.id === 'mvp' ? p.pts || 0 : a.id === 'social' ? Object.keys(p.done || {}).length : (p.st || {})[{ lens: 'photos', spy: 'spy', brain: 'brain', story: 'story', judge: 'judge', champ: 'champ', games: 'games' }[a.id]] || 0);
       const best = ps.filter(([q]) => a.id === 'mvp' || !used.has(q)).map(([q, p]) => [q, score(p)]).filter(([, n]) => n > 0).sort((x, y) => y[1] - x[1])[0];
       if (!best) continue;
       if (a.id !== 'mvp') used.add(best[0]);

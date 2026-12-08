@@ -13,6 +13,7 @@ const demo = /[?&]demo\b/.test(location.search);
 let ev = null, S = null, pid = myPid(), key = '', tab = 'home', photos = {}, joined = false, lastSig = '', busy = false, toastT = 0;
 let prof = (() => { try { return JSON.parse((demo ? sessionStorage : localStorage).getItem('fn-profile') || 'null'); } catch (e) { return null; } })() || { name: '', av: randomAvatar() };
 let open = null; // a mission being done
+let plusN = 0;
 let bigText = localStorage.getItem('fn-big') === '1';
 
 boot();
@@ -49,7 +50,7 @@ async function boot() {
     if (res.length) { for (const r of res) ev.send({ type: 'result', pid, game: r.game, won: !!r.won, rid: r.rid }); localStorage.setItem('fn-results', JSON.stringify(JSON.parse(localStorage.getItem('fn-results') || '[]').filter((r) => r.event !== ev.code))); }
   } catch (e) { /* none */ }
   if (prof.name && (localStorage.getItem('fn-joined-' + ev.code) === pid || key)) join();
-  setInterval(() => { if (S && (['flash', 'finale'].includes((S.now || {}).kind) || ((S.now || {}).kind === 'game' && Date.now() - S.now.at < 11000))) render(); }, 1000);
+  setInterval(() => { if (S && (['flash', 'finale', 'oclock', 'mlt', 'tot', 'quip'].includes((S.now || {}).kind) || ((S.now || {}).kind === 'game' && Date.now() - S.now.at < 11000))) render(); }, 1000);
   app.addEventListener('click', onClick);
   app.addEventListener('change', onChange);
 }
@@ -104,17 +105,31 @@ function render() {
   const hp = document.getElementById('hp');
   if (hp) bindHostPanel(hp, (c) => ev.send({ type: 'host', key, pid, ...c }), render);
 }
+let rsvpMode = null;
 function renderJoin(s) {
   const M = modeOf(s);
-  app.innerHTML = `<div class="fn-joinph">
-    <div class="fn-logo sm">THE FUNCTION</div>
-    <div class="fn-mode">${M.emoji} ${M.title}</div>
-    <h1>${esc(title(s))}</h1>
+  const early = s.start && Date.now() < s.start - 60 * 60000;
+  if (rsvpMode === null) rsvpMode = !!early;
+  const mine = s.guests[pid];
+  const when = s.start ? new Date(s.start).toLocaleString([], { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  const addr = (s.logi.info || {}).address;
+  const head = `<div class="fn-logo sm">THE FUNCTION</div><div class="fn-mode">${M.emoji} ${M.title}</div><h1>${esc(title(s))}</h1>${when ? `<div class="fn-when">📅 ${esc(when)}${addr ? `<br>📍 ${esc(addr)}` : ''}</div>` : ''}`;
+  if (rsvpMode) {
+    paint(`<div class="fn-joinph">${head}
+      ${mine && mine.rsvp ? `<div class="fn-big"><h2>${mine.rsvp === 'yes' ? "🎉 You're on the list!" : mine.rsvp === 'maybe' ? '🤔 Marked you as maybe' : '💛 Sorry you can\'t make it'}</h2><p>${mine.rsvp === 'no' ? 'You can change your mind any time.' : 'On the day, open this same link to check in.'}</p>${s.start && mine.rsvp !== 'no' ? `<a class="btn" href="${icsUrl(s)}" download="${esc(title(s))}.ics">📅 Add to my calendar</a>` : ''}</div>` : ''}
+      <input id="nm" maxlength="16" placeholder="Your name" value="${esc(prof.name || (mine && mine.name) || '')}" autocomplete="given-name">
+      <div class="fn-rsvp">${[['yes', '🎉 Going'], ['maybe', '🤔 Maybe'], ['no', "😢 Can't make it"]].map(([k, l]) => `<button class="btn ${mine && mine.rsvp === k ? 'on' : ''}" data-act="rsvp" data-r="${k}">${l}</button>`).join('')}</div>
+      <div class="fn-plus">Bringing anybody? <button class="chip" data-act="plus" data-d="-1">−</button> <b id="plusN">${plusN}</b> <button class="chip" data-act="plus" data-d="1">+</button></div>
+      <input id="rnote" maxlength="120" placeholder="Note for the host (food allergies, running late…)" value="${esc((mine && mine.note) || '')}">
+      <button class="fn-x" data-act="here">I'm already here → check in</button>
+    </div>`);
+  } else paint(`<div class="fn-joinph">${head}
     <div class="fn-avpick" data-act="newav">${av({ av: prof.av, name: prof.name }, 96, 'cheer')}<small>tap for a new look</small></div>
     <input id="nm" maxlength="16" placeholder="Your name" value="${esc(prof.name || '')}" autocomplete="given-name">
     <button class="btn big" data-act="join">I'm here! 🎉</button>
-    <p class="fn-tiny">No app, no account. Just your name.</p>
-  </div>`;
+    <p class="fn-tiny">No app, no account. Just your name. You'll be on the sign-in list.</p>
+    ${s.start ? '<button class="fn-x" data-act="rsvpmode">Not there yet? RSVP instead</button>' : ''}
+  </div>`);
   const nm = document.getElementById('nm'); if (nm && !prof.name) setTimeout(() => nm.focus(), 50);
   if (nm) nm.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); app.querySelector('[data-act=join]').click(); } };
 }
@@ -136,7 +151,13 @@ function homeHtml(s, me) {
   const conf = Object.entries(s.confirms || {}).find(([, c]) => c.to === pid);
   if (conf) { const [cid, c] = conf; cards.push(`<div class="fn-big pink"><div class="k">🕵🏾 UNDERCOVER COUSIN</div><h2>Did ${esc(name(s, c.from))} just get you?</h2><p>Their secret mission: <b>${esc(c.t.replace(/^Get .+? to /, ''))}</b></p><div class="fn-2"><button class="btn big" data-act="conf" data-cid="${cid}" data-y="1">😂 Yep, they got me</button><button class="btn navy" data-act="conf" data-cid="${cid}" data-y="0">Nope</button></div></div>`); }
   if (me && s.branches.length && me.branch === undefined) cards.push(`<div class="fn-big"><div class="k">ONE QUICK THING</div><h2>Which side are you on?</h2><div class="fn-opts">${s.branches.map((b, i) => `<button class="btn" style="--c:${BRANCH_COLORS[i % 6]}" data-act="branch" data-i="${i}">${esc(b)}</button>`).join('')}</div></div>`);
-  if (n.kind === 'flash' || n.kind === 'finale') cards.push(quizCard(s, n));
+  if (me && s.sip.on && !me.drink) cards.push(`<div class="fn-big"><div class="k">🥃 GROWN FOLKS SIP MODE IS ON</div><h3>Are you 21+ and drinking tonight?</h3><p class="fn-tiny">Nobody else sees your answer. Non-drinkers get toasts and water rounds, same points.</p><div class="fn-opts"><button class="btn" data-act="drink" data-y="1">🥃 I'm 21+ and drinking</button><button class="btn" data-act="drink" data-y="0">🧃 Not drinking tonight</button></div></div>`);
+  const hd = s.heads; if (hd && !hd.now && hd.at > Date.now() && hd.at - Date.now() < 6 * 60000) cards.push(`<div class="fn-big ann"><div class="k">⏰ HEADS UP</div><h2>${esc(hd.t)} in ${Math.max(1, Math.ceil((hd.at - Date.now()) / 60000))} min</h2></div>`);
+  if (n.kind === 'oclock') cards.push(ocCard(s, n, me));
+  else if (n.kind === 'mlt') cards.push(mltCard(s, n));
+  else if (n.kind === 'tot') cards.push(totCard(s, n));
+  else if (n.kind === 'quip') cards.push(quipCard(s, n));
+  else if (n.kind === 'flash' || n.kind === 'finale') cards.push(quizCard(s, n));
   else if (n.kind === 'poll') { const v = (n.votes || {})[pid]; cards.push(`<div class="fn-big"><div class="k">📊 HOT TAKE</div><h2>${esc(n.q)}</h2><div class="fn-opts">${n.opts.map((o, i) => `<button class="btn ${v === i ? 'on' : ''}" data-act="poll" data-i="${i}">${esc(o)}</button>`).join('')}</div>${v !== undefined ? '<p class="fn-tiny">Voted! You can change it till it closes.</p>' : '<p class="fn-tiny">+5 for voting</p>'}</div>`); }
   else if (n.kind === 'popup') { const inn = (n.in || {})[pid]; cards.push(`<div class="fn-big"><div class="e">${n.emoji}</div><h2>${esc(n.t)}</h2><p>${esc(n.d)}</p>${n.pts ? (inn ? '<div class="fn-done">✅ You\'re in!</div>' : `<button class="btn big" data-act="imin">🙋🏾 I'm in! (+${n.pts})</button>`) : ''}</div>`); }
   else if (n.kind === 'game') { const wait = Math.ceil((n.at + 9000 - Date.now()) / 1000); cards.push(`<div class="fn-big"><div class="e">🎬</div><h2>GENERATIONS is on!</h2><p>The game show is starting on the TV.</p>${wait > 0 ? `<div class="btn big" style="opacity:.6">Getting the TV ready… ${wait}</div>` : `<a class="btn big" href="play.html?room=${n.gcode}&name=${encodeURIComponent(prof.name)}&event=${s.code}&go=1${demo ? '&demo' : ''}">📱 Join the game</a>`}</div>`); }
@@ -146,10 +167,12 @@ function homeHtml(s, me) {
   if (a && Date.now() - a.at < 120000) cards.push(`<div class="fn-big ann"><div class="k">📣 FROM THE HOST · ${ago(a.at)}</div><h2>${esc(a.t)}</h2></div>`);
   if (!cards.length) cards.push(idleCard(s, me));
   // what's next, always small underneath
-  const nxt = s.mode === 'weekend' ? nextUp(s) : null;
+  const nxt = nextUp(s);
+  const live = (s.feed || []).slice(0, 4);
   return `${cards.join('')}
-    ${nxt ? `<div class="fn-mini">📅 Next: <b>${esc(nxt.t)}</b> · ${esc(nxt.day)} ${fmtTime(nxt.time)}${nxt.where ? ` @ ${esc(nxt.where)}` : ''}</div>` : ''}
-    <div class="fn-reacts">${['🔥', '😂', '👏🏾', '💯', '🙌🏾', '❤️'].map((e) => `<button data-act="react" data-e="${e}">${e}</button>`).join('')}</div>`;
+    ${nxt ? `<div class="fn-mini">📅 Next: <b>${esc(nxt.t)}</b> · ${nxt.day === 'Tonight' ? '' : esc(nxt.day)} ${fmtTime(nxt.time)}${nxt.where ? ` @ ${esc(nxt.where)}` : ''}</div>` : ''}
+    <div class="fn-reacts">${['🔥', '😂', '👏🏾', '💯', '🙌🏾', '❤️'].map((e) => `<button data-act="react" data-e="${e}">${e}</button>`).join('')}</div>
+    ${live.length ? `<div class="fn-l">📡 What's happening</div><div class="fn-live">${live.map((f) => `<div>${esc(f.t)}<small>${ago(f.at)}</small></div>`).join('')}</div>` : ''}`;
 }
 function idleCard(s, me) {
   // never idle: vote on a photo, do your secret mission, or pick up a mission
@@ -158,6 +181,7 @@ function idleCard(s, me) {
   const sec = s.secrets[pid];
   const todo = MISSIONS.filter((m) => !(me && me.done && me.done[m.id]));
   const pickM = todo[Math.floor(Date.now() / 60000) % Math.max(1, todo.length)];
+  if (me && !me.signed && Math.floor(Date.now() / 90000) % 3 === 0) return `<div class="fn-big"><div class="k">✍🏾 SIGN THE GUESTBOOK · +5</div><h3>Leave a message for the host or the family</h3><textarea id="bk" rows="3" maxlength="200" placeholder="Happy 80th Big Mama! Love, Ray"></textarea><button class="btn big" data-act="book">Sign it</button></div>`;
   return `<div class="fn-big">
     ${sec ? `<div class="k">🕵🏾 YOUR SECRET MISSION</div><h2>${esc(sec.t)}</h2><p class="fn-tiny">Keep it on the low. When they do it, tap below and they confirm on their phone. +40</p><button class="btn big" data-act="secret">✅ I did it!</button>` : '<div class="k">🎉 YOU\'RE IN</div><h2>Your secret mission shows up once 3 people are here.</h2>'}
   </div>
@@ -238,7 +262,10 @@ function meHtml(s, me) {
     <div class="fn-stats">${[['📸', 'photos'], ['🕵🏾', 'spy'], ['🧠', 'brain'], ['🎙️', 'story'], ['👍🏾', 'judge'], ['🏆', 'champ']].map(([e, k]) => `<span>${e} <b>${((me || {}).st || {})[k] || 0}</b></span>`).join('')}</div></div>
     ${s.branches.length ? `<div class="fn-l">🏆 ${s.mode === 'weekend' ? 'Family Cup' : 'Sides'}</div>${cupStandings(s).map((c) => `<div class="fn-li"><b style="color:${BRANCH_COLORS[c.i % 6]}">${esc(c.name)}</b> ${c.pts} pts · ${c.n} people</div>`).join('')}` : ''}
     <div class="fn-l">🏆 Leaderboard</div>${L.slice(0, 12).map((p, i) => `<div class="fn-li ${p.pid === pid ? 'me' : ''}">${i + 1}. ${esc(p.name)} <b>${p.pts || 0}</b></div>`).join('')}
+    <div class="fn-l">✍🏾 Guestbook</div>
+    <div class="fn-big"><textarea id="bk" rows="2" maxlength="200" placeholder="Leave a message for the host or the family"></textarea><button class="btn" data-act="book">Sign the guestbook</button>${(s.book || []).filter((b) => b.pid === pid).map((b) => `<p class="fn-tiny">"${esc(b.t)}"</p>`).join('')}</div>
     <div class="fn-l">Settings</div>
+    ${s.sip.on ? `<div class="fn-li">🥃 Sip Mode: <b>${me && me.drink === 'yes' ? '21+ and drinking' : 'not drinking'}</b>${me && me.drink === 'yes' ? ` · ${(s.sip.n || {})[pid] || 0} of ${s.sip.cap} tonight` : ''}<button class="chip" data-act="drink" data-y="${me && me.drink === 'yes' ? '0' : '1'}">${me && me.drink === 'yes' ? 'Switch to not drinking' : "I'm 21+ and drinking"}</button></div>` : ''}
     <label class="fn-tog"><input type="checkbox" data-act="big" ${bigText ? 'checked' : ''}> Big text</label>
     <div class="fn-row"><input id="rn" maxlength="16" value="${esc(prof.name)}"><button class="btn sm" data-act="rename">Change name</button></div>
     <p><a class="btn navy sm" href="${yearbookUrl(s.code)}">📖 Yearbook</a></p>`;
@@ -253,6 +280,17 @@ async function onClick(e) {
   switch (a) {
     case 'join': { const v = (document.getElementById('nm') || {}).value || ''; if (!v.trim()) { toast('Type your name first'); return; } prof.name = v.trim().slice(0, 16); join(); vib(30); sfx('join'); render(); break; }
     case 'newav': prof.av = randomAvatar(); render(); break;
+    case 'rsvp': { const v = (document.getElementById('nm') || {}).value || ''; if (!v.trim()) { toast('Type your name first'); return; } prof.name = v.trim().slice(0, 16); (demo ? sessionStorage : localStorage).setItem('fn-profile', JSON.stringify(prof)); ev.send({ type: 'rsvp', pid, name: prof.name, rsvp: d.r, plus: plusN, note: (document.getElementById('rnote') || {}).value || '' }); toast(d.r === 'no' ? 'Got it 💛' : "🎉 You're on the list"); break; }
+    case 'plus': plusN = Math.max(0, Math.min(6, plusN + +d.d)); { const el = document.getElementById('plusN'); if (el) el.textContent = plusN; } lastHtml = ''; break;
+    case 'here': rsvpMode = false; lastHtml = ''; render(); break;
+    case 'rsvpmode': rsvpMode = true; lastHtml = ''; render(); break;
+    case 'drink': send({ type: 'drink', yes: d.y === '1', age: d.y === '1' }); break;
+    case 'oc': send({ type: 'oc', ans: d.a }); vib(30); break;
+    case 'mlt': send({ type: 'mlt', target: d.t }); vib(20); S.now.votes = { ...(S.now.votes || {}), [pid]: d.t }; render(); break;
+    case 'tot': send({ type: 'tot', i: +d.i }); vib(20); S.now.votes = { ...(S.now.votes || {}), [pid]: +d.i }; render(); break;
+    case 'quipsend': { const t = (document.getElementById('qp') || {}).value || ''; if (t.trim().length < 2) { toast('Write something funny first'); return; } send({ type: 'quip', text: t.trim() }); S.now.answers = { ...(S.now.answers || {}), [pid]: t.trim() }; render(); break; }
+    case 'quipvote': send({ type: 'quip', vote: +d.i }); vib(20); S.now.votes = { ...(S.now.votes || {}), [pid]: +d.i }; render(); break;
+    case 'book': { const t = (document.getElementById('bk') || {}).value || ''; if (t.trim().length < 2) { toast('Write a message first'); return; } send({ type: 'book', msg: t.trim() }); document.getElementById('bk').value = ''; toast('✍🏾 Signed! Thank you'); break; }
     case 'conf': send({ type: 'confirm', cid: d.cid, yes: d.y === '1' }); break;
     case 'branch': send({ type: 'branch', i: +d.i }); break;
     case 'poll': send({ type: 'poll', i: +d.i }); vib(20); break;
@@ -291,7 +329,7 @@ async function onChange(e) {
 function name(s, p) { return (s.players[p] || {}).name || 'Somebody'; }
 function nextUp(s) {
   const day = todayDay(), now = new Date(), hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  return s.sched.find((x) => dayIx(x.day) > dayIx(day) || (x.day === day && x.time >= hhmm)) || s.sched[0];
+  return s.sched.find((x) => !x.done && ((x.day === 'Tonight' && x.time >= hhmm) || dayIx(x.day) > dayIx(day) || (x.day === day && x.time >= hhmm))) || null;
 }
 function myMatches(s) {
   const me = (s.players[pid] || {}).name; if (!me) return [];
@@ -303,3 +341,46 @@ function myMatches(s) {
 }
 window.FNG = { get ev() { return ev; }, get s() { return S; }, pid };
 void isNarrow;
+
+// ---------------- new cards: O'Clock, Most Likely To, This or That, Answer Off ----------------
+function ocCard(s, n, me) {
+  const mine = (n.res || {})[pid], left = Math.max(0, Math.ceil((n.until - Date.now()) / 1000));
+  if (mine) return `<div class="fn-big"><div class="e">${n.emoji}</div><h2>${mine === 'drank' ? '🥃 Cheers!' : mine === 'water' ? '💧 Water it is. Smart.' : mine === 'pass' ? 'All good. Sit this one out.' : "🙌🏾 You're in!"}</h2>${n.sip ? '<p class="fn-tiny">Pace yourself. Grab a water between rounds. Never drink and drive.</p>' : ''}</div>`;
+  if (n.sip) {
+    const cap = s.sip.cap, used = (s.sip.n || {})[pid] || 0, canDrink = me && me.drink === 'yes' && used < cap;
+    return `<div class="fn-big pink"><div class="e">${n.emoji}</div><h2>${esc(n.t)}</h2>
+      ${canDrink ? `<p>${used} of ${cap} tonight. Pace yourself.</p><div class="fn-opts"><button class="btn big" data-act="oc" data-a="drank">🥃 Took my shot</button><button class="btn" data-act="oc" data-a="water">💧 Water instead</button><button class="btn" data-act="oc" data-a="pass">Pass</button></div>`
+        : `<p>${me && me.drink === 'yes' ? "You've hit tonight's limit. Water from here on 💧" : 'Raise whatever you\'re drinking!'}</p><div class="fn-opts"><button class="btn big" data-act="oc" data-a="water">${me && me.drink === 'yes' ? '💧 Water round' : '🧃 Cheers!'}</button></div>`}
+      <p class="fn-tiny">🫶🏾 21+ only. Nobody has to drink. Never drink and drive. ${left}s</p></div>`;
+  }
+  return `<div class="fn-big"><div class="e">${n.emoji}</div><h2>${esc(n.t)}</h2><p>${esc(n.d)}</p><button class="btn big" data-act="oc" data-a="in">🙌🏾 On it! (+5)</button></div>`;
+}
+function mltCard(s, n) {
+  const v = (n.votes || {})[pid];
+  if (n.reveal) { const top = n.top || []; return `<div class="fn-big"><div class="k">🫵🏾 THE ROOM HAS SPOKEN</div><h3>${esc(n.q)}</h3><h2>${top.length ? top.map((t) => esc(name(s, t))).join(' & ') : 'Nobody!'}</h2>${top.includes(v) ? '<div class="fn-done">+10, you called it!</div>' : ''}${top.includes(pid) ? '<p>That\'s you 😂 +5 for being a good sport</p>' : ''}</div>`; }
+  const others = Object.entries(s.players || {}).filter(([q]) => q !== pid);
+  return `<div class="fn-big"><div class="k">🫵🏾 MOST LIKELY TO · pick someone</div><h3>${esc(n.q)}</h3><div class="fn-pgrid">${others.map(([q, p]) => `<button class="${v === q ? 'on' : ''}" data-act="mlt" data-t="${q}">${av(p, 44)}<span>${esc(p.name)}</span></button>`).join('')}</div><p class="fn-tiny">Vote with the room for +10.</p></div>`;
+}
+function totCard(s, n) {
+  if (n.done) return '<div class="fn-big"><div class="e">↔️</div><h2>That\'s This or That!</h2><p>Results are on the TV.</p></div>';
+  const q = n.qs[n.i] || ['', '']; const v = (n.votes || {})[pid]; const r = n.between ? (n.res || [])[n.i] : null;
+  return `<div class="fn-big"><div class="k">↔️ THIS OR THAT · ${n.i + 1} of ${n.qs.length}</div>${r ? `<h3>${r[0] === r[1] ? "It's a tie!" : `The room picked ${esc(q[r[0] > r[1] ? 0 : 1])}`}</h3>${v !== undefined && r[0] !== r[1] && v === (r[0] > r[1] ? 0 : 1) ? '<div class="fn-done">+5, you matched!</div>' : ''}` : `<div class="fn-tot2"><button class="${v === 0 ? 'on' : ''}" data-act="tot" data-i="0">${esc(q[0])}</button><i>or</i><button class="${v === 1 ? 'on' : ''}" data-act="tot" data-i="1">${esc(q[1])}</button></div><p class="fn-tiny">Match the majority for +5</p>`}</div>`;
+}
+function quipCard(s, n) {
+  if (n.stage === 'write') {
+    const mine = (n.answers || {})[pid];
+    return `<div class="fn-big"><div class="k">😂 ANSWER OFF</div><h3>${esc(n.q)}</h3>${mine ? `<div class="fn-done">Sent! "${esc(mine)}"</div><p class="fn-tiny">Waiting on everybody else…</p>` : '<textarea id="qp" rows="2" maxlength="90" placeholder="Your funniest answer"></textarea><button class="btn big" data-act="quipsend">Send it</button><p class="fn-tiny">Nobody sees who wrote what until the end.</p>'}</div>`;
+  }
+  if (n.stage === 'vote') {
+    const v = (n.votes || {})[pid];
+    return `<div class="fn-big"><div class="k">😂 VOTE FOR THE FUNNIEST</div><h3>${esc(n.q)}</h3><div class="fn-opts">${n.list.map((x, i) => (x.by === pid ? `<div class="fn-mine">✍🏾 ${esc(x.t)} <small>(yours)</small></div>` : `<button class="btn ${v === i ? 'on' : ''}" data-act="quipvote" data-i="${i}">${esc(x.t)}</button>`)).join('')}</div></div>`;
+  }
+  const L = n.list.slice().sort((a, b) => (b.v || 0) - (a.v || 0)); const me = L.find((x) => x.by === pid);
+  return `<div class="fn-big"><div class="k">😂 ANSWER OFF · WINNER</div><h3>"${esc(L[0] ? L[0].t : '')}"</h3><p>by ${esc(L[0] ? name(s, L[0].by) : '')}</p>${me ? `<p class="fn-tiny">Yours got ${me.v || 0} vote${me.v === 1 ? '' : 's'}.</p>` : ''}</div>`;
+}
+function icsUrl(s) {
+  const f = (t) => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const end = s.start + 4 * 3600000;
+  const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//The Function//EN', 'BEGIN:VEVENT', `UID:${s.code}@thefunction`, `DTSTAMP:${f(Date.now())}`, `DTSTART:${f(s.start)}`, `DTEND:${f(end)}`, `SUMMARY:${title(s)}`, `LOCATION:${((s.logi.info || {}).address || '').replace(/[,;]/g, ' ')}`, `DESCRIPTION:Join on your phone: ${location.href.split('?')[0]}?e=${s.code}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(body);
+}

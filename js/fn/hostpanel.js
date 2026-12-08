@@ -1,7 +1,7 @@
 // THE FUNCTION: the host's controls. Shown in the phone's Host tab and in the TV's host drawer.
-import { POPUPS, BRACKET_GAMES, PLANS } from './data.js';
+import { POPUPS, BRACKET_GAMES, PLANS, OCLOCK, SIP_RESP } from './data.js';
 import { esc, av, mission, tvUrl, guestUrl, yearbookUrl, qrSvg, fmtTime } from './ui.js';
-import { DAYS, gameName, cupStandings } from './brain.js';
+import { DAYS, gameName, cupStandings, CUES, cueTitle } from './brain.js';
 
 let open = 'now';
 const sec = (id, t, body, s) => `<section class="hp-sec ${open === id ? 'open' : ''}"><button class="hp-h" data-hp-open="${id}">${t}</button>${open === id ? `<div class="hp-b">${body(s)}</div>` : ''}</section>`;
@@ -16,15 +16,23 @@ export function hostPanelHtml(s, ctx) {
       <button class="hp-big" data-hp="flash"><span>⚡</span>Flash quiz<small>one question, every phone</small></button>
       <button class="hp-big" data-hp="poll"><span>📊</span>Hot-take poll<small>the room votes</small></button>
       <button class="hp-big" data-hp="awards"><span>🏆</span>Awards<small>end the night strong</small></button>
+      <button class="hp-big" data-hp="mlt"><span>🫵🏾</span>Most Likely To<small>vote for a guest</small></button>
+      <button class="hp-big" data-hp="tot"><span>↔️</span>This or That<small>5 quick picks</small></button>
+      <button class="hp-big" data-hp="quip"><span>😂</span>Answer Off<small>funniest answer wins</small></button>
     </div>
+    <div class="hp-l">O'Clock alerts</div>
+    <div class="hp-chips">${OCLOCK.filter((o) => !o.sip || s.sip.on).map((o) => `<button class="chip" data-hp="oclock" data-id="${o.id}">${o.emoji} ${esc(o.t)}</button>`).join('')}</div>
     <div class="hp-l">Pop-up events</div>
     <div class="hp-chips">${POPUPS.map((p) => `<button class="chip" data-hp="popup" data-id="${p.id}">${p.emoji} ${esc(p.t)}</button>`).join('')}</div>
     <div class="hp-row"><input id="hp-ann" maxlength="200" placeholder="📣 Announcement to every phone…"><button class="btn sm" data-hp="ann">Send</button></div>`;
   const approveBody = () => (pend.length ? pend.map(([sid, x]) => { const mi = mission(x.mid) || {}; const p = (s.players || {})[x.pid] || {}; return `<div class="hp-sub">${x.media && ctx.photos[x.media] ? `<img src="${ctx.photos[x.media]}" alt="">` : `<div class="hp-txt">${esc(x.text || '(did it in person)')}</div>`}<div><b>${esc(p.name || '')}</b> · ${esc(mi.t || '')}<br><small>👍🏾 ${Object.keys(x.up || {}).length} · 👎🏾 ${Object.keys(x.dn || {}).length}</small></div><button class="chip ok" data-hp="approve" data-sid="${sid}" data-ok="1">✅</button><button class="chip" data-hp="approve" data-sid="${sid}" data-ok="0">❌</button></div>`; }).join('') : '<p class="hp-muted">Nothing waiting. Photos and missions the room hasn\'t voted on show up here.</p>');
   const planBody = () => `
-    ${!s.sched.length ? '<button class="btn sm" data-hp="plan">✨ Use the starter weekend plan (Fri, Sat, Sun)</button>' : ''}
-    <div class="hp-row wrap"><select id="hp-day">${DAYS.map((d) => `<option ${d === 'Sat' ? 'selected' : ''}>${d}</option>`).join('')}</select><input id="hp-time" type="time" value="12:00"><input id="hp-t" placeholder="What's happening" maxlength="60"><input id="hp-where" placeholder="Where (optional)" maxlength="40"><button class="btn sm" data-hp="sched">Add</button></div>
-    ${DAYS.filter((d) => s.sched.some((x) => x.day === d) || s.themes[d]).map((d) => `<div class="hp-day"><b>${d}</b> <input class="hp-theme" data-day="${d}" value="${esc(s.themes[d] || '')}" placeholder="Theme for ${d}"></div>${s.sched.filter((x) => x.day === d).map((x) => `<div class="hp-item">${fmtTime(x.time)} · ${esc(x.t)}${x.where ? ` <small>@ ${esc(x.where)}</small>` : ''} <button class="x" data-hp="unsched" data-id="${x.id}">✕</button></div>`).join('')}`).join('')}`;
+    <p class="hp-muted">The app runs the night for you: each item can start its game or alert by itself at that time, and every phone gets a 5-minute heads-up.</p>
+    ${!s.sched.length ? (s.mode === 'weekend' ? '<button class="btn sm" data-hp="plan">✨ Use the starter weekend plan (Fri, Sat, Sun)</button>' : '<button class="btn sm" data-hp="partyplan">✨ Plan tonight for me (a cue every 30 minutes, starting next hour)</button>') : ''}
+    <div class="hp-row wrap">${s.mode === 'weekend' ? `<select id="hp-day">${DAYS.map((d) => `<option ${d === 'Sat' ? 'selected' : ''}>${d}</option>`).join('')}</select>` : '<input type="hidden" id="hp-day" value="Tonight">'}<input id="hp-time" type="time" value="${nextHalf()}"><select id="hp-cue">${CUES.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select><input id="hp-t" placeholder="What's happening (optional with a cue)" maxlength="60"><input id="hp-where" placeholder="Where (optional)" maxlength="40"><button class="btn sm" data-hp="sched">Add</button></div>
+    ${s.mode !== 'weekend' ? s.sched.map((x) => `<div class="hp-item">${x.done ? '✔️' : '🕒'} ${fmtTime(x.time)} · ${esc(x.t)}${x.cue ? ' <small>(auto)</small>' : ''} <button class="x" data-hp="unsched" data-id="${x.id}">✕</button></div>`).join('') : ''}
+    ${s.mode !== 'weekend' ? '' : DAYS.filter((d) => s.sched.some((x) => x.day === d) || s.themes[d]).map((d) => `<div class="hp-day"><b>${d}</b> <input class="hp-theme" data-day="${d}" value="${esc(s.themes[d] || '')}" placeholder="Theme for ${d}"></div>${s.sched.filter((x) => x.day === d).map((x) => `<div class="hp-item">${fmtTime(x.time)} · ${esc(x.t)}${x.where ? ` <small>@ ${esc(x.where)}</small>` : ''} <button class="x" data-hp="unsched" data-id="${x.id}">✕</button></div>`).join('')}`).join('')}`;
+  void cueTitle;
   const L = s.logi || {};
   const logiBody = () => `
     <div class="hp-l">The place</div>
@@ -53,10 +61,30 @@ export function hostPanelHtml(s, ctx) {
     ${ctx.onTv ? '' : `<div class="hp-qr"><div>${qrSvg(tvUrl(s.code, ctx.key))}</div><p><b>Put it on the TV:</b> open this link on the TV or laptop. It takes over hosting from this phone.<br><a href="${tvUrl(s.code, ctx.key)}" target="_blank" rel="noopener">${esc(tvUrl(s.code, ctx.key))}</a></p></div>`}
     <p class="hp-muted">Guests join at <b>${esc(guestUrl(s.code))}</b> or with code <b>${s.code}</b>.</p>
     <p><a class="btn sm navy" href="${yearbookUrl(s.code)}" target="_blank" rel="noopener">📖 Open the Yearbook</a></p>`;
+  const G = Object.entries(s.guests || {}).sort((a, b) => (b[1].arr ? 1 : 0) - (a[1].arr ? 1 : 0) || a[1].name.localeCompare(b[1].name));
+  const arrivedN = G.filter(([, g]) => g.arr).length;
+  const going = G.filter(([, g]) => g.rsvp === 'yes'), plus = G.reduce((n, [, g]) => n + (g.rsvp === 'yes' ? g.plus || 0 : 0), 0);
+  const stIso = s.start ? new Date(s.start - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+  const guestBody = () => `
+    <div class="hp-cup"><span>✅ ${arrivedN} here</span><span>💌 ${going.length} going${plus ? ` +${plus}` : ''}</span><span>🤔 ${G.filter(([, g]) => g.rsvp === 'maybe').length} maybe</span><span>${G.length} on the list</span></div>
+    <div class="hp-row wrap"><label class="hp-muted">Party starts <input type="datetime-local" id="hp-start" value="${stIso}"></label><button class="btn sm" data-hp="start">Save</button></div>
+    <p class="hp-muted">Before it starts, the guest link shows an RSVP (going, maybe, can't make it, plus-ones). On the day, it's the door check-in.</p>
+    <textarea id="hp-gadd" rows="2" placeholder="Add names, one per line (for the sign-in list)"></textarea><button class="btn sm" data-hp="guestAdd">Add to the list</button>
+    ${G.map(([gid, g]) => `<div class="hp-item">${g.arr ? '✅' : '⬜'} <b>${esc(g.name)}</b> <small>${esc({ yes: 'going', maybe: 'maybe', no: "can't make it", invited: 'invited', 'walk-in': 'walk-in' }[g.rsvp] || '')}${g.plus ? ` +${g.plus}` : ''}${g.note ? ` · ${esc(g.note)}` : ''}</small> ${g.pid ? '' : `<button class="chip" data-hp="checkin" data-gid="${gid}">${g.arr ? 'Undo' : 'Check in'}</button>`} <button class="x" data-hp="guestDel" data-gid="${gid}">✕</button></div>`).join('')}`;
+  const sipBody = () => `
+    <p class="hp-muted">${esc(SIP_RESP)} Guests choose for themselves on their phones. Anyone not drinking gets a toast or water card instead. Same points either way.</p>
+    <div class="hp-row wrap"><label class="hp-muted"><input type="checkbox" id="hp-sipon" ${s.sip.on ? 'checked' : ''}> Grown Folks Sip Mode (21+)</label>
+      <label class="hp-muted">Limit per person <select id="hp-cap">${[1, 2, 3, 4, 5, 6].map((n) => `<option ${s.sip.cap === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="hp-muted">Shot O'Clock every <select id="hp-every">${[[0, 'Only when I tap it'], [30, '30 min'], [45, '45 min'], [60, '1 hour'], [90, '90 min']].map(([v, l]) => `<option value="${v}" ${s.sip.every === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <button class="btn sm" data-hp="sip">Save</button></div>
+    ${s.sip.on && s.sip.every && s.sip.next ? `<p class="hp-muted">Next Shot O'Clock around ${new Date(s.sip.next).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. A Water O'Clock follows every second round.</p>` : ''}
+    <div class="hp-chips">${OCLOCK.filter((o) => !o.sip || s.sip.on).map((o) => `<button class="chip" data-hp="oclock" data-id="${o.id}">${o.emoji} ${esc(o.t)}</button>`).join('')}</div>`;
   return `<div class="hp">
     ${sec('now', '🎛️ Right now', nowBody, s)}
     ${sec('approve', `✅ Approve${pend.length ? ` <span class="hp-badge">${pend.length}</span>` : ''}`, approveBody, s)}
-    ${s.mode === 'weekend' ? sec('plan', '📅 Schedule', planBody, s) : ''}
+    ${sec('guests', `📝 Guest list${arrivedN ? ` <span class="hp-badge">${arrivedN} here</span>` : ''}`, guestBody, s)}
+    ${sec('plan', s.mode === 'weekend' ? '📅 Schedule' : "📅 Tonight's run of show", planBody, s)}
+    ${sec('sip', "🥃 Sip Mode & O'Clock timers", sipBody, s)}
     ${s.mode === 'weekend' ? sec('logi', '🧳 Rooms, meals, rides, sign-ups', logiBody, s) : ''}
     ${sec('bracket', '🏅 Brackets', bracketBody, s)}
     ${sec('story', '🎙️ Story Booth + Family Finale', storyBody, s)}
@@ -68,7 +96,7 @@ function listEd(list, label, fields, items, line) {
     <div class="hp-row wrap">${fields.map(([k, ph]) => `<input data-f="${list}.${k}" placeholder="${ph}" maxlength="60">`).join('')}<button class="btn sm" data-hp="logiadd" data-list="${list}">Add</button></div>`;
 }
 export function nowLabel(n) {
-  return ({ ambient: 'the party screen (photos, scores, what\'s next)', popup: `${n.emoji || ''} ${n.t || ''}`, flash: '⚡ Flash quiz', poll: '📊 Hot-take poll', game: '🎬 GENERATIONS', finale: '🎙️ Family Finale', finaleEnd: '🎙️ Family Finale results', awards: '🏆 Awards' })[n.kind] || n.kind;
+  return ({ ambient: 'the party screen (photos, scores, what\'s next)', oclock: `${n.emoji || ''} ${n.t || ''}`, mlt: '🫵🏾 Most Likely To', tot: '↔️ This or That', quip: '😂 Answer Off', popup: `${n.emoji || ''} ${n.t || ''}`, flash: '⚡ Flash quiz', poll: '📊 Hot-take poll', game: '🎬 GENERATIONS', finale: '🎙️ Family Finale', finaleEnd: '🎙️ Family Finale results', awards: '🏆 Awards' })[n.kind] || n.kind;
 }
 
 /** Wire the panel. send(cmdObject) sends a host command; rerender() redraws. */
@@ -81,12 +109,19 @@ export function bindHostPanel(root, send, rerender) {
     const d = b.dataset, cmd = d.hp;
     const flash = () => { b.classList.add('sent'); setTimeout(() => b.classList.remove('sent'), 700); };
     switch (cmd) {
-      case 'game': case 'flash': case 'poll': case 'awards': case 'end': case 'next': case 'finale': send({ cmd }); break;
+      case 'game': case 'flash': case 'poll': case 'awards': case 'end': case 'next': case 'finale': case 'mlt': case 'tot': case 'quip': send({ cmd }); break;
+      case 'oclock': send({ cmd, id: d.id }); break;
+      case 'partyplan': send({ cmd: 'sched', op: 'partyplan' }); break;
+      case 'guestAdd': if (v('hp-gadd')) { send({ cmd, names: v('hp-gadd').split('\n') }); root.querySelector('#hp-gadd').value = ''; } break;
+      case 'guestDel': send({ cmd, gid: d.gid }); break;
+      case 'checkin': send({ cmd, gid: d.gid }); break;
+      case 'start': send({ cmd, ts: v('hp-start') ? new Date(v('hp-start')).getTime() : 0 }); break;
+      case 'sip': send({ cmd, on: root.querySelector('#hp-sipon').checked, cap: +v('hp-cap'), every: +v('hp-every') }); break;
       case 'popup': send({ cmd, id: d.id }); break;
       case 'ann': if (v('hp-ann')) { send({ cmd, text: v('hp-ann') }); root.querySelector('#hp-ann').value = ''; } break;
       case 'approve': send({ cmd, sid: d.sid, ok: d.ok === '1' }); break;
       case 'plan': send({ cmd: 'sched', op: 'plan' }); break;
-      case 'sched': if (v('hp-t')) send({ cmd, op: 'add', day: v('hp-day'), time: v('hp-time'), t: v('hp-t'), where: v('hp-where') }); break;
+      case 'sched': { const cue = v('hp-cue'); const t = v('hp-t') || (cue ? cueTitle(cue) : ''); if (t) send({ cmd, op: 'add', day: v('hp-day'), time: v('hp-time'), t, where: v('hp-where'), cue }); break; }
       case 'unsched': send({ cmd: 'sched', op: 'del', id: d.id }); break;
       case 'info': send({ cmd: 'logi', op: 'info', address: v('hp-addr'), wifi: v('hp-wifi'), notes: v('hp-notes') }); break;
       case 'logiadd': { const item = {}; root.querySelectorAll(`[data-f^="${d.list}."]`).forEach((el) => { item[el.dataset.f.split('.')[1]] = el.value.trim(); }); if (Object.values(item)[0]) send({ cmd: 'logi', op: 'add', list: d.list, item }); break; }
@@ -103,3 +138,5 @@ export function bindHostPanel(root, send, rerender) {
   };
   root.onchange = (e) => { const t = e.target.closest('.hp-theme'); if (t) send({ cmd: 'sched', op: 'theme', day: t.dataset.day, text: t.value }); };
 }
+
+function nextHalf() { const d = new Date(); let h = d.getHours(), m = d.getMinutes() < 30 ? 30 : 0; if (!m) h = (h + 1) % 24; return `${String(h).padStart(2, '0')}:${m ? '30' : '00'}`; }

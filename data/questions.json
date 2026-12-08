@@ -21218,5 +21218,545 @@
   "culturalContext": "And 'beer before liquor, never been sicker.' Either way: drink water too 💧",
   "needsReview": false,
   "adult": true
+ },
+ {
+  "id": "hist-035",
+  "round": 1,
+  "category": "Black History Deep Cuts",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "The Tuskegee Airmen trained in which state?",
+  "choices": [
+   "Alabama",
+   "Georgia",
+   "Texas",
+   "Virginia"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "They trained at Tuskegee Army Air Field and flew in World War II.",
+  "needsReview": false
+ },
+ {
+  "id": "hist-036",
+  "round": 1,
+  "category": "Black History Deep Cuts",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "The Harlem Renaissance was centered in which city?",
+  "choices": [
+   "New York City",
+   "Chicago",
+   "Detroit",
+   "Atlanta"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Harlem is a neighborhood in Manhattan. Langston Hughes and Zora Neale Hurston were part of it.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-045",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 3,
+  "prompt": "Wilt Chamberlain scored how many points in a single NBA game in 1962?",
+  "choices": [
+   "100",
+   "81",
+   "92",
+   "73"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Nobody has topped it. Kobe Bryant's 81 in 2006 is second.",
+  "needsReview": false
+ },
+ {
+  "id": "film-034",
+  "round": 2,
+  "category": "Classic Black Cinema",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "Hattie McDaniel was the first Black person to win an Oscar, for which film?",
+  "choices": [
+   "Gone with the Wind",
+   "Imitation of Life",
+   "Show Boat",
+   "Casablanca"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She won Best Supporting Actress in 1940.",
+  "needsReview": false
+ },
+ {
+  "id": "tv-037",
+  "round": 1,
+  "category": "Black TV Classics",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "'A Different World' was a spin-off of which show?",
+  "choices": [
+   "The Cosby Show",
+   "Family Matters",
+   "227",
+   "Amen"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It started with Denise Huxtable going to Hillman College.",
+  "needsReview": false
+ },
+ {
+  "id": "tv-038",
+  "round": 1,
+  "category": "Black TV Classics",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "In 'The Fresh Prince of Bel-Air,' Will moves from Philadelphia to live with his relatives in which area?",
+  "choices": [
+   "Los Angeles",
+   "New York",
+   "Atlanta",
+   "Miami"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Bel-Air is a wealthy neighborhood in Los Angeles.",
+  "needsReview": false
+ },
+ {
+  "id": "food-030",
+  "round": 1,
+  "category": "Soul Food Kitchen",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Gumbo is most closely associated with which state?",
+  "choices": [
+   "Louisiana",
+   "Texas",
+   "Georgia",
+   "Kentucky"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Its name likely comes from a West African word for okra.",
+  "needsReview": false
+ },
+ {
+  "id": "inv-029",
+  "round": 2,
+  "category": "Inventors & Innovators",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Dr. Charles Drew pioneered ways to store and ship what during World War II?",
+  "choices": [
+   "Blood plasma",
+   "Vaccines",
+   "Insulin",
+   "X-ray film"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "His work led to large-scale blood banks.",
+  "needsReview": false
+ },
+ {
+  "id": "inv-030",
+  "round": 1,
+  "category": "Inventors & Innovators",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Katherine Johnson did the math that helped send astronauts into space for which agency?",
+  "choices": [
+   "NASA",
+   "The Air Force",
+   "The Navy",
+   "NOAA"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Her story was told in the movie 'Hidden Figures'.",
+  "needsReview": false
+ },
+ {
+  "id": "hbcu-031",
+  "round": 1,
+  "category": "HBCU Life",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Howard University is in which city?",
+  "choices": [
+   "Washington, D.C.",
+   "Baltimore",
+   "Atlanta",
+   "Richmond"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Vice President Kamala Harris is a Howard graduate.",
+  "needsReview": false
+ },
+ {
+  "id": "comedy-030",
+  "round": 1,
+  "category": "Comedy Kings & Queens",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Eddie Murphy played detective Axel Foley in which movie?",
+  "choices": [
+   "Beverly Hills Cop",
+   "48 Hrs.",
+   "Trading Places",
+   "Coming to America"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The first one came out in 1984.",
+  "needsReview": false
+ },
+ {
+  "id": "civil-030",
+  "round": 1,
+  "category": "Civil Rights Movement",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "The Voting Rights Act was signed into law in which year?",
+  "choices": [
+   "1965",
+   "1955",
+   "1970",
+   "1960"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "President Lyndon B. Johnson signed it in August 1965.",
+  "needsReview": false
+ },
+ {
+  "id": "gospel-028",
+  "round": 1,
+  "category": "Church & Gospel",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "In 'AME Church', the letters stand for African Methodist…",
+  "choices": [
+   "Episcopal",
+   "Evangelical",
+   "Eternal",
+   "Emmanuel"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Richard Allen founded the denomination in Philadelphia in 1816.",
+  "needsReview": false
+ },
+ {
+  "id": "shop-022",
+  "round": 1,
+  "category": "Barbershop & Beauty Shop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "The Jheri curl was most popular in which decade?",
+  "choices": [
+   "1980s",
+   "1960s",
+   "1970s",
+   "2000s"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Remember the activator stains on the couch?",
+  "needsReview": false
+ },
+ {
+  "id": "dance-026",
+  "round": 1,
+  "category": "Soul Train & Dance",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Which 2007 line-dance song did the Louisiana singer Cupid record?",
+  "choices": [
+   "Cupid Shuffle",
+   "Cha Cha Slide",
+   "Wobble",
+   "Crank That"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It's a cookout and wedding staple.",
+  "needsReview": false
+ },
+ {
+  "id": "dance-027",
+  "round": 1,
+  "category": "Soul Train & Dance",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Who recorded 'Electric Boogie,' the song behind the Electric Slide?",
+  "choices": [
+   "Marcia Griffiths",
+   "Donna Summer",
+   "Chaka Khan",
+   "Patti LaBelle"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She's a Jamaican singer who also sang backup with Bob Marley.",
+  "needsReview": false
+ },
+ {
+  "id": "dance-028",
+  "round": 1,
+  "category": "Soul Train & Dance",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "The 2007 'Crank That' dance came from which artist?",
+  "choices": [
+   "Soulja Boy",
+   "Lil Jon",
+   "Ying Yang Twins",
+   "T-Pain"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It became one of the first big viral internet dances.",
+  "needsReview": false
+ },
+ {
+  "id": "film-035",
+  "round": 1,
+  "category": "Classic Black Cinema",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Who wrote the novel 'The Color Purple'?",
+  "choices": [
+   "Alice Walker",
+   "Toni Morrison",
+   "Maya Angelou",
+   "Zora Neale Hurston"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It won the Pulitzer Prize for Fiction in 1983.",
+  "needsReview": false
+ },
+ {
+  "id": "kids-031",
+  "round": 1,
+  "category": "Little Ones' Corner",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "What is the main character's name on 'The Proud Family'?",
+  "choices": [
+   "Penny",
+   "Dijonay",
+   "LaCienega",
+   "Zoey"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Penny Proud lives with her parents Oscar and Trudy.",
+  "needsReview": false
+ },
+ {
+  "id": "kids-032",
+  "round": 1,
+  "category": "Little Ones' Corner",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Fat Albert's famous greeting was…",
+  "choices": [
+   "Hey, hey, hey!",
+   "What's happening!",
+   "Hey now!",
+   "Dy-no-mite!"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "'Dy-no-mite!' belongs to J.J. on 'Good Times'.",
+  "needsReview": false
+ },
+ {
+  "id": "kids-033",
+  "round": 1,
+  "category": "Little Ones' Corner",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Static Shock's superpower is controlling…",
+  "choices": [
+   "Electricity",
+   "Ice",
+   "Fire",
+   "Water"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He was created by Milestone Media, founded by Black comic creators.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-046",
+  "round": 1,
+  "category": "Sports Legends",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Sprinter Usain Bolt is from which country?",
+  "choices": [
+   "Jamaica",
+   "Trinidad and Tobago",
+   "The Bahamas",
+   "Barbados"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He still holds the 100m and 200m world records.",
+  "needsReview": false
+ },
+ {
+  "id": "hbcu-032",
+  "round": 1,
+  "category": "HBCU Life",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Hampton University is in which state?",
+  "choices": [
+   "Virginia",
+   "Georgia",
+   "Maryland",
+   "North Carolina"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Its nickname is 'Home by the Sea'.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-037",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Which group sang 'Waterfalls' (1995)?",
+  "choices": [
+   "TLC",
+   "SWV",
+   "Xscape",
+   "En Vogue"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "T-Boz, Left Eye and Chilli.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-038",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Run-DMC teamed up with which rock band on 'Walk This Way'?",
+  "choices": [
+   "Aerosmith",
+   "Kiss",
+   "Van Halen",
+   "The Rolling Stones"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The 1986 video literally broke down the wall between rock and rap.",
+  "needsReview": false
+ },
+ {
+  "id": "soul-033",
+  "round": 1,
+  "category": "Motown & Soul",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "Marvin Gaye's 1971 album that asked about war and the world was…",
+  "choices": [
+   "What's Going On",
+   "Let's Get It On",
+   "Here, My Dear",
+   "I Want You"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Motown didn't want to release it. It became a classic.",
+  "needsReview": false
+ },
+ {
+  "id": "soul-034",
+  "round": 1,
+  "category": "Motown & Soul",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "What was the Jackson 5's first Motown single?",
+  "choices": [
+   "I Want You Back",
+   "ABC",
+   "The Love You Save",
+   "I'll Be There"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It hit number one in 1970.",
+  "needsReview": false
  }
 ]

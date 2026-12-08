@@ -3,14 +3,14 @@ import { openEvent, QS, remember } from './client.js';
 import { hostPanelHtml, bindHostPanel, nowLabel } from './hostpanel.js';
 import { esc, av, qrSvg, guestUrl, hostPhoneUrl, yearbookUrl, title, modeOf, mission, photoStore, fmtTime, todayDay } from './ui.js';
 import { leaderboard, cupStandings, dec, gameName, dayIx } from './brain.js';
-import { MISSIONS } from './data.js';
+import { MISSIONS, SIP_RESP } from './data.js';
 import { BRANCH_COLORS } from './data.js';
 import { sfx, unlockAudio } from '../audio.js';
 import { confetti } from '../fx.js';
 
 const app = document.getElementById('app');
 let ev = null, S = null, photos = {}, panel = 0, drawer = false, lastNow = '', lastAnn = '', facts = [];
-const PANELS = ['board', 'photos', 'missions', 'next', 'fact'];
+const PANELS = ['board', 'photos', 'here', 'missions', 'next', 'book', 'fact'];
 
 boot();
 async function boot() {
@@ -32,7 +32,8 @@ async function boot() {
   photos = photoStore(ev.T, () => render());
   try { const r = await fetch('data/questions.json'); const j = await r.json(); facts = (Array.isArray(j) ? j : j.questions || []).filter((q) => q.culturalContext && !q.adult).map((q) => q.culturalContext); } catch (e) { /* no facts */ }
   setInterval(() => { panel = (panel + 1) % PANELS.length; if (S && (S.now || {}).kind === 'ambient') render(); }, 13000);
-  setInterval(() => { if (S && ['flash', 'finale', 'popup', 'poll'].includes((S.now || {}).kind)) render(); }, 1000);
+  setInterval(() => { if (S && ['flash', 'finale', 'popup', 'poll', 'oclock', 'mlt', 'tot', 'quip'].includes((S.now || {}).kind)) render(); }, 1000);
+  setInterval(() => { if (S) render(); }, 30000);
   document.addEventListener('keydown', (e) => { if (e.key === 'h' && ev.key) { drawer = !drawer; render(); } });
 }
 function onState(s) {
@@ -47,7 +48,8 @@ function onState(s) {
 }
 function onNewMoment(n) {
   if (n.kind === 'flash' || n.kind === 'finale') sfx('whoosh');
-  if (n.kind === 'popup') sfx('airhorn');
+  if (n.kind === 'popup' || n.kind === 'oclock') sfx('airhorn');
+  if (['mlt', 'tot', 'quip'].includes(n.kind)) sfx('whoosh');
   if (n.kind === 'awards') { sfx('fanfare'); setTimeout(() => confetti(160), 600); }
   if (n.kind === 'game' && ev && ev.brain) {
     // the TV becomes the GENERATIONS stage; phones follow with the same code
@@ -84,6 +86,7 @@ function render() {
     <header class="fn-top">
       <div class="fn-brand"><span class="fn-logo">THE FUNCTION</span><span class="fn-mode">${M.emoji} ${M.title}</span></div>
       <h1 class="fn-name">${esc(title(s))}</h1>
+      ${nextHtml(s)}
       <div class="fn-online">${Object.keys(s.players || {}).length} here${hosting ? '' : ' · <small>hosted from a phone</small>'}</div>
     </header>
     <main class="fn-main">${mainHtml(s, n)}</main>
@@ -112,6 +115,10 @@ function mainHtml(s, n) {
     case 'game': return `<div class="fn-pop"><div class="e">🎬</div><h2>GENERATIONS is starting</h2><p>Phones: tap <b>Join the game</b>. ${ev && ev.brain ? 'This screen switches over in a few seconds…' : `Open GENERATIONS on the TV with code <b>${n.gcode}</b>.`}</p></div>`;
     case 'finaleEnd': { const sc = Object.entries(n.score || {}).sort((a, b) => b[1] - a[1]).slice(0, 5); return `<div class="fn-pop"><div class="e">🎙️</div><h2>Who knows the family best?</h2>${sc.map(([pid, k], i) => `<div class="fn-rank">${i === 0 ? '👑' : i + 1} ${av(s.players[pid], 40)} <b>${esc((s.players[pid] || {}).name || '')}</b> <span>${k} right</span></div>`).join('') || '<p>Nobody answered. Next time!</p>'}</div>`; }
     case 'awards': return awardsHtml(s, n);
+    case 'oclock': { const sec = Math.max(0, Math.ceil((n.until - Date.now()) / 1000)); const r = Object.values(n.res || {}); return `<div class="fn-oc"><div class="clock">${n.emoji}</div><h2>${esc(n.t)}</h2><p>${esc(n.d)}</p>${n.sip ? `<div class="fn-resp">🫶🏾 ${esc(SIP_RESP)}</div>` : ''}<div class="fn-sub">${r.length} checked in${n.sip ? ` · 💧 ${r.filter((x) => x === 'water').length} chose water` : ''} · ${sec}s</div></div>`; }
+    case 'mlt': return mltHtml(s, n);
+    case 'tot': return totHtml(s, n);
+    case 'quip': return quipHtml(s, n);
     default: return ambientHtml(s);
   }
 }
@@ -143,6 +150,14 @@ function ambientHtml(s) {
     const items = s.sched.filter((x) => dayIx(x.day) >= dayIx(day) || !['Thu', 'Fri', 'Sat', 'Sun', 'Mon'].includes(day)).slice(0, 6);
     return `<div class="fn-next"><div class="k">📅 WHAT'S NEXT${s.themes[day] ? ` · TODAY IS ${esc(s.themes[day]).toUpperCase()}` : ''}</div>${items.map((x) => `<div class="it"><b>${esc(x.day)} ${fmtTime(x.time)}</b><span>${esc(x.t)}</span>${x.where ? `<small>${esc(x.where)}</small>` : ''}</div>`).join('')}${s.ann[0] ? `<div class="fn-annl">📣 ${esc(s.ann[0].t)}</div>` : ''}</div>`;
   }
+  if (kind === 'here') {
+    const G = Object.values(s.guests || {}); const here = G.filter((g) => g.arr).sort((a, b) => b.arr - a.arr); const coming = G.filter((g) => !g.arr && (g.rsvp === 'yes' || g.rsvp === 'invited' || g.rsvp === 'maybe'));
+    if (here.length) return `<div class="fn-here"><div class="k">📝 THE SIGN-IN LIST · ${here.length} here${coming.length ? ` · ${coming.length} still coming` : ''}</div><div class="g">${here.slice(0, 24).map((g) => `<div class="h">${av(s.players[g.pid] || { name: g.name }, 54)}<b>${esc(g.name)}</b></div>`).join('')}</div>${coming.length ? `<div class="fn-sub">On the way: ${coming.slice(0, 12).map((g) => esc(g.name)).join(', ')}</div>` : ''}</div>`;
+  }
+  if (kind === 'book' && (s.book || []).length) {
+    const B = s.book.slice(-6).reverse();
+    return `<div class="fn-book"><div class="k">✍🏾 THE GUESTBOOK · sign it on your phone</div>${B.map((b, i) => `<div class="b" style="--r:${(i % 2 ? 1 : -1) * 1.2}deg"><p>"${esc(b.t)}"</p><span>${esc(b.name)}</span></div>`).join('')}</div>`;
+  }
   if (kind === 'fact' && facts.length) return `<div class="fn-fact"><div class="k">✨ DID YOU KNOW?</div><p>${esc(facts[Math.floor(Date.now() / 13000) % facts.length])}</p></div>`;
   if (kind === 'missions' || kind === 'photos' || kind === 'next') {
     const ms = MISSIONS.filter((m) => m.kind !== 'chat');
@@ -170,3 +185,30 @@ function annHtml(s) {
   return `<div class="fn-ann">📣 ${esc(a.t)}</div>`;
 }
 window.FN = { get ev() { return ev; }, get s() { return S; }, nowLabel, gameName };
+
+function nextHtml(s) {
+  const h = s.heads; const now = Date.now();
+  if (h && !h.now && h.at > now) return `<div class="fn-nextchip">⏰ <b>${esc(h.t)}</b> in ${Math.max(1, Math.ceil((h.at - now) / 60000))} min</div>`;
+  const d = new Date(), today = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()], hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const nx = (s.sched || []).find((x) => !x.done && (x.day === today || x.day === 'Tonight') && x.time > hhmm);
+  return nx ? `<div class="fn-nextchip">NEXT · <b>${esc(nx.t)}</b> ${fmtTime(nx.time)}</div>` : '';
+}
+function mltHtml(s, n) {
+  const ps = Object.entries(s.players || {});
+  const c = n.counts || {}; const tot = Object.keys(n.votes || {}).length;
+  if (!n.reveal) return `<div class="fn-mlt"><div class="k">🫵🏾 MOST LIKELY TO · vote on your phone</div><h2>${esc(n.q)}</h2><div class="fn-sub">${tot} of ${ps.length} voted · ${Math.max(0, Math.ceil((n.until - Date.now()) / 1000))}s</div></div>`;
+  const rows = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return `<div class="fn-mlt"><div class="k">🫵🏾 THE ROOM HAS SPOKEN</div><h2>${esc(n.q)}</h2>${rows.map(([pid, k], i) => `<div class="fn-rank">${i === 0 ? '👑' : ''} ${av(s.players[pid], 48, i === 0 ? 'cheer' : 'idle')} <b>${esc((s.players[pid] || {}).name || '')}</b> <span>${k} vote${k === 1 ? '' : 's'}</span></div>`).join('') || '<p>Nobody voted!</p>'}</div>`;
+}
+function totHtml(s, n) {
+  if (n.done) return `<div class="fn-tot"><div class="k">↔️ THIS OR THAT · the results</div>${n.qs.map((q, i) => { const r = n.res[i] || [0, 0]; return `<div class="tr"><span class="${r[0] > r[1] ? 'w' : ''}">${esc(q[0])} <b>${r[0]}</b></span><i>vs</i><span class="${r[1] > r[0] ? 'w' : ''}">${esc(q[1])} <b>${r[1]}</b></span></div>`; }).join('')}</div>`;
+  const q = n.qs[n.i] || ['', '']; const r = n.between ? n.res[n.i] || [0, 0] : null;
+  return `<div class="fn-tot"><div class="k">↔️ THIS OR THAT · ${n.i + 1} of ${n.qs.length} · match the room for +5</div><div class="vs"><div class="o ${r && r[0] > r[1] ? 'w' : ''}">${esc(q[0])}${r ? `<b>${r[0]}</b>` : ''}</div><i>or</i><div class="o ${r && r[1] > r[0] ? 'w' : ''}">${esc(q[1])}${r ? `<b>${r[1]}</b>` : ''}</div></div>${r ? '' : `<div class="fn-sub">${Object.keys(n.votes || {}).length} picked · ${Math.max(0, Math.ceil((n.until - Date.now()) / 1000))}s</div>`}</div>`;
+}
+function quipHtml(s, n) {
+  const sec = Math.max(0, Math.ceil((n.until - Date.now()) / 1000));
+  if (n.stage === 'write') return `<div class="fn-quip"><div class="k">😂 ANSWER OFF · write the funniest answer on your phone</div><h2>${esc(n.q)}</h2><div class="fn-sub">${Object.keys(n.answers || {}).length} of ${Object.keys(s.players || {}).length} answered · ${sec}s</div></div>`;
+  if (n.stage === 'vote') return `<div class="fn-quip"><div class="k">😂 ANSWER OFF · vote for the funniest</div><h2>${esc(n.q)}</h2><div class="g">${n.list.map((x, i) => `<div class="a"><span>${'ABCDEFGHIJKL'[i] || i + 1}</span>${esc(x.t)}</div>`).join('')}</div><div class="fn-sub">${Object.keys(n.votes || {}).length} votes · ${sec}s</div></div>`;
+  const L = n.list.slice().sort((a, b) => (b.v || 0) - (a.v || 0));
+  return `<div class="fn-quip"><div class="k">😂 ANSWER OFF · winners</div><h2>${esc(n.q)}</h2><div class="g">${L.map((x, i) => `<div class="a ${i === 0 && x.v ? 'win' : ''}"><span>${x.v || 0}</span>${esc(x.t)}<em>${esc((s.players[x.by] || {}).name || '')}</em></div>`).join('')}</div></div>`;
+}

@@ -149,7 +149,105 @@ export const AWARDS = [
   { id: 'story', emoji: '🎙️', t: 'Keeper of the Stories', why: 'most stories recorded' },
   { id: 'judge', emoji: '👍🏾', t: 'The Judge', why: 'most photo votes cast' },
   { id: 'champ', emoji: '🃏', t: 'Table Champion', why: 'most game wins' },
+  { id: 'games', emoji: '🎲', t: 'Party Game MVP', why: 'most party game points' },
 ];
 
 export const BRANCH_COLORS = ['#FF6B35', '#2FA8FF', '#2E9E4F', '#FF3D8B', '#8A5CF6', '#F5B800'];
 export const BRACKET_GAMES = [['spades', '♠️ Spades'], ['bidwhist', '🃏 Bid Whist'], ['dominoes', '🁫 Dominoes'], ['cookoutcards', '🍔 Cookout'], ['other', '🏅 Anything else']];
+
+// ---------------- more decks (Dec 2026) ----------------
+MISSIONS.push(
+  { id: 'p-hands', kind: 'photo', t: 'Hands that raised us', d: 'A photo of an elder\'s hands next to a kid\'s hands.', pts: 30 },
+  { id: 'p-kitchen', kind: 'photo', t: 'Kitchen crew', d: 'Everybody who\'s in the kitchen right now, in one shot.', pts: 20 },
+  { id: 'p-spades', kind: 'photo', t: 'Run a Boston', d: 'Proof of a winning spades hand (or the losing team\'s faces).', pts: 20 },
+  { id: 'p-mirror', kind: 'photo', t: 'Mini me', d: 'Two relatives who look alike, side by side.', pts: 25 },
+  { id: 'p-car', kind: 'photo', t: 'Cleanest ride', d: 'The cleanest car in the driveway, with its owner.', pts: 10 },
+  { id: 'p-hug', kind: 'photo', t: 'Big hug', d: 'Catch a real hug between people who haven\'t seen each other in a while.', pts: 20 },
+  { id: 'c-name', kind: 'chat', t: 'Name story', d: 'Find out how somebody got their name or nickname.', pts: 20 },
+  { id: 'c-house', kind: 'chat', t: 'The old house', d: 'Ask an elder to describe the house they grew up in.', pts: 20 },
+  { id: 'c-dance', kind: 'chat', t: 'Their dance', d: 'Find out what dance an elder was best at, and when.', pts: 15 },
+  { id: 'c-proud', kind: 'chat', t: 'Proud moment', d: 'Ask somebody what they\'re proudest of this year.', pts: 15 },
+  { id: 'm-teach', kind: 'move', t: 'Teach a kid a card game', d: 'Teach someone under 15 how to play spades, bid whist or dominoes.', pts: 30 },
+  { id: 'm-grace', kind: 'move', t: 'Say grace', d: 'Bless the food before everybody eats.', pts: 20 },
+);
+SECRETS.push(
+  'Get {t} to tell you their favorite movie',
+  'Get {t} to say "you know what I mean?"',
+  'Get {t} to show you their best two-step',
+  'Get {t} to say "I\'m not playing with you"',
+  'Get {t} to tell you about their first job',
+  'Get {t} to say "who made the potato salad?"',
+  'Get {t} to name every Jackson in the Jackson 5',
+  'Get {t} to say "hold on, let me find my glasses"',
+  'Get {t} to share a piece of advice',
+  'Get {t} to say "back when I was your age"',
+  'Get {t} to give you a fist bump',
+  'Get {t} to say "go ask your mama"',
+);
+POLLS.push(
+  ['Best Black sitcom of all time?', ['Martin', 'Living Single', 'Fresh Prince', 'A Different World']],
+  ['Who\'s the GOAT?', ['Michael Jordan', 'LeBron James', 'Kobe Bryant', 'Kareem']],
+  ['Best wedding/cookout dance?', ['Cupid Shuffle', 'Electric Slide', 'Wobble', 'Cha Cha Slide']],
+  ['Cornbread: sweet or not?', ['Sweet', 'Not sweet', 'Depends who made it', 'Jiffy is fine']],
+  ['Best Thanksgiving side?', ['Mac and cheese', 'Dressing', 'Candied yams', 'Greens']],
+  ['Pick a decade to live in', ['70s', '80s', '90s', 'Right now']],
+  ['Best HBCU homecoming?', ['Howard', 'FAMU', 'Morehouse/Spelman', 'Jackson State']],
+  ['How early is "on time" to a family event?', ['Early', 'Right on time', '30 minutes late', 'When the food is ready']],
+  ['Best barbecue sauce style?', ['Sweet', 'Spicy', 'Vinegar', 'No sauce, just rub']],
+  ['Best Christmas movie?', ['This Christmas', 'The Best Man Holiday', 'Almost Christmas', 'The Preacher\'s Wife']],
+  ['Who tells the best stories in the family?', ['Grandma', 'Grandpa', 'An uncle', 'An auntie']],
+  ['Best R&B group?', ['New Edition', 'Boyz II Men', 'Jodeci', 'The Temptations']],
+);
+
+// Most Likely To: the room votes for a guest
+export const MOST_LIKELY = [
+  'show up late but bring the best dish', 'start the Electric Slide', 'fall asleep first tonight', 'cry at a wedding', 'win at spades and talk trash about it',
+  'have the cleanest car', 'still have their first pair of Jordans', 'become famous', 'take 50 selfies tonight', 'be the first one on the dance floor',
+  'burn the rice', 'know everybody\'s business', 'forget somebody\'s name', 'take a plate home', 'start a debate about the best rapper',
+  'organize the next reunion', 'leave without saying goodbye', 'bring their own hot sauce', 'tell an embarrassing story about you', 'out-dance the kids',
+  'go viral on social media', 'need help with their phone', 'cook for the whole family', 'win a game show', 'have a secret recipe',
+  'renege in spades', 'still be partying at 2 a.m.', 'call everybody "baby"', 'talk during the movie', 'have the loudest laugh',
+  'show up in matching outfits', 'sing the wrong words loudly', 'win the Family Cup for their side', 'have a story for everything', 'remember everybody\'s birthday',
+  'try to fix a plate before grace', 'become the family historian', 'have the best church hat', 'start a business', 'give the best hugs',
+  'pick the music all night', 'get lost driving here', 'ask "who\'s your mama?"', 'eat the last piece of cake', 'become a grandparent first',
+];
+
+// This or That: quick picks, you score by matching the room
+export const THIS_OR_THAT = [
+  ['Mac and cheese', 'Potato salad'], ['Spades', 'Dominoes'], ['Sweet tea', 'Lemonade'], ['Morning person', 'Night owl'], ['Beach', 'Mountains'],
+  ['Fried chicken', 'Barbecue ribs'], ['Old school R&B', 'New school R&B'], ['Peach cobbler', 'Banana pudding'], ['Texting', 'Calling'], ['Dog', 'Cat'],
+  ['Hot sauce', 'Ketchup'], ['Church clothes', 'Sweatsuit'], ['Cook', 'Clean up'], ['Movie night', 'Game night'], ['Summer', 'Winter'],
+  ['Grits: sugar', 'Grits: salt and butter'], ['Line dance', 'Slow dance'], ['Road trip', 'Fly'], ['Thanksgiving', 'Christmas'], ['Coffee', 'Tea'],
+  ['Pancakes', 'Waffles'], ['Comedy', 'Drama'], ['Sneakers', 'Dress shoes'], ['Early to the party', 'Fashionably late'], ['Pie', 'Cake'],
+  ['Sweet potato pie', 'Pumpkin pie'], ['Cornbread', 'Biscuits'], ['Jordans', 'Air Force 1s'], ['Spicy', 'Mild'], ['Big family dinner', 'Small get-together'],
+  ['Board game', 'Card game'], ['Vinyl', 'Streaming'], ['City', 'Country'], ['Hug', 'Handshake'], ['Grill master', 'Kitchen boss'],
+];
+
+// Answer Off: everybody writes a funny answer, the room votes for the best one
+export const ANSWER_OFF = [
+  'The real reason Uncle ___ always leaves the party early:', 'A rule that should be added to spades:', 'What\'s really in Big Mama\'s secret sauce?',
+  'The worst thing to bring to a cookout:', 'A new name for this family reunion:', 'The first thing you\'d buy if you won the lottery:',
+  'What the family group chat is mostly about:', 'A terrible name for a family band:', 'The worst thing to say at the dinner table:',
+  'What grandma really means when she says "we\'ll see":', 'A new holiday this family should celebrate:', 'The best excuse for being late:',
+  'Something you should never say to the cook:', 'The title of this family\'s reality show:', 'What the dog is thinking right now:',
+  'A dance move that should be banned:', 'What the kids will say about this party in 20 years:', 'The worst gift to give an auntie:',
+  'A new rule for the next reunion:', 'What\'s at the bottom of the junk drawer:', 'The worst thing to hear at the barbershop:',
+  'A sign you\'ve been at the party too long:', 'What your uncle\'s secret talent probably is:', 'The worst theme for a family T-shirt:',
+  'What happens if you renege in spades in this family:', 'The best thing about being the oldest cousin:', 'A new flavor of Kool-Aid:',
+  'What the elders really did on Saturday nights:', 'A perfect name for the family group chat:', 'The worst song to play at a funeral repast:',
+  'Something that would make this party even better:', 'The worst seat at the table and why:', 'What\'s really in the "leftovers" container in the fridge:',
+  'The one thing nobody should ever borrow from you:', 'What the host is secretly thinking right now:',
+];
+
+// "O'Clock" alerts the host can fire (or put on a timer)
+export const OCLOCK = [
+  { id: 'shot', emoji: '🥃', t: "SHOT O'CLOCK", d: '21+ only, at your own pace. Water counts too.', sip: true },
+  { id: 'toast', emoji: '🥂', t: "TOAST O'CLOCK", d: 'Raise whatever you\'re drinking. Somebody say something nice.' },
+  { id: 'water', emoji: '💧', t: "WATER O'CLOCK", d: 'Everybody grab a water. Hydrate so you can keep partying.' },
+  { id: 'food', emoji: '🍽️', t: "FOOD O'CLOCK", d: 'Plates are ready. Elders and kids first.' },
+  { id: 'photo', emoji: '📸', t: "PHOTO O'CLOCK", d: 'Everybody to the front for the group picture!' },
+  { id: 'dance', emoji: '💃🏾', t: "DANCE O'CLOCK", d: 'Everybody on the floor. One song. No excuses.' },
+  { id: 'cake', emoji: '🎂', t: "CAKE O'CLOCK", d: 'Gather round and sing it like you mean it.' },
+  { id: 'last', emoji: '🔔', t: 'LAST CALL', d: 'Last round. Make sure everybody has a safe ride home.' },
+];
+export const SIP_RESP = 'Drink responsibly. 21+ only. Water is always an option, and nobody has to drink. Never drink and drive.';
