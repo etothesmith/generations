@@ -7,9 +7,13 @@ import { MISSIONS, SIP_RESP } from './data.js';
 import { BRANCH_COLORS } from './data.js';
 import { sfx, unlockAudio } from '../audio.js';
 import { confetti } from '../fx.js';
+import { mmTvPanel, mmTvOverlay, mmTvEnd } from './murderui.js';
+import { uoTvLobby, uoTvLive, uoTvEnd } from './opinionui.js';
+import { rsvpCounts } from './rsvp.js';
+import { drTv, drTvEnd } from './drawui.js';
 
 const app = document.getElementById('app');
-let ev = null, S = null, photos = {}, panel = 0, drawer = false, lastNow = '', lastAnn = '', facts = [];
+let ev = null, S = null, photos = {}, panel = 0, drawer = false, lastNow = '', lastAnn = '', facts = [], lastBody = 0, lastAcc = '', lastUo = '';
 const PANELS = ['board', 'photos', 'here', 'missions', 'next', 'book', 'fact'];
 
 boot();
@@ -19,7 +23,7 @@ async function boot() {
   app.innerHTML = '<div class="fn-load">🎉 Setting up…</div>';
   try {
     if (create) {
-      ev = await openEvent({ create: { mode: create === 'weekend' ? 'weekend' : 'party', name: (QS.get('name') || '').slice(0, 40), branches: (QS.get('sides') || '').split('|').map((x) => x.trim()).filter(Boolean) }, onState });
+      ev = await openEvent({ create: { mode: ['weekend', 'killer', 'opinion'].includes(create) ? create : 'party', name: (QS.get('name') || '').slice(0, 40), branches: (QS.get('sides') || '').split('|').map((x) => x.trim()).filter(Boolean) }, onState });
       history.replaceState(null, '', `event.html?e=${ev.code}${/[?&]demo\b/.test(location.search) ? '&demo' : ''}`);
     } else {
       const code = (QS.get('e') || '').toUpperCase();
@@ -32,7 +36,7 @@ async function boot() {
   photos = photoStore(ev.T, () => render());
   try { const r = await fetch('data/questions.json'); const j = await r.json(); facts = (Array.isArray(j) ? j : j.questions || []).filter((q) => q.culturalContext && !q.adult).map((q) => q.culturalContext); } catch (e) { /* no facts */ }
   setInterval(() => { panel = (panel + 1) % PANELS.length; if (S && (S.now || {}).kind === 'ambient') render(); }, 13000);
-  setInterval(() => { if (S && ['flash', 'finale', 'popup', 'poll', 'oclock', 'mlt', 'tot', 'quip'].includes((S.now || {}).kind)) render(); }, 1000);
+  setInterval(() => { if (S && (['flash', 'finale', 'popup', 'poll', 'mmEnd', 'uo', 'dr', 'oclock', 'mlt', 'tot', 'quip'].includes((S.now || {}).kind) || ['live', 'over'].includes((S.mm || {}).phase))) render(); }, 1000);
   setInterval(() => { if (S) render(); }, 30000);
   document.addEventListener('keydown', (e) => { if (e.key === 'h' && ev.key) { drawer = !drawer; render(); } });
 }
@@ -44,6 +48,13 @@ function onState(s) {
   if (sig !== lastNow) { lastNow = sig; onNewMoment(n); }
   const a = (s.ann || [])[0];
   if (a && a.id !== lastAnn) { if (lastAnn) sfx('join'); lastAnn = a.id; }
+  const uc = (s.uo || {}).cur, us = uc ? uc.id + uc.stage : '';
+  if (us !== lastUo) { if (uc) sfx(uc.stage === 'vote' ? 'flip' : uc.stage === 'who' ? 'ooh' : uc.res && uc.res.hot ? 'airhorn' : 'reveal'); lastUo = us; }
+  const mm = s.mm || {};
+  const b = (mm.body || {}).at || 0;
+  if (b !== lastBody) { if (lastBody && b) { sfx('ooh'); setTimeout(() => sfx('boo'), 400); } lastBody = b; }
+  const ac = mm.accNow ? mm.accNow.id + (mm.accNow.done ? 'd' : '') : '';
+  if (ac !== lastAcc) { if (lastAcc !== '' || ac) { if (mm.accNow && !mm.accNow.done) sfx('drumroll'); else if (mm.accNow && mm.accNow.done) sfx(mm.accNow.ok ? 'fanfare' : 'wrong'); } lastAcc = ac; }
   render();
 }
 function onNewMoment(n) {
@@ -51,6 +62,9 @@ function onNewMoment(n) {
   if (n.kind === 'popup' || n.kind === 'oclock') sfx('airhorn');
   if (['mlt', 'tot', 'quip'].includes(n.kind)) sfx('whoosh');
   if (n.kind === 'awards') { sfx('fanfare'); setTimeout(() => confetti(160), 600); }
+  if (n.kind === 'drEnd') { sfx('fanfare'); setTimeout(() => confetti(120), 500); }
+  if (n.kind === 'uoEnd') { sfx('fanfare'); setTimeout(() => confetti(120), 500); }
+  if (n.kind === 'mmEnd') { sfx('drumroll'); setTimeout(() => { sfx('fanfare'); if (S && S.mm && S.mm.winner === 'guests') confetti(160); }, 3000); }
   if (n.kind === 'game' && ev && ev.brain) {
     // the TV becomes the GENERATIONS stage; phones follow with the same code
     const played = sessionStorage.getItem('fn-played-' + S.code);
@@ -87,7 +101,7 @@ function render() {
       <div class="fn-brand"><span class="fn-logo">THE FUNCTION</span><span class="fn-mode">${M.emoji} ${M.title}</span></div>
       <h1 class="fn-name">${esc(title(s))}</h1>
       ${nextHtml(s)}
-      <div class="fn-online">${Object.keys(s.players || {}).length} here${hosting ? '' : ' · <small>hosted from a phone</small>'}</div>
+      <div class="fn-online">${Object.keys(s.players || {}).length} here${rsvpCounts(s).heads ? ` <small>of ${rsvpCounts(s).heads} coming</small>` : ''}${hosting ? '' : ' · <small>hosted from a phone</small>'}</div>
     </header>
     <main class="fn-main">${mainHtml(s, n)}</main>
     <aside class="fn-rail">
@@ -102,6 +116,11 @@ function render() {
     ${drawer ? `<div class="fn-drawer"><div class="fn-dh"><b>Host controls</b><button class="chip" id="closeDrawer">✕</button></div><div id="hp">${hostPanelHtml(s, { photos, key: ev.key, onTv: true })}</div>
       <div class="hp-qr small"><div>${qrSvg(hostPhoneUrl(s.code, ev.key))}</div><p><b>Run it from your phone:</b> scan to get these controls on your phone.</p></div></div>` : ''}
   </div>`);
+  // overlays live in their own layer so the 1-second timer redraw doesn't restart their animation
+  let ov = document.getElementById('mm-ovroot');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'mm-ovroot'; document.body.appendChild(ov); }
+  const oh = mmTvOverlay(s);
+  if (ov.dataset.h !== oh) { ov.dataset.h = oh; ov.innerHTML = oh; }
   const hb = document.getElementById('hostbtn'); if (hb) hb.onclick = () => { drawer = !drawer; render(); };
   const cd = document.getElementById('closeDrawer'); if (cd) cd.onclick = () => { drawer = false; render(); };
   const hp = document.getElementById('hp'); if (hp) bindHostPanel(hp, (c) => ev.send({ type: 'host', key: ev.key, pid: 'tv', ...c }), render);
@@ -119,6 +138,11 @@ function mainHtml(s, n) {
     case 'mlt': return mltHtml(s, n);
     case 'tot': return totHtml(s, n);
     case 'quip': return quipHtml(s, n);
+    case 'mmEnd': return mmTvEnd(s);
+    case 'uo': return uoTvLive(s);
+    case 'dr': return drTv(s);
+    case 'drEnd': return drTvEnd(s);
+    case 'uoEnd': return uoTvEnd(s);
     default: return ambientHtml(s);
   }
 }
@@ -142,6 +166,9 @@ function awardsHtml(s, n) {
 }
 function ambientHtml(s) {
   const kind = PANELS[panel];
+  // Who Did It?: its own mode always shows the game; at a party it takes every other slot while it's on
+  if (s.mode === 'opinion') return uoTvLobby(s);
+  if (s.mode === 'killer' || ((s.mm || {}).phase === 'live' && panel % 2 === 0)) return mmTvPanel(s);
   const approved = Object.values(s.subs || {}).filter((x) => x.st === 'ok' && x.media && photos[x.media]).sort((a, b) => b.at - a.at);
   const waiting = Object.values(s.subs || {}).filter((x) => x.st === 'wait');
   if (kind === 'photos' && approved.length) return `<div class="fn-wall"><div class="k">📸 THE PHOTO WALL</div><div class="g">${approved.slice(0, 9).map((x, i) => `<figure style="--r:${((i * 7) % 9) - 4}deg"><img src="${photos[x.media]}" alt=""><figcaption>${esc((mission(x.mid) || {}).t || '')} · ${esc((s.players[x.pid] || {}).name || '')}</figcaption></figure>`).join('')}</div></div>`;

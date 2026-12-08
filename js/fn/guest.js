@@ -1,15 +1,21 @@
 // THE FUNCTION: every guest's phone. One screen: Now bar on top, one big card, a dock at the bottom.
 import { openEvent, QS, myPid, remember, shrinkPhoto, isNarrow } from './client.js';
 import { hostPanelHtml, bindHostPanel } from './hostpanel.js';
-import { esc, av, title, modeOf, mission, photoStore, vib, fmtTime, todayDay, yearbookUrl, ago } from './ui.js';
+import { esc, av, title, modeOf, mission, photoStore, vib, fmtTime, todayDay, yearbookUrl, ago, inviteUrl } from './ui.js';
 import { leaderboard, cupStandings, dec, gameName, DAYS, dayIx } from './brain.js';
 import { MISSIONS, STORY_PROMPTS, BRANCH_COLORS } from './data.js';
 import { randomAvatar } from '../avatar.js';
 import { uid } from '../util.js';
 import { sfx, unlockAudio } from '../audio.js';
+import { mmPhone, mmClick } from './murderui.js';
+import { uoPhone, uoClick, uoSubmitCard } from './opinionui.js';
+import { kittyHtml, kittyClick } from './kitty.js';
+import { drPhone, drClick, syncPad } from './drawui.js';
+import { shareCard, cardFor } from './share.js';
 
 const app = document.getElementById('app');
 const demo = /[?&]demo\b/.test(location.search);
+let lastDeath = -1;
 let ev = null, S = null, pid = myPid(), key = '', tab = 'home', photos = {}, joined = false, lastSig = '', busy = false, toastT = 0;
 let prof = (() => { try { return JSON.parse((demo ? sessionStorage : localStorage).getItem('fn-profile') || 'null'); } catch (e) { return null; } })() || { name: '', av: randomAvatar() };
 let open = null; // a mission being done
@@ -25,7 +31,7 @@ async function boot() {
   try {
     if (create) {
       key = '';
-      ev = await openEvent({ create: { mode: create === 'weekend' ? 'weekend' : 'party', name: (QS.get('name') || '').slice(0, 40), branches: (QS.get('sides') || '').split('|').map((x) => x.trim()).filter(Boolean) }, onState });
+      ev = await openEvent({ create: { mode: ['weekend', 'killer', 'opinion'].includes(create) ? create : 'party', name: (QS.get('name') || '').slice(0, 40), branches: (QS.get('sides') || '').split('|').map((x) => x.trim()).filter(Boolean) }, onState });
       key = ev.key;
       history.replaceState(null, '', `guest.html?e=${ev.code}${demo ? '&demo' : ''}`);
       tab = 'host';
@@ -50,7 +56,7 @@ async function boot() {
     if (res.length) { for (const r of res) ev.send({ type: 'result', pid, game: r.game, won: !!r.won, rid: r.rid }); localStorage.setItem('fn-results', JSON.stringify(JSON.parse(localStorage.getItem('fn-results') || '[]').filter((r) => r.event !== ev.code))); }
   } catch (e) { /* none */ }
   if (prof.name && (localStorage.getItem('fn-joined-' + ev.code) === pid || key)) join();
-  setInterval(() => { if (S && (['flash', 'finale', 'oclock', 'mlt', 'tot', 'quip'].includes((S.now || {}).kind) || ((S.now || {}).kind === 'game' && Date.now() - S.now.at < 11000))) render(); }, 1000);
+  setInterval(() => { if (S && (['flash', 'finale', 'oclock', 'mlt', 'tot', 'quip'].includes((S.now || {}).kind) || ((S.now || {}).kind === 'game' && Date.now() - S.now.at < 11000) || (((S.mm || {}).phase === 'live' || (S.uo || {}).phase === 'play' || (S.dr || {}).phase === 'play') && tab === 'home'))) render(); }, 1000);
   app.addEventListener('click', onClick);
   app.addEventListener('change', onChange);
 }
@@ -66,8 +72,12 @@ function onState(s) {
   if (ev && key) remember(s, key);
   if (joined && !s.players[pid] && !busy) { busy = true; setTimeout(() => { busy = false; if (S && !S.players[pid]) join(); }, 1500); }
   const n = s.now || {}, mine = Object.values(s.confirms || {}).find((c) => c.to === pid);
-  const sig = (n.kind || '') + (n.id || n.seq || n.t || '') + (mine ? mine.from : '') + ((s.ann || [])[0] || {}).id;
-  if (sig !== lastSig) { if (lastSig && joined) { vib([60, 40, 60]); sfx('join'); if (n.kind !== 'ambient' || mine) tab = 'home'; } lastSig = sig; }
+  const mm = s.mm || {};
+  const sig = (n.kind || '') + (n.id || n.seq || n.t || '') + (mine ? mine.from : '') + ((s.ann || [])[0] || {}).id + (mm.phase || '') + (mm.round || '') + ((mm.accNow || {}).id || '') + (((s.uo || {}).cur || {}).id || '') + (((s.dr || {}).cur || {}).id || '');
+  if (sig !== lastSig) { if (lastSig && joined) { vib([60, 40, 60]); sfx('join'); if (n.kind !== 'ambient' || mine || mm.phase === 'live') tab = 'home'; } lastSig = sig; }
+  // Who Did It?: you just found out you're dead
+  const myDeath = ((mm.dead || {})[pid] || {}).at || 0;
+  if (myDeath && myDeath !== lastDeath) { if (lastDeath !== -1 && joined) { vib([300, 100, 300, 100, 600]); sfx('boo'); tab = 'home'; } } lastDeath = myDeath;
   render();
 }
 function toast(t) { document.querySelectorAll('.fn-toast').forEach((x) => x.remove()); const el = document.createElement('div'); el.className = 'fn-toast'; el.textContent = t; document.body.appendChild(el); toastT = setTimeout(() => el.remove(), 2600); }
@@ -89,11 +99,15 @@ function paint(html) {
 function render() {
   if (down) { pending = true; return; }
   if (!S) return;
+  if (joined && ev) syncPad(S, pid, (m) => ev.send({ pid, ...m }));
   const s = S, me = s.players[pid];
   document.body.style.setProperty('--world', modeOf(s).color);
+  if ((s.kicked || {})[pid]) return paint('<div class="fn-big" style="margin:30vh 16px 0"><div class="e">🚪</div><h2>The host removed you from this event.</h2><p>If that was a mistake, ask them to start a new one.</p></div>');
   if (!joined || !me && !key) return renderJoin(s);
   const rank = leaderboard(s).findIndex((p) => p.pid === pid) + 1;
-  const tabs = [['home', '🏠', 'Home'], ['missions', '🎯', 'Missions'], ['photos', '📸', 'Photos'], ...(s.mode === 'weekend' ? [['plan', '📅', 'Plan']] : []), ['me', '🙂', 'Me'], ...(key ? [['host', '🎛️', 'Host']] : [])];
+  const tabs = s.mode === 'opinion' ? [['home', '🔥', 'Game'], ['me', '🙂', 'Me'], ...(key ? [['host', '🎛️', 'Host']] : [])]
+    : s.mode === 'killer' ? [['home', '🔪', 'Game'], ['me', '🙂', 'Me'], ...(key ? [['host', '🎛️', 'Host']] : [])]
+    : [['home', '🏠', 'Home'], ['missions', '🎯', 'Missions'], ['photos', '📸', 'Photos'], ...(s.mode === 'weekend' ? [['plan', '📅', 'Plan']] : []), ['me', '🙂', 'Me'], ...(key ? [['host', '🎛️', 'Host']] : [])];
   const waitVotes = Object.entries(s.subs || {}).filter(([, x]) => x.st === 'wait' && x.pid !== pid && !(x.up || {})[pid] && !(x.dn || {})[pid]).length;
   const pendApprove = Object.values(s.subs || {}).filter((x) => x.st === 'wait').length;
   paint(`
@@ -121,6 +135,7 @@ function renderJoin(s) {
       <div class="fn-rsvp">${[['yes', '🎉 Going'], ['maybe', '🤔 Maybe'], ['no', "😢 Can't make it"]].map(([k, l]) => `<button class="btn ${mine && mine.rsvp === k ? 'on' : ''}" data-act="rsvp" data-r="${k}">${l}</button>`).join('')}</div>
       <div class="fn-plus">Bringing anybody? <button class="chip" data-act="plus" data-d="-1">−</button> <b id="plusN">${plusN}</b> <button class="chip" data-act="plus" data-d="1">+</button></div>
       <input id="rnote" maxlength="120" placeholder="Note for the host (food allergies, running late…)" value="${esc((mine && mine.note) || '')}">
+      ${(() => { const iv = s.invite || {}; return iv.place || iv.address || (iv.bring || []).length ? `<a class="fn-x" href="${inviteUrl(s.code)}">📍 Full invite: where, who's coming, what to bring</a>` : ''; })()}
       <button class="fn-x" data-act="here">I'm already here → check in</button>
     </div>`);
   } else paint(`<div class="fn-joinph">${head}
@@ -148,6 +163,12 @@ function tabHtml(s, me) {
 function homeHtml(s, me) {
   const n = s.now || {};
   const cards = [];
+  const drc = ['dr', 'drEnd'].includes(n.kind) ? drPhone(s, pid) : '';
+  if (drc) cards.push(drc);
+  const uoc = !drc && (['uo', 'uoEnd'].includes(n.kind) || s.mode === 'opinion') ? uoPhone(s, pid) : '';
+  if (uoc) cards.push(uoc);
+  const mmc = n.kind === 'mmEnd' || uoc || drc ? '' : mmPhone(s, pid);
+  if (mmc) cards.push(mmc);
   const conf = Object.entries(s.confirms || {}).find(([, c]) => c.to === pid);
   if (conf) { const [cid, c] = conf; cards.push(`<div class="fn-big pink"><div class="k">🕵🏾 UNDERCOVER COUSIN</div><h2>Did ${esc(name(s, c.from))} just get you?</h2><p>Their secret mission: <b>${esc(c.t.replace(/^Get .+? to /, ''))}</b></p><div class="fn-2"><button class="btn big" data-act="conf" data-cid="${cid}" data-y="1">😂 Yep, they got me</button><button class="btn navy" data-act="conf" data-cid="${cid}" data-y="0">Nope</button></div></div>`); }
   if (me && s.branches.length && me.branch === undefined) cards.push(`<div class="fn-big"><div class="k">ONE QUICK THING</div><h2>Which side are you on?</h2><div class="fn-opts">${s.branches.map((b, i) => `<button class="btn" style="--c:${BRANCH_COLORS[i % 6]}" data-act="branch" data-i="${i}">${esc(b)}</button>`).join('')}</div></div>`);
@@ -161,11 +182,13 @@ function homeHtml(s, me) {
   else if (n.kind === 'poll') { const v = (n.votes || {})[pid]; cards.push(`<div class="fn-big"><div class="k">📊 HOT TAKE</div><h2>${esc(n.q)}</h2><div class="fn-opts">${n.opts.map((o, i) => `<button class="btn ${v === i ? 'on' : ''}" data-act="poll" data-i="${i}">${esc(o)}</button>`).join('')}</div>${v !== undefined ? '<p class="fn-tiny">Voted! You can change it till it closes.</p>' : '<p class="fn-tiny">+5 for voting</p>'}</div>`); }
   else if (n.kind === 'popup') { const inn = (n.in || {})[pid]; cards.push(`<div class="fn-big"><div class="e">${n.emoji}</div><h2>${esc(n.t)}</h2><p>${esc(n.d)}</p>${n.pts ? (inn ? '<div class="fn-done">✅ You\'re in!</div>' : `<button class="btn big" data-act="imin">🙋🏾 I'm in! (+${n.pts})</button>`) : ''}</div>`); }
   else if (n.kind === 'game') { const wait = Math.ceil((n.at + 9000 - Date.now()) / 1000); cards.push(`<div class="fn-big"><div class="e">🎬</div><h2>GENERATIONS is on!</h2><p>The game show is starting on the TV.</p>${wait > 0 ? `<div class="btn big" style="opacity:.6">Getting the TV ready… ${wait}</div>` : `<a class="btn big" href="play.html?room=${n.gcode}&name=${encodeURIComponent(prof.name)}&event=${s.code}&go=1${demo ? '&demo' : ''}">📱 Join the game</a>`}</div>`); }
-  else if (n.kind === 'awards') { const mine = n.list.filter((a) => a.pid === pid); cards.push(`<div class="fn-big"><div class="k">🏆 THE AWARDS</div>${mine.length ? `<h2>You won ${mine.map((a) => `${a.emoji} ${esc(a.t)}`).join(' and ')}!</h2>` : '<h2>Give it up for the winners!</h2>'}<div class="fn-awl">${n.list.map((a) => `<div>${a.emoji} <b>${esc(a.t)}</b> ${esc(a.name)}</div>`).join('')}</div><a class="btn" href="${yearbookUrl(s.code)}">📖 Open the Yearbook</a></div>`); }
+  else if (n.kind === 'awards') { const mine = n.list.filter((a) => a.pid === pid); cards.push(`<div class="fn-big"><div class="k">🏆 THE AWARDS</div>${mine.length ? `<h2>You won ${mine.map((a) => `${a.emoji} ${esc(a.t)}`).join(' and ')}!</h2>` : '<h2>Give it up for the winners!</h2>'}<div class="fn-awl">${n.list.map((a) => `<div>${a.emoji} <b>${esc(a.t)}</b> ${esc(a.name)}</div>`).join('')}</div><a class="btn" href="${yearbookUrl(s.code)}">📖 Open the Yearbook</a><button class="btn navy sm fn-share" data-act="share-aw">📤 Share the results</button></div>`); }
+  else if (n.kind === 'mmEnd') cards.push(mmPhone(s, pid));
   else if (n.kind === 'finaleEnd') cards.push('<div class="fn-big"><div class="e">🎙️</div><h2>That\'s the Family Finale!</h2><p>Scores are on the TV.</p></div>');
   const a = (s.ann || [])[0];
   if (a && Date.now() - a.at < 120000) cards.push(`<div class="fn-big ann"><div class="k">📣 FROM THE HOST · ${ago(a.at)}</div><h2>${esc(a.t)}</h2></div>`);
-  if (!cards.length) cards.push(idleCard(s, me));
+  // during Who Did It? at a party, the usual missions still sit underneath
+  if (!['killer', 'opinion'].includes(s.mode) && (!cards.length || (cards.length === 1 && mmc))) { cards.push(idleCard(s, me)); cards.push(uoSubmitCard(s, pid, true)); }
   // what's next, always small underneath
   const nxt = nextUp(s);
   const live = (s.feed || []).slice(0, 4);
@@ -253,13 +276,14 @@ function planHtml(s, me) {
     ${L.rooms.length ? `<div class="fn-l">🛏️ Rooms</div>${L.rooms.map((x) => `<div class="fn-li"><b>${esc(x.name)}</b> ${esc(x.who || '')}</div>`).join('')}` : ''}
     ${L.meals.length ? `<div class="fn-l">🍽️ Meals</div>${L.meals.map((x) => `<div class="fn-li"><b>${esc(x.day || '')} ${esc(x.time || '')}</b> ${esc(x.what)}${x.cook ? ` · ${esc(x.cook)} cooking` : ''}</div>`).join('')}` : ''}
     ${L.rides.length ? `<div class="fn-l">🚗 Rides</div>${L.rides.map((x) => `<div class="fn-li"><b>${esc(x.driver)}</b> from ${esc(x.from || '?')} · ${x.who.length}/${esc(x.seats || 4)} <small>${x.who.map((q) => esc(name(s, q))).join(', ')}</small><button class="chip ${x.who.includes(pid) ? 'on' : ''}" data-act="claim" data-list="rides" data-id="${x.id}">${x.who.includes(pid) ? 'Riding ✓' : 'Ride'}</button></div>`).join('')}` : ''}
+    ${kittyHtml(s, pid)}
     ${L.signups.length ? `<div class="fn-l">📝 Sign-ups</div>${L.signups.map((x) => `<div class="fn-li"><b>${esc(x.item)}</b> ${x.who.length}/${esc(x.need || 1)} <small>${x.who.map((q) => esc(name(s, q))).join(', ')}</small><button class="chip ${x.who.includes(pid) ? 'on' : ''}" data-act="claim" data-list="signups" data-id="${x.id}">${x.who.includes(pid) ? 'Got it ✓' : 'I got it'}</button></div>`).join('')}` : ''}
     ${s.brackets.length ? `<div class="fn-l">🏅 Brackets</div>${s.brackets.map((b) => `<div class="fn-li"><b>${esc(b.title || gameName(b.game))}</b> ${b.champ ? `🏆 ${esc(b.champ)}` : `round ${b.rounds.findIndex((r) => r.some((m) => !m.w && (m.a || m.b))) + 1} of ${b.rounds.length}`}</div>`).join('')}` : ''}`;
 }
 function meHtml(s, me) {
   const L = leaderboard(s);
   return `<div class="fn-big"><div class="fn-me">${av(me || prof, 72, 'cheer')}<div><h2>${esc(prof.name)}</h2><p>${me ? me.pts || 0 : 0} points · #${L.findIndex((p) => p.pid === pid) + 1} of ${L.length}</p>${me && s.branches[me.branch] !== undefined ? `<span class="chip">${esc(s.branches[me.branch])}</span>` : ''}</div></div>
-    <div class="fn-stats">${[['📸', 'photos'], ['🕵🏾', 'spy'], ['🧠', 'brain'], ['🎙️', 'story'], ['👍🏾', 'judge'], ['🏆', 'champ']].map(([e, k]) => `<span>${e} <b>${((me || {}).st || {})[k] || 0}</b></span>`).join('')}</div></div>
+    <div class="fn-stats">${[['📸', 'photos'], ['🕵🏾', 'spy'], ['🧠', 'brain'], ['🎙️', 'story'], ['👍🏾', 'judge'], ['🏆', 'champ'], ['🔪', 'kill'], ['🔍', 'det'], ['🔮', 'read'], ['🏝️', 'island'], ['🌶️', 'hot'], ['🎨', 'artist']].map(([e, k]) => `<span>${e} <b>${((me || {}).st || {})[k] || 0}</b></span>`).join('')}</div></div>
     ${s.branches.length ? `<div class="fn-l">🏆 ${s.mode === 'weekend' ? 'Family Cup' : 'Sides'}</div>${cupStandings(s).map((c) => `<div class="fn-li"><b style="color:${BRANCH_COLORS[c.i % 6]}">${esc(c.name)}</b> ${c.pts} pts · ${c.n} people</div>`).join('')}` : ''}
     <div class="fn-l">🏆 Leaderboard</div>${L.slice(0, 12).map((p, i) => `<div class="fn-li ${p.pid === pid ? 'me' : ''}">${i + 1}. ${esc(p.name)} <b>${p.pts || 0}</b></div>`).join('')}
     <div class="fn-l">✍🏾 Guestbook</div>
@@ -307,6 +331,7 @@ async function onClick(e) {
     case 'storysend': { const tx = document.getElementById('st-t').value.trim(); if (tx.length < 10) { toast('Write down a little more of the story'); return; } send({ type: 'story', elder: document.getElementById('st-e').value.trim() || 'An elder', prompt: document.getElementById('st-p').value, text: tx }); open = null; toast('🎙️ Story saved. +25'); render(); break; }
     case 'claim': send({ type: 'claim', list: d.list, id: d.id }); break;
     case 'bwin': send({ type: 'bwin', bid: d.bid, r: +d.r, m: +d.m, w: d.w }); toast('🏅 Winner reported'); break;
+    default: if (a && a.startsWith('mm-')) mmClick(a, d, send, toast, render); else if (a && a.startsWith('uo-')) uoClick(a, d, send, toast, render); else if (a && a.startsWith('kt-')) kittyClick(a, d, send, toast, render); else if (a && a.startsWith('dr-')) drClick(a, d, send, toast, render); else if (a && a.startsWith('share-')) { const o = cardFor(a.slice(6), S, pid); if (o) { toast('📤 Making your card…'); shareCard(o, S).then((r) => { if (r === 'downloaded') toast('📥 Saved to your phone'); }); } } break;
     case 'rename': { const v = document.getElementById('rn').value.trim(); if (v) { prof.name = v.slice(0, 16); join(); toast('Name changed'); } break; }
   }
 }

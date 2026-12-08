@@ -54,6 +54,63 @@ How it works:
 - **More party games.** 🫵🏾 Most Likely To (vote for someone in the room), ↔️ This or That (5 quick picks, match the room), and 😂 Answer Off (everyone writes a funny answer, the room votes). Big decks, no repeats in a night.
 - Files: `js/fn/brain.js` (the event's rules, which run on the host device), `event.js` (TV), `guest.js` (phones), `hostpanel.js`, `yearbook.js`, `data.js` (missions, secret missions, pop-ups, polls, story prompts, awards, starter plans), and `css/fn.css`.
 
+## 🎨 Draw It!
+Draw-and-guess, great for the kids. In every version's Host controls → **🎨 Draw It!** (everybody draws once, or 5 / 8 drawings; Easy, Family or Mix words).
+- The drawer's phone becomes a full-screen **sketch pad** (9 colors, eraser, 3 brush sizes, undo, clear, one 🔄 new word). The TV shows the drawing live.
+- Everybody else types guesses on their phone (wrong guesses scroll on the TV; close ones get 🔥 *So close!*). First right +30, then +20, then +10; the drawer gets +10 for each person who gets it. Halfway through, the TV shows the first letter.
+- New award: 🎨 Picasso of the Family. The word is scrambled in the shared state.
+- Files: `js/fn/draw.js`, `js/fn/drawui.js`.
+
+## 💌 Invites & RSVPs
+Every event has an invite page: `invite.html?e=CODE`. The host fills it in from **Host controls → 💌 Invite & RSVPs** and texts the link (or QR) to everybody before the party.
+- **Guests see:** the date with a live countdown, place with a Directions button, theme / dress code, the host's note, the newest 📣 announcement, who's coming (with +1s), and the bring list.
+- **RSVP:** name, 🎉 I'm there / 🤔 Maybe / 😢 Can't make it, how many in their group, and a note. They can change it anytime. Their name carries over when they join the party.
+- **🧺 Bring list:** the host lists items, guests tap to claim them, and everybody sees who's bringing what.
+- **💸 Chip in:** optional Cash App and Venmo buttons with a suggested amount. Nothing is charged from the page; it just opens the app.
+- **📅 Add to calendar** (.ics) and **📤 Share invite**. On party day the page shows a big *Join the party* button.
+- RSVPs go into the event's inbox, so they count even when the host's screen is closed; the event picks them up next time it opens. The TV shows "9 here of 14 coming".
+- Files: `invite.html`, `js/fn/invite.js`, `js/fn/rsvp.js`.
+
+## 💸 The Kitty (The Weekend)
+"Who owes who" on the Weekend's 📅 Plan tab. No sign-ups.
+- Tap **➕ I paid for something**: amount, what for, who paid (the family bookkeeper can enter it for somebody else), and split with everybody or just some people. "Everybody" means everybody there when it's added.
+- **Somebody with no phone?** Add them by name (📵) so they can owe and be owed too.
+- The Kitty works out the **fewest payments** to settle up. Each one has 💚 Cash App / 💙 Venmo buttons (people add their handles once) and a ✅ Paid button either side can tap.
+- You can only delete expenses you added or paid for (the host can delete any).
+- File: `js/fn/kitty.js`.
+
+## 🏠 House Rules
+One section in the Host controls (every version) that applies to the whole event:
+- **😇 Family-friendly / 🌶️ Grown folks:** which decks the games draw from (Unpopular Opinion's grown-folks deck, adult flash-quiz questions).
+- **🤬 Bleep cuss words** (on by default): masks cussing in anything guests type: names, dropped opinions, mission captions, Story Booth. Shows as `f***`.
+- **🐢 Extra time:** about 60% longer timers on Unpopular Opinion and flash quizzes, so elders and little ones aren't rushed.
+- **Remove somebody:** they drop off every screen and can't rejoin that event. The host can't be removed.
+- File: `js/fn/rules.js`.
+
+## 🔥 Unpopular Opinion
+Say it with your chest. It's its own version on the front door (**🔥 Unpopular Opinion**), a host-launched moment in Party Room and The Weekend (*Play a set* or *Just one, right now*), and a round in the Game Night show (**🌶️ Unpopular Opinion**, in the remix and the game vote).
+
+- **Each opinion:** everybody votes 👍🏾 Agree or 👎🏾 Disagree, then guesses how much of the room agrees: Nobody / A few / About half / Most / Everybody. Guess the right bucket: +20 (Game Night: +50 for your team).
+- **On an island 🏝️:** if 25% or less of the room is on your side, the TV calls you out.
+- **Guests drop their own** from their phone (Party Room home screen, the Unpopular Opinion lobby, or the Game Night lobby). They're anonymous: the author is stored scrambled, and the host panel shows the text but not who wrote it, so the host can 🙈 skip anything out of line. In The Function, a named drop gets a **"Who dropped this?"** guess (+15 right, +5 to the author for everybody fooled). 35% or less agreeing = **🌶️ Certified Unpopular** (+30, or +100 for their team in Game Night).
+- **The deck:** ~180 built-in opinions in 8 categories, plus 🌶️ Grown Folks ones that only show up when the host turns spice on. Host picks 5/8/12/16 opinions and Mix / only ours / only the deck.
+- **Awards:** 🔮 Mind Reader, 🏝️ Island Dweller, 🌶️ Hottest Take.
+- Files: `js/opinions.js` (bank + scoring, shared), `js/fn/opinion.js` + `js/fn/opinionui.js` (The Function), the `unpopular` round in `js/party.js` (Game Night).
+
+## 🔪 Who Did It? (the killer-at-the-party game)
+A secret killer is loose at the party. It's its own version on the front door (**🔪 Who Did It?**), and it's also in the Host controls of Party Room and The Weekend, where it runs alongside the missions.
+
+- **Setup:** the host picks the options and taps Start (4+ people, 6+ is better). 1 or 2 guests are secretly the killer. Everybody's phone shows the same *Tap to see your secret role* card, so peeking over a shoulder gives nothing away, and it hides itself again after 9 seconds.
+- **Killers strike in real life.** Host picks how: 🎯 **Secret missions** (a target and a "weapon", like the Poisoned Cup: get them to hold your drink), 😉 **Winks** (wink, then tap who), or 🔀 **Both**. There's a 1-minute warm-up and a cooldown between kills. Two killers know each other and can't kill each other.
+- **The victim finds out minutes later** (1–3 min in a 20–30 min round, up to 8 min all night), so nobody can tell who did it from who they were just talking to. Their phone buzzes: *You got got*, with a hint about how. Dead don't talk.
+- **Every body drops a clue on the TV**, true about the killer and false about plenty of others: side or family branch, name letters, checked in early or late, and what their avatar is wearing (the TV shows the whole lineup), plus alibis (*Pearl is NOT a killer*).
+- **Accusations:** each living guest gets 1 (or 2). The TV does a drumroll. Right: the killer is caught. Wrong: the accuser dies of embarrassment. A killer can bluff an accusation, but if they're wrong they're caught too.
+- **Ghosts** vote on who they suspect; the TV shows the top picks.
+- **Length:** a 20, 30 or 45 minute round (the killer wins if time runs out) or 🌙 all night (until the killer is caught, gets everybody, or the host ends it).
+- **Points only at the end** so the leaderboard never gives the killer away: +30 per kill, +100 to killers who get away, +100 per killer caught, +25 to survivors. New awards: 🔪 Smooth Criminal and 🔍 Master Detective.
+- The host is usually playing too, so the Host controls never show who the killer is: just counts, *End it and reveal*, *Bring somebody back* (for a mis-tap) and *New round, new killer*.
+- Files: `js/fn/murder.js` (rules, runs in the event brain) and `js/fn/murderui.js` (phone, TV, host panel). The killer list in the shared state is lightly scrambled, not encrypted.
+
 ## 🎨 Season 2: the "Block Party" look
 Bright color worlds replace the old dark navy stage. Each part of the show has its own color, so everyone can tell where they are at a glance:
 setup ☀️ yellow · the Board 🟧 tangerine · survey games 🟦 teal · hot takes 🩷 pink · music games 🟪 grape · party games 🔵 sky · charades 🟩 lime · Remix trivia 🟥 coral · Settle a Beef red · Final Wager royal purple · Champions gold.

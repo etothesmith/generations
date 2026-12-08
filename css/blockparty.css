@@ -425,7 +425,8 @@ body[data-world=royal] .phone .hint, body[data-world=royal] .phone p, body[data-
 .fn-door-sub { font: 900 clamp(16px, 2vw, 24px) var(--body); color: var(--ink); text-align: center; }
 .fn-door-h { font: clamp(24px, 3vw, 40px) var(--display); color: #fff; -webkit-text-stroke: 1.5px var(--ink); text-shadow: 3px 4px 0 var(--ink); margin: 10px 0 0; text-align: center; }
 .fn-door-h.sm { font-size: clamp(18px, 2.2vw, 28px); margin-top: 24px; }
-.fn-versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: min(1100px, 94vw); }
+.fn-versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: min(1180px, 94vw); }
+@media (max-width: 1000px) { .fn-versions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .fn-v { background: #fff; border: 4px solid var(--ink); border-radius: 24px; box-shadow: 6px 8px 0 var(--ink); padding: 20px 18px; text-align: left; cursor: pointer; color: var(--ink); display: grid; gap: 6px; border-top: 16px solid var(--c); transition: transform .12s; font-family: var(--body); }
 .fn-v:hover { transform: translateY(-4px) rotate(-.5deg); }
 .fn-v .e { font-size: 46px; line-height: 1; } .fn-v b { font: 30px var(--display); font-weight: 400; } .fn-v small { font-size: 15px; font-weight: 700; line-height: 1.35; opacity: .85; }

@@ -154,11 +154,12 @@ export const AutoHostMixin = {
       case 'fo_answer': case 'play': case 'steal':
         if (this.isBot(q.guesser)) this.botLater('sg' + (q.strikes || 0) + (q.lastGuess ? q.lastGuess.at : ''), 3500, () => say({ type: 'sguess', pid: q.guesser, text: rnd(['food', 'music', 'church', 'family', 'kids', 'cake', 'spades', 'grill']) }));
         break;
-      case 'ht_vote1': case 'ht_vote2': case 'ml_vote': case 'tt_write': case 'tt_vote': case 'tw_vote':
+      case 'ht_vote1': case 'ht_vote2': case 'ml_vote': case 'tt_write': case 'tt_vote': case 'tw_vote': case 'uo_vote':
         for (const b of bots) {
           if (q.voted && q.voted[b.pid]) continue;
           this.botLater(q.stage + b.pid, 2500 + Math.random() * 6000, () => {
             if (q.stage === 'ht_vote1' || q.stage === 'ht_vote2') return say({ type: 'party', pid: b.pid, v: Math.random() < 0.5 ? 'agree' : 'disagree' });
+            if (q.stage === 'uo_vote') return say({ type: 'party', pid: b.pid, v: Math.random() < 0.4 ? 'agree' : 'disagree', g: Math.floor(Math.random() * 5) });
             if (q.stage === 'ml_vote') { const c = (q.ml.cands || []).filter((x) => x !== b.pid); return c.length && say({ type: 'party', pid: b.pid, v: rnd(c) }); }
             if (q.stage === 'tt_write') return say({ type: 'party', pid: b.pid, text: rnd(BOT_TOPTHAT) });
             if (q.stage === 'tt_vote') { const e = (q.tt.entries || []).filter((x) => !x.hidden && this.cur.ttAuthors[x.id] !== b.pid); return e.length && say({ type: 'party', pid: b.pid, v: rnd(e).id }); }

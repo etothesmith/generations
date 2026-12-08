@@ -1,6 +1,11 @@
 // THE FUNCTION: the event "brain". Runs on the host device (the TV, or the host's phone while planning).
 // Host-authoritative like the game engine: it owns the state, phones send small inputs.
 import { MISSIONS, SECRETS, POPUPS, POLLS, AWARDS, PLANS, MOST_LIKELY, THIS_OR_THAT, ANSWER_OFF, OCLOCK } from './data.js';
+import { mmHost, mmInput, mmTick, normalizeMM, newMM } from './murder.js';
+import { uoHost, uoInput, uoTick, normalizeUO, newUO } from './opinion.js';
+import { rulesOf, slowX, tidy } from './rules.js';
+import { kittyInput, normalizeKitty } from './kitty.js';
+import { drHost, drInput, drTick, normalizeDR, newDR } from './draw.js';
 
 const rid = () => Math.random().toString(36).slice(2, 8);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -45,6 +50,11 @@ export function normalize(s) {
   for (const p of Object.values(s.players)) { p.st = p.st || {}; p.done = p.done || {}; }
   for (const x of Object.values(s.subs)) { x.up = x.up || {}; x.dn = x.dn || {}; }
   if (s.fin) { s.fin.qs = toArr(s.fin.qs).map((q) => ({ ...q, ch: toArr(q.ch) })); s.fin.score = s.fin.score || {}; }
+  normalizeMM(s);
+  normalizeUO(s);
+  normalizeKitty(s);
+  normalizeDR(s);
+  s.invite = s.invite || {}; s.invite.bring = toArr(s.invite.bring).map((b) => ({ ...b, by: toArr(b.by) })); s.rsvp = s.rsvp || {};
   return s;
 }
 export const toArr = (v) => (Array.isArray(v) ? v.filter((x) => x !== null && x !== undefined) : v && typeof v === 'object' ? Object.keys(v).sort((a, b) => a - b).map((k) => v[k]) : []);
@@ -57,6 +67,7 @@ export function newEvent({ code, mode, name, split, branches }) {
     now: { kind: 'ambient' }, feed: [], ann: [], sched: [], themes: {}, logi: { rooms: [], meals: [], rides: [], signups: [], info: {} },
     brackets: [], stories: [], awards: [], reacts: [], usedQ: [],
     start: 0, guests: {}, book: [], sip: { on: false, cap: 3, every: 0, next: 0, n: {}, rounds: 0 }, used: {},
+    mm: newMM(), uo: newUO(), dr: newDR(),
   };
 }
 
@@ -98,6 +109,9 @@ export class Brain {
     if (s.now && s.now.until && now > s.now.until && ['popup', 'poll'].includes(s.now.kind)) { this.closeNow(); ch = true; }
     if (s.now && s.now.kind === 'flash' && !s.now.reveal && now > s.now.closeAt) { this.revealFlash(); ch = true; }
     if (s.now && s.now.kind === 'finale' && !s.now.reveal && now > s.now.closeAt) { this.revealFinale(); ch = true; }
+    if (mmTick(this)) ch = true;
+    if (uoTick(this)) ch = true;
+    if (drTick(this)) ch = true;
     s.reacts = (s.reacts || []).filter((r) => now - r.at < 8000);
     if (this.cueTick(now)) ch = true;
     // Shot O'Clock on a timer (only when the screens are free)
@@ -119,17 +133,18 @@ export class Brain {
     const isHost = m.key && m.key === this.key;
     switch (m.type) {
       case 'join': {
+        if ((s.kicked || {})[pid]) return;
         const p = s.players[pid] || { pts: 0, joined: Date.now(), st: {} };
         const isNew = !s.players[pid];
-        p.name = String(m.name || 'Guest').slice(0, 18); p.av = m.av || p.av; p.seen = Date.now();
+        p.name = tidy(s, String(m.name || 'Guest').slice(0, 18)); p.av = m.av || p.av; p.seen = Date.now();
         if (m.branch !== undefined && s.branches[m.branch]) p.branch = m.branch;
         if (isHost) p.host = true;
         s.players[pid] = p;
         if (isNew) { this.award(pid, 10, null, 'checked in'); this.feed(`👋🏾 ${p.name} pulled up`); }
         this.arrive(pid, p.name);
-        if (!s.secrets[pid] && Object.keys(s.players).length >= 3) this.newSecret(pid);
+        if (!['killer', 'opinion'].includes(s.mode) && !s.secrets[pid] && Object.keys(s.players).length >= 3) this.newSecret(pid);
         // give everybody else a secret once there are enough people
-        if (Object.keys(s.players).length === 3) for (const q of Object.keys(s.players)) if (!s.secrets[q]) this.newSecret(q);
+        if (!['killer', 'opinion'].includes(s.mode) && Object.keys(s.players).length === 3) for (const q of Object.keys(s.players)) if (!s.secrets[q]) this.newSecret(q);
         break;
       }
       case 'branch': { const p = this.P(pid); if (p && s.branches[m.i] !== undefined) p.branch = m.i; break; }
@@ -143,18 +158,7 @@ export class Brain {
       case 'poll': { const n = s.now; if (n && n.kind === 'poll' && this.P(pid)) { if (n.votes[pid] === undefined) this.award(pid, 5, 'polls'); n.votes[pid] = m.i; } break; }
       case 'imin': { const n = s.now; if (n && n.kind === 'popup' && this.P(pid) && !n.in[pid]) { n.in[pid] = 1; if (n.pts) this.award(pid, n.pts, 'popups', n.t); } break; }
       case 'result': this.result(pid, m); break;
-      case 'rsvp': {
-        const g = s.guests[pid] || { at: Date.now() };
-        g.name = String(m.name || g.name || 'Guest').slice(0, 24); g.rsvp = ['yes', 'maybe', 'no'].includes(m.rsvp) ? m.rsvp : 'yes';
-        g.plus = Math.max(0, Math.min(6, Number(m.plus) || 0)); g.note = String(m.note || '').slice(0, 120); g.pid = pid;
-        // an RSVP from someone the host already listed by name links up with that entry
-        const pre = Object.entries(s.guests).find(([k, x]) => k !== pid && !x.pid && x.name.toLowerCase() === g.name.toLowerCase());
-        if (pre) delete s.guests[pre[0]];
-        s.guests[pid] = g;
-        this.feed(`💌 ${g.name} RSVP'd ${g.rsvp === 'yes' ? 'Going' : g.rsvp === 'maybe' ? 'Maybe' : "Can't make it"}${g.plus ? ` (+${g.plus})` : ''}`);
-        break;
-      }
-      case 'book': { const p = this.P(pid); const t = String(m.msg || '').trim().slice(0, 200); if (p && t.length > 1) { s.book = [...s.book, { pid, name: p.name, t, at: Date.now() }]; if (!p.signed) { p.signed = 1; this.award(pid, 5, null, '✍🏾 signed the guestbook'); } } break; }
+      case 'book': { const p = this.P(pid); const t = tidy(s, String(m.msg || '').trim().slice(0, 200)); if (p && t.length > 1) { s.book = [...s.book, { pid, name: p.name, t, at: Date.now() }]; if (!p.signed) { p.signed = 1; this.award(pid, 5, null, '✍🏾 signed the guestbook'); } } break; }
       case 'drink': { const p = this.P(pid); if (p) { p.drink = m.yes && m.age ? 'yes' : 'no'; } break; }
       case 'oc': this.ocAnswer(pid, m.ans); break;
       case 'mlt': { const n = s.now; if (n.kind === 'mlt' && !n.reveal && this.P(pid) && this.P(m.target) && m.target !== pid) n.votes[pid] = m.target; break; }
@@ -165,6 +169,32 @@ export class Brain {
       case 'bwin': this.bracketWin(m, isHost || null, pid); break;
       case 'takeover': if (isHost && m.uid) { this.handoff = m.uid; this.later('handoff', 50, () => this.T.transferHost && this.T.transferHost(m.uid).then(() => { this.feed('📺 The TV took over hosting'); this.s.brainAt = 0; this.T.publishState(this.s); this.stop(); this.onChange(this.s, 'handoff'); })); } return;
       case 'host': if (isHost) this.hostCmd(m); break;
+      case 'mmKill': case 'mmSwap': case 'mmAcc': case 'mmGhost': mmInput(this, pid, m); break;
+      case 'uoSub': case 'uoVote': case 'uoWho': uoInput(this, pid, m); break;
+      case 'kitty': kittyInput(this, pid, m); break;
+      case 'drStroke': case 'drUndo': case 'drClear': case 'drSkip': case 'drGuess': drInput(this, pid, m); break;
+      case 'rsvp': {
+        // one RSVP list, fed by the invite page ({ans, n: headcount}) and the phone's RSVP screen ({rsvp, plus})
+        const ans = m.ans || m.rsvp;
+        if (!pid || !['yes', 'maybe', 'no'].includes(ans) || (s.kicked || {})[pid]) break;
+        const name = tidy(s, String(m.name || '').trim().slice(0, 18)); if (!name) break;
+        const heads = m.ans ? +m.n || 1 : 1 + (Number(m.plus) || 0);
+        const note = tidy(s, String(m.note || '').slice(0, 120));
+        const was = s.rsvp[pid];
+        s.rsvp[pid] = { name, ans, n: ans === 'yes' ? Math.max(1, Math.min(12, heads)) : 0, note, av: m.av || (was && was.av) || null, at: (was && was.at) || Date.now(), up: Date.now() };
+        // the sign-in list: link up with a name the host already listed
+        const g = s.guests[pid] || { at: Date.now() };
+        if (!s.guests[pid]) { const pre = Object.entries(s.guests).find(([k, x]) => k !== pid && !x.pid && x.name.toLowerCase() === name.toLowerCase()); if (pre) { Object.assign(g, pre[1]); delete s.guests[pre[0]]; } }
+        g.name = name; g.rsvp = ans; g.plus = ans === 'yes' ? Math.max(0, Math.min(11, heads - 1)) : 0; g.note = note; g.pid = pid;
+        s.guests[pid] = g;
+        if (!was || was.ans !== ans) this.feed(`💌 ${name} ${ans === 'yes' ? 'is coming! 🎉' : ans === 'maybe' ? 'might come 🤔' : "can't make it 😢"}${g.plus ? ` (+${g.plus})` : ''}`);
+        break;
+      }
+      case 'bring': {
+        const b = (s.invite.bring || []).find((x) => x.id === m.id); if (!b || !s.rsvp[pid]) break;
+        b.by = b.by.includes(pid) ? b.by.filter((x) => x !== pid) : [...b.by, pid].slice(-4);
+        break;
+      }
       default: return;
     }
     this.publish();
@@ -178,7 +208,7 @@ export class Brain {
     if (p.done[mi.id]) return;
     if (Object.values(s.subs).some((x) => x.pid === pid && x.mid === mi.id && x.st === 'wait')) return;
     const sid = rid();
-    s.subs[sid] = { pid, mid: mi.id, at: Date.now(), st: 'wait', text: m.text ? String(m.text).slice(0, 240) : '', media: m.media || '', up: {}, dn: {} };
+    s.subs[sid] = { pid, mid: mi.id, at: Date.now(), st: 'wait', text: m.text ? tidy(s, String(m.text).slice(0, 240)) : '', media: m.media || '', up: {}, dn: {} };
     this.feed(`${mi.kind === 'photo' ? '📸' : '✅'} ${p.name} sent in "${mi.t}". Vote on it!`);
     // a lone host (or 1-2 guests) can't get enough votes: approve those right away
     if (Object.keys(s.players).length <= 2) this.settle(sid, true);
@@ -231,7 +261,8 @@ export class Brain {
   startFlash(q) {
     const s = this.s;
     if (!q) {
-      const pool = this.bank.filter((x) => !x.adult && (x.choices || []).length === 4 && !(s.usedQ || []).includes(x.id));
+      const grown = rulesOf(s).spice === 'grown';
+      const pool = this.bank.filter((x) => (grown || !x.adult) && (x.choices || []).length === 4 && !(s.usedQ || []).includes(x.id));
       q = pick(pool.length ? pool : this.bank.filter((x) => (x.choices || []).length === 4));
       if (!q) return;
       s.usedQ = [...(s.usedQ || []), q.id].slice(-300);
@@ -239,8 +270,8 @@ export class Brain {
     const order = shuffle([0, 1, 2, 3]);
     const correct = typeof q.answer === 'number' ? q.answer : 'ABCD'.indexOf(q.answer);
     const read = PACE_READ(q.prompt, q.choices);
-    s.now = { kind: 'flash', id: rid(), q: q.prompt, cat: q.category || '', ch: order.map((i) => q.choices[i]), a: enc(order.indexOf(correct)), ctx: q.culturalContext || '', openAt: Date.now() + read, closeAt: Date.now() + read + 20000, answers: {}, at: {} };
-    this.later('flash', read + 20200, () => { if (this.s.now.kind === 'flash' && !this.s.now.reveal) { this.revealFlash(); this.publish(); } });
+    s.now = { kind: 'flash', id: rid(), q: q.prompt, cat: q.category || '', ch: order.map((i) => q.choices[i]), a: enc(order.indexOf(correct)), ctx: q.culturalContext || '', openAt: Date.now() + read, closeAt: Date.now() + read + 20000 * slowX(s), answers: {}, at: {} };
+    this.later('flash', read + 20000 * slowX(s) + 200, () => { if (this.s.now.kind === 'flash' && !this.s.now.reveal) { this.revealFlash(); this.publish(); } });
   }
   revealFlash() {
     const n = this.s.now; n.reveal = true;
@@ -258,11 +289,36 @@ export class Brain {
       case 'flash': this.startFlash(); break;
       case 'poll': { const P = m.q ? [m.q, m.opts] : pick(POLLS); s.now = { kind: 'poll', q: P[0], opts: P[1].slice(0, 4), votes: {}, until: Date.now() + 60000 }; break; }
       case 'game': { s.seq = (s.seq || 0) + 1; s.now = { kind: 'game', game: m.game || 'generations', gcode: gameCode(s.code, s.seq), seq: s.seq, at: Date.now() }; this.feed('🎬 GENERATIONS is starting on the TV. Grab your phones!'); break; }
-      case 'end': this.closeNow(); break;
+      case 'end': if (this.s.now.kind === 'uo') uoHost(this, { op: 'end' }); if (this.s.now.kind === 'dr') drHost(this, { op: 'end' }); this.closeNow(); break;
       case 'approve': this.settle(m.sid, !!m.ok, 'host'); break;
       case 'bonus': this.award(m.pid, Number(m.n) || 10, null, m.why || 'host bonus'); break;
       case 'name': s.name = String(m.name || '').slice(0, 40); break;
-      case 'mode': if (['party', 'weekend'].includes(m.mode)) s.mode = m.mode; break;
+      case 'invite': {
+        const iv = s.invite, cut = (v, n) => String(v || '').trim().slice(0, n);
+        iv.when = /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(m.when || '') ? m.when.slice(0, 16) : '';
+        if (iv.when) s.start = new Date(iv.when).getTime();
+        iv.place = cut(m.place, 60); iv.address = cut(m.address, 140); iv.note = cut(m.note, 400); iv.theme = cut(m.theme, 60);
+        iv.cashapp = cut(m.cashapp, 30).replace(/[^\w$-]/g, ''); iv.venmo = cut(m.venmo, 30).replace(/[^\w@-]/g, ''); iv.amt = String(m.amt || '').replace(/[^\d.]/g, '').slice(0, 6);
+        // keep claims on items that are still on the list
+        const old = iv.bring || [];
+        iv.bring = String(m.bring || '').split('\n').map((t) => t.trim().slice(0, 40)).filter(Boolean).slice(0, 30).map((t) => old.find((o) => o.t === t) || { id: rid(), t, by: [] });
+        break;
+      }
+      case 'rules': {
+        const r = rulesOf(s);
+        if (['family', 'grown'].includes(m.spice)) { r.spice = m.spice; if (s.uo && s.uo.opt) s.uo.opt.spice = m.spice; }
+        if (m.filter !== undefined) r.filter = !!m.filter;
+        if (m.slow !== undefined) r.slow = !!m.slow;
+        s.rules = r; break;
+      }
+      case 'kick': {
+        const p = this.P(m.pid); if (!p || p.host) break;
+        s.kicked = { ...(s.kicked || {}), [m.pid]: 1 };
+        delete s.players[m.pid]; delete (s.secrets || {})[m.pid];
+        this.feed(`🚪 ${p.name} was removed by the host`);
+        break;
+      }
+      case 'mode': if (['party', 'weekend', 'killer', 'opinion'].includes(m.mode)) s.mode = m.mode; break;
       case 'branches': s.branches = (m.list || []).map((x) => String(x).slice(0, 20)).filter(Boolean).slice(0, 6); s.split = s.branches.length ? 'branches' : 'solo'; break;
       case 'ann': { const t = String(m.text || '').slice(0, 200); if (t) { s.ann = [{ id: rid(), t, at: Date.now() }, ...(s.ann || [])].slice(0, 20); this.feed('📣 ' + t); } break; }
       case 'sched': {
@@ -293,12 +349,15 @@ export class Brain {
       case 'guestAdd': for (const nm of (m.names || []).map((x) => String(x).trim().slice(0, 24)).filter(Boolean)) { if (!Object.values(s.guests).some((g) => g.name.toLowerCase() === nm.toLowerCase())) s.guests['g-' + rid()] = { name: nm, rsvp: 'invited', at: Date.now() }; } break;
       case 'guestDel': delete s.guests[m.gid]; break;
       case 'checkin': { const g = s.guests[m.gid]; if (g) { g.arr = g.arr ? 0 : Date.now(); if (g.arr) this.feed(`👋🏾 ${g.name} is here!`); } break; }
-      case 'start': s.start = Number(m.ts) || 0; break;
+      case 'start': s.start = Number(m.ts) || 0; if (s.start) { s.invite = s.invite || {}; s.invite.when = new Date(s.start - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16); } break;
       case 'sip': s.sip.on = !!m.on; s.sip.cap = Math.max(1, Math.min(8, Number(m.cap) || 3)); s.sip.every = Math.max(0, Math.min(180, Number(m.every) || 0)); s.sip.next = s.sip.every ? Date.now() + s.sip.every * 60000 : 0; break;
       case 'oclock': this.oclock(m.id); break;
       case 'mlt': this.startMlt(); break;
       case 'tot': this.startTot(); break;
       case 'quip': this.startQuip(); break;
+      case 'mm': mmHost(this, m); break;
+      case 'uo': uoHost(this, m); break;
+      case 'dr': drHost(this, m); break;
     }
   }
 
@@ -329,7 +388,7 @@ export class Brain {
   // ---------------- Story Booth + the Family Finale ----------------
   story(pid, m) {
     const p = this.P(pid); if (!p) return;
-    const text = String(m.text || '').trim().slice(0, 600); if (text.length < 10) return;
+    const text = tidy(this.s, String(m.text || '').trim().slice(0, 600)); if (text.length < 10) return;
     this.s.stories = [...(this.s.stories || []), { id: rid(), by: pid, elder: String(m.elder || 'An elder').slice(0, 30), prompt: String(m.prompt || '').slice(0, 140), text, at: Date.now() }];
     this.award(pid, 25, 'story', `🎙️ saved ${m.elder || 'an elder'}'s story`);
   }
@@ -469,7 +528,7 @@ export class Brain {
   startMlt() {
     if (Object.keys(this.s.players).length < 3) { this.feed('Most Likely To needs at least 3 people'); return; }
     const q = this.deckPick('mlt', MOST_LIKELY);
-    this.s.now = { kind: 'mlt', id: rid(), q: `Who's most likely to ${q}?`, votes: {}, until: Date.now() + 50000 };
+    this.s.now = { kind: 'mlt', id: rid(), q: `Who's most likely to ${q}?`, votes: {}, until: Date.now() + 50000 * slowX(this.s) };
   }
   revealMlt() {
     const n = this.s.now; n.reveal = true;
@@ -484,14 +543,14 @@ export class Brain {
   }
   startTot() {
     const qs = []; for (let k = 0; k < 5; k++) qs.push(this.deckPick('tot', THIS_OR_THAT));
-    this.s.now = { kind: 'tot', id: rid(), qs, i: 0, votes: {}, res: [], until: Date.now() + 13000 };
+    this.s.now = { kind: 'tot', id: rid(), qs, i: 0, votes: {}, res: [], until: Date.now() + 13000 * slowX(this.s) };
   }
   stepTot() {
     const n = this.s.now;
     if (n.between) {
       n.between = false; n.i += 1; n.votes = {};
       if (n.i >= n.qs.length) { n.done = true; n.until = Date.now() + 9000; n.between = true; n.i = n.qs.length; return; }
-      n.until = Date.now() + 12000; return;
+      n.until = Date.now() + 12000 * slowX(this.s); return;
     }
     if (n.done) { this.closeNow(); return; }
     const a = Object.values(n.votes).filter((v) => v === 0).length, b = Object.values(n.votes).filter((v) => v === 1).length;
@@ -503,11 +562,11 @@ export class Brain {
   startQuip() {
     if (Object.keys(this.s.players).length < 3) { this.feed('Answer Off needs at least 3 people'); return; }
     const q = this.deckPick('quip', ANSWER_OFF);
-    this.s.now = { kind: 'quip', id: rid(), q, stage: 'write', answers: {}, votes: {}, list: [], until: Date.now() + 80000 };
+    this.s.now = { kind: 'quip', id: rid(), q, stage: 'write', answers: {}, votes: {}, list: [], until: Date.now() + 80000 * slowX(this.s) };
   }
   quipInput(pid, m) {
     const n = this.s.now; if (n.kind !== 'quip' || !this.P(pid)) return;
-    if (n.stage === 'write' && m.text) n.answers[pid] = String(m.text).trim().slice(0, 90);
+    if (n.stage === 'write' && m.text) n.answers[pid] = tidy(this.s, String(m.text).trim().slice(0, 90));
     if (n.stage === 'vote' && typeof m.vote === 'number' && n.list[m.vote] && n.list[m.vote].by !== pid) n.votes[pid] = m.vote;
   }
   stepQuip() {
@@ -515,7 +574,7 @@ export class Brain {
     if (n.stage === 'write') {
       n.list = shuffle(Object.entries(n.answers).filter(([, t]) => t).map(([by, t]) => ({ by, t })));
       if (n.list.length < 2) { this.feed('Not enough answers for Answer Off. Next time!'); this.closeNow(); return; }
-      n.stage = 'vote'; n.until = Date.now() + 45000; return;
+      n.stage = 'vote'; n.until = Date.now() + 45000 * slowX(this.s); return;
     }
     if (n.stage === 'vote') {
       const c = n.list.map((_, i) => Object.values(n.votes).filter((v) => v === i).length);
@@ -532,7 +591,7 @@ export class Brain {
     const out = [];
     const used = new Set();
     for (const a of AWARDS) {
-      const score = (p) => (a.id === 'mvp' ? p.pts || 0 : a.id === 'social' ? Object.keys(p.done || {}).length : (p.st || {})[{ lens: 'photos', spy: 'spy', brain: 'brain', story: 'story', judge: 'judge', champ: 'champ', games: 'games' }[a.id]] || 0);
+      const score = (p) => (a.id === 'mvp' ? p.pts || 0 : a.id === 'social' ? Object.keys(p.done || {}).length : (p.st || {})[{ lens: 'photos', spy: 'spy', brain: 'brain', story: 'story', judge: 'judge', champ: 'champ', killer: 'kill', detective: 'det', reader: 'read', island: 'island', hottake: 'hot', artist: 'artist', games: 'games' }[a.id]] || 0);
       const best = ps.filter(([q]) => a.id === 'mvp' || !used.has(q)).map(([q, p]) => [q, score(p)]).filter(([, n]) => n > 0).sort((x, y) => y[1] - x[1])[0];
       if (!best) continue;
       if (a.id !== 'mvp') used.add(best[0]);

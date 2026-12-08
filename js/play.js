@@ -10,6 +10,7 @@ import { loadArt, ART } from './assets.js';
 import { normalize } from './normalize.js';
 import { CallManager, VideoWall, chatItemHTML, startVoiceNote, playVoice, canRecord, CHAT_MAX, VOICE_MAX_SEC } from './social.js';
 import { BEEF_TOPICS, GAME_PITCH, GAME_CARDS } from './setupdata.js';
+import { UO_BUCKETS } from './opinions.js';
 
 let T, S = null, pid, room;
 let profile = { name: '', year: '', gen: '', avatar: randomAvatar() };
@@ -432,7 +433,7 @@ function lobbyBody() {
   if (m.audience) return `<div class="av-preview">${renderAvatar(m.avatar, 'cheer', 140)}</div><h2>You're in the audience 👀</h2><div class="msg">React, play along and vote. Watch the TV!</div>`;
   if (st === 'warmup' && s.survey) {
     const sv = s.survey, n = sv.answered[pid] || 0;
-    if (n >= sv.prompts.length) return `<div class="big-emoji">✅</div><h2>Warm-up done!</h2><div class="msg">Your answers are secret. They'll show up later in <b>The Family Survey</b> game.</div><div class="sub">Waiting for everybody else…</div>`;
+    if (n >= sv.prompts.length) return `<div class="big-emoji">✅</div><h2>Warm-up done!</h2><div class="msg">Your answers are secret. They'll show up later in <b>The Family Survey</b> game.</div><div class="sub">Waiting for everybody else…</div>${uoDropBox()}`;
     return `<div class="step-pill">WARM-UP · QUESTION ${n + 1} OF ${sv.prompts.length}</div>
       <div class="warm-q">${esc(sv.prompts[n])}</div>
       <input id="sv-in" class="ph-text big" maxlength="40" autocomplete="off" placeholder="First thing that comes to mind">
@@ -476,7 +477,7 @@ function lobbyBody() {
   // join
   return `<div class="av-preview">${renderAvatar(m.avatar, 'cheer', 140)}</div>
     <h2>You're in!</h2><div class="msg">${g.icon} ${g.label} <span class="sub">(${g.nick})</span></div>
-    <div class="how-box"><b>Here's what happens:</b><ol><li>3 quick warm-up questions</li><li>Vote on the games</li><li>Settle a beef (optional)</li><li>Teams → showtime!</li></ol></div>
+    <div class="how-box"><b>Here's what happens:</b><ol><li>3 quick warm-up questions</li><li>Vote on the games</li><li>Settle a beef (optional)</li><li>Teams → showtime!</li></ol></div>${uoDropBox()}
     ${prefs.layout === 'full' ? `<div class="away-card"><b>📍 Not near the TV?</b> You can play the whole game from this phone. <a href="host.html?watch=${esc(room)}${T.mode === 'demo' ? '&demo' : ''}" target="_blank" rel="noopener">Watch the big screen here</a>.</div>
     <a class="away-card" style="display:block;text-decoration:none;color:inherit" href="cookout.html" target="_blank" rel="noopener"><b>🍗 Waiting?</b> Play <u>Invited to the Cookout</u> in a new tab.</a>` : ''}
     <button class="btn navy" data-act="prefs">⚙️ Set up my phone</button>`;
@@ -612,7 +613,7 @@ function questionBody() {
   if (q.type === 'blitz') return blitzBody(q, t, onPodium, now);
   if (q.type === 'family_survey') return surveyBody(q, t, onPodium);
   if (q.type === 'charades') return charadesBody(q, t);
-  if (['hot_take', 'most_likely', 'top_that', 'two_truths', 'sing_it'].includes(q.type)) return partyBody(q, t);
+  if (['hot_take', 'most_likely', 'top_that', 'two_truths', 'sing_it', 'unpopular'].includes(q.type)) return partyBody(q, t);
 
   // trivia / hashtag / era
   if (q.stage === 'wager') {
@@ -666,6 +667,13 @@ function questionBody() {
 }
 
 // ---------------- Party games ----------------
+// 🌶️ drop an unpopular opinion from the lobby; it can come up in the Unpopular Opinion round
+function uoDropBox() {
+  const n = (S.uoMine || {})[pid] || 0;
+  if (n >= 3) return `<div class="gn-uo-drop"><b>🌶️ You dropped 3 unpopular opinions.</b> That's the limit. 😅</div>`;
+  return `<div class="gn-uo-drop"><b>🌶️ Got an unpopular opinion?</b><small>Drop it. If it comes up in the game, the room finds out it was you…</small>
+    <input id="uo-in" class="ph-text" maxlength="140" autocomplete="off" placeholder="Unpopular opinion: …"><button class="btn green" data-act="uosub">Drop it</button>${n ? `<small>${n} dropped</small>` : ''}</div>`;
+}
 function teamPts(q, t) { return t && q.awards && q.awards[t.id] ? `<div class="msg">Your team +${q.awards[t.id]}</div>` : ''; }
 function partyBody(q, t) {
   const tb = timerBar(q.timerEnd, q.timerTotal);
@@ -686,6 +694,21 @@ function partyBody(q, t) {
     }
     const won = h.winSide && t && q.awards[t.id];
     return `<div class="result ${won ? 'good' : 'bad'}">${h.winSide ? `${h.winSide.toUpperCase()} GAINED ${Math.abs(h.shift || 0)}%` : 'NOBODY BUDGED'}</div>${teamPts(q, t)}${box}`;
+  }
+  if (q.type === 'unpopular') {
+    const uo = q.uo, box = `<div class="qtext"><span class="cat">🌶️ Unpopular Opinion${uo.fam ? ' · 👀 somebody here said this' : ''}</span>“${esc(q.prompt)}”</div>`;
+    if (q.stage === 'uo_vote') {
+      if (voted || local.uoLocked) return `${box}<div class="big-emoji">🔒</div><div class="msg">Locked in: <b>${local.uoA === 'agree' ? '👍🏾 Agree' : '👎🏾 Disagree'}</b>${local.uoG !== undefined ? `, and you think <b>${UO_BUCKETS[local.uoG].t.toLowerCase()}</b> agree` : ''}.</div>`;
+      return `${box}<div class="sub">1. What do YOU think?</div>
+        <div class="pt-row"><button class="opt pt-big pt-agree ${local.uoA === 'agree' ? 'sel' : ''}" data-act="uoa" data-v="agree">👍🏾 AGREE</button><button class="opt pt-big pt-disagree ${local.uoA === 'disagree' ? 'sel' : ''}" data-act="uoa" data-v="disagree">👎🏾 DISAGREE</button></div>
+        <div class="sub">2. How much of the ROOM agrees?</div>
+        <div class="gn-uo-bk">${UO_BUCKETS.map((b, i) => `<button class="${local.uoG === i ? 'on' : ''}" data-act="uog" data-v="${i}"><span>${b.e}</span>${b.t}</button>`).join('')}</div>
+        <button class="btn big green" data-act="uolock" ${local.uoA && local.uoG !== undefined ? '' : 'disabled'}>🔒 Lock it in</button>${tb}`;
+    }
+    const r = { pct: 0, b: 0, ...(uo.res || {}) }; r.right = r.right || []; r.island = r.island || [];
+    const hit = r.right.includes(pid);
+    return `<div class="result ${hit ? 'good' : 'bad'}">${hit ? '🔮 YOU READ THE ROOM!' : `${r.pct}% AGREED`}</div>
+      <div class="msg">The room: <b>${UO_BUCKETS[r.b].e} ${UO_BUCKETS[r.b].t}</b>${r.island.includes(pid) ? '<br>🏝️ You\'re on an island with this one.' : ''}${uo.by ? `<br>👀 Dropped by <b>${esc(pname(uo.by))}</b>${r.hot ? ' · 🌶️ CERTIFIED UNPOPULAR' : ''}` : ''}</div>${teamPts(q, t)}${box}`;
   }
   if (q.type === 'most_likely') {
     const ml = q.ml, box = `<div class="qtext"><span class="cat">👑 Who in the Family…?</span>Most likely to ${esc(q.prompt)}</div>`;
@@ -921,6 +944,14 @@ async function onClick(e) {
     }
     case 'along': if (local.along) return; local.along = v; vib(30); send({ type: 'along', choice: v }); draw(); break;
     case 'htvote': local[S.q.stage] = v; vib(40); send({ type: 'party', v }); draw(); break;
+    case 'uoa': local.uoA = v; vib(30); draw(); break;
+    case 'uog': local.uoG = +v; vib(30); draw(); break;
+    case 'uolock': if (!local.uoA || local.uoG === undefined || local.uoLocked) return; local.uoLocked = 1; vib(40); send({ type: 'party', v: local.uoA, g: local.uoG }); draw(); break;
+    case 'uosub': {
+      const txt = ($('#uo-in').value || '').trim();
+      if (txt.length < 6) return toast('Say a little more than that 😅');
+      send({ type: 'uosub', text: txt }); $('#uo-in').value = ''; vib(30); toast('🌶️ Dropped! Keep a straight face if it comes up.'); break;
+    }
     case 'mlvote': if (local.ml) return; local.ml = v; vib(40); send({ type: 'party', v }); draw(); break;
     case 'ttsend': {
       const txt = ($('#tt-in').value || '').trim();

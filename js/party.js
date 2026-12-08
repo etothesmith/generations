@@ -4,8 +4,10 @@
 //   Who in the Family…?   most_likely everybody votes for a player. Match the room, score.
 //   Top That!             top_that    everybody writes a punchline, the room votes (anonymous).
 //   Two Truths & a Lie    two_truths  a rotating teller types 3 statements; the room hunts the lie.
+//   Unpopular Opinion     unpopular   agree/disagree + guess how much of the room agrees. Read the room, score.
 // ============================================================
 import { shuffle, uid } from './util.js';
+import { OPINIONS, tallyUO, cleanOpinion, UO_HOT } from './opinions.js';
 
 export const PARTY = {
   htVote: 20000, htArgue: 20000, htWin: 200,
@@ -13,15 +15,16 @@ export const PARTY = {
   ttWrite: 60000, ttVote: 30000, ttPerVote: 50, ttTop: 100,
   twWrite: 90000, twVote: 25000, twRight: 50, twFool: 50,
   siTurn: 15000, siPoints: 100, siBonus: 200, siCap: 14,
+  uoVote: 30000, uoRight: 50, uoHot: 100,
 };
-export const PARTY_TYPES = ['hot_take', 'most_likely', 'top_that', 'two_truths', 'sing_it'];
-export const PARTY_STAGES = ['ht_vote1', 'ht_argue', 'ht_vote2', 'ml_vote', 'tt_write', 'tt_vote', 'tw_write', 'tw_vote', 'si_ready', 'si_turn', 'si_win'];
+export const PARTY_TYPES = ['hot_take', 'most_likely', 'top_that', 'two_truths', 'sing_it', 'unpopular'];
+export const PARTY_STAGES = ['ht_vote1', 'ht_argue', 'ht_vote2', 'ml_vote', 'tt_write', 'tt_vote', 'tw_write', 'tw_vote', 'si_ready', 'si_turn', 'si_win', 'uo_vote'];
 const POOL_KEY = { hot_take: 'hotTakes', most_likely: 'mostLikely', top_that: 'topThat', sing_it: 'singWords' };
 const clean = (t, n) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 const methods = {
   partyAvailable(type) {
-    if (type === 'two_truths') return true;
+    if (type === 'two_truths' || type === 'unpopular') return true;
     return (this.extras[POOL_KEY[type]] || []).length > 0;
   },
   partyPrompt(type) {
@@ -55,6 +58,45 @@ const methods = {
     if (type === 'top_that') return this.startTopThat();
     if (type === 'two_truths') return this.startTwoTruths();
     if (type === 'sing_it') return this.startSingIt();
+    if (type === 'unpopular') return this.startUnpopular();
+  },
+
+  // ---------- Unpopular Opinion ----------
+  // Everybody votes Agree/Disagree AND guesses how much of the room agrees (5 buckets).
+  // Right bucket: +50 to your team. Opinions dropped from phones in the lobby come first,
+  // and the reveal shows who dropped it. 35% or less agreeing = Certified Unpopular, +100 to their team.
+  onUoSub(pid, text) {
+    const t = cleanOpinion(text);
+    if (t.length < 6 || !this.s.players[pid]) return;
+    this.uoSubs = this.uoSubs || [];
+    if (this.uoSubs.filter((x) => x.by === pid).length >= 3 || this.uoSubs.some((x) => x.t.toLowerCase() === t.toLowerCase())) return;
+    this.uoSubs.push({ t, by: pid, used: false });
+    this.s.uoCount = this.uoSubs.length;
+    this.s.uoMine = { ...(this.s.uoMine || {}), [pid]: this.uoSubs.filter((x) => x.by === pid).length };
+    this.publish();
+  },
+  startUnpopular() {
+    const sub = (this.uoSubs || []).find((x) => !x.used && this.s.players[x.by]);
+    let prompt, by = null;
+    if (sub) { sub.used = true; prompt = sub.t; by = sub.by; }
+    else prompt = this.deck('unpopular', OPINIONS.filter((o) => !o.g).map((o) => o.t), 1)[0] || OPINIONS[0].t;
+    this.partyBase('unpopular', 'Unpopular Opinion', prompt, 'uo_vote', { value: PARTY.uoRight, uo: { fam: !!by, by: null, res: null } });
+    this.cur.uoBy = by;
+    this.setTimer(PARTY.uoVote);
+    this.fx('flip');
+    this.publish();
+  },
+  uoReveal() {
+    const q = this.s.q, r = tallyUO(this.cur.votes), awards = {};
+    for (const pid of r.right) { const t = this.teamOf(pid); if (t) awards[t.id] = (awards[t.id] || 0) + q.value; const st = this.stat(pid); st.read = (st.read || 0) + 1; }
+    const by = this.cur.uoBy;
+    r.hot = !!(by && r.total >= 3 && r.pct <= UO_HOT);
+    if (r.hot) { const t = this.teamOf(by); if (t) awards[t.id] = (awards[t.id] || 0) + PARTY.uoHot; }
+    for (const [tid, pts] of Object.entries(awards)) this.award(tid, pts, 'unpopular');
+    q.uo.res = r; q.uo.by = by;
+    Object.assign(q, { stage: 'reveal', timerEnd: 0, awards, result: 'party', top: r.right });
+    this.fx('partyreveal', { kind: 'uo', pid: by });
+    this.publish();
   },
 
   // ---------- Sing It! (lyric battle) ----------
@@ -393,6 +435,14 @@ const methods = {
         if (title) { this.cur.pendingTitle = title; q.si.typing = title; this.publish(); }
         return;
       }
+      case 'uo_vote': {
+        const a = m.v === 'agree' ? 1 : m.v === 'disagree' ? 0 : -1, g = +m.g;
+        if (a < 0 || !(g >= 0 && g <= 4)) return;
+        this.cur.votes[pid] = { a, g };
+        this.partyMark(pid);
+        if (this.partyAllIn()) return this.uoReveal();
+        return this.publish();
+      }
       case 'tw_vote': {
         const i = +m.v;
         if (pid === q.tw.teller || ![0, 1, 2].includes(i)) return;
@@ -419,6 +469,7 @@ const methods = {
       case 'si_ready': this.singGo(); break;
       case 'si_turn': if (q.timerEnd === 0) this.singJudge(false, 'time'); break; // only the clock (or ✅/❌) ends a turn
       case 'si_win': this.singEnd(q.si.alive.slice()); break;
+      case 'uo_vote': this.uoReveal(); break;
     }
     return true;
   },
@@ -431,6 +482,7 @@ const methods = {
     if (q.type === 'top_that' && q.tt.entries && this.cur.ttAuthors) {
       v.entries = q.tt.entries.map((e) => ({ id: e.id, text: e.text, hidden: !!e.hidden, by: this.s.players[this.cur.ttAuthors[e.id]]?.name || '?' }));
     }
+    if (q.type === 'unpopular') v.answerText = this.cur.uoBy ? `Dropped by ${this.s.players[this.cur.uoBy]?.name || '?'} (secret till the reveal)` : 'No right answer: guess the room';
     if (q.type === 'hot_take' || q.type === 'most_likely') v.answerText = 'No right answer — the room decides';
     if (q.type === 'sing_it') v.answerText = `Word: ${q.si.word}${this.cur.pendingTitle ? ` · they say: "${this.cur.pendingTitle}"` : ''}`;
   },

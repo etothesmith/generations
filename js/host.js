@@ -16,6 +16,7 @@ import { normalize } from './normalize.js';
 import { applyWorld } from './world.js';
 import { SIP_RESPONSIBLE, SIP_SHORT } from './sipdata.js';
 import { SETUP_STEPS, stepsFor, GAME_PITCH, BEEF_TOPICS } from './setupdata.js';
+import { UO_BUCKETS } from './opinions.js';
 
 const FNQ = new URLSearchParams(location.search);
 const FN_EVENT = (FNQ.get('event') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
@@ -837,7 +838,7 @@ function speakerCard(s, pid, side, devil, live) {
     <div class="ht-name">${esc(pname(s, pid))}</div><div style="color:${t?.color};font-weight:900">${esc(t?.name || '')}</div></div></div>`;
 }
 function viewParty(s, q, paused) {
-  const ICON = { hot_take: 'mic', most_likely: 'crown', top_that: 'smiley', two_truths: 'masks' };
+  const ICON = { hot_take: 'mic', most_likely: 'crown', top_that: 'smiley', two_truths: 'masks', unpopular: 'mic' };
   let body = '', status = '';
   if (q.type === 'hot_take') {
     const h = q.ht;
@@ -894,6 +895,21 @@ function viewParty(s, q, paused) {
       }).join('')}</div>`;
       if (q.stage === 'tw_vote') { body += votedRow(s, q, [tw.teller]); status = `Which one is the <span class="hl">LIE</span>? Vote on your phone! ${q.voteCount} in`; }
       else status = !tw.statements ? 'No statements this time — skipped!' : tw.fooled ? `${esc(pname(s, tw.teller))} fooled <span class="hl">${tw.fooled}</span> ${tw.fooled === 1 ? 'person' : 'people'}! 🤥` : `Nobody fell for it… ${esc(pname(s, tw.teller))} can't lie to this family! 😂`;
+    }
+  }
+  if (q.type === 'unpopular') {
+    const uo = q.uo;
+    body = `<div class="ht-stamp gn-uo-stamp">🌶️ UNPOPULAR OPINION</div>${uo.fam ? '<div class="gn-uo-fam">👀 Somebody in this room dropped this one</div>' : ''}<div class="prompt ht-prompt">“${esc(q.prompt)}”</div>`;
+    if (q.stage === 'uo_vote') { body += votedRow(s, q); status = `On your phone: <span class="hl">Agree or Disagree</span>, then guess how much of the room agrees · ${q.voteCount} in`; }
+    else {
+      const r = { pct: 0, b: 0, ...(uo.res || {}) }, B = UO_BUCKETS[r.b]; r.right = r.right || []; r.island = r.island || [];
+      const chips = (l) => l.map((p) => `<span class="gn-uo-chip">${renderAvatar(s.players[p]?.avatar, 'cheer', 34)}${esc(pname(s, p))}</span>`).join('');
+      body += `<div class="gn-uo-split"><div class="a" style="width:${r.pct}%"><b>${r.pct}%</b> agree</div><div class="d" style="width:${100 - r.pct}%"><b>${100 - r.pct}%</b> disagree</div></div>
+        <div class="gn-uo-verdict">${B.e} <b>${B.t.toUpperCase()}</b> agreed</div>
+        ${r.right.length ? `<div class="gn-uo-row"><em>🔮 Read the room</em>${chips(r.right)}</div>` : ''}
+        ${r.island.length ? `<div class="gn-uo-row isl"><em>🏝️ On an island</em>${chips(r.island)}</div>` : ''}
+        ${uo.by ? `<div class="gn-uo-row"><em>👀 Dropped by</em><span class="gn-uo-chip big">${renderAvatar(s.players[uo.by]?.avatar, r.hot ? 'cheer' : 'gasp', 48)}${esc(pname(s, uo.by))}</span>${r.hot ? `<b class="gn-uo-hot">🌶️ CERTIFIED UNPOPULAR +${PARTY.uoHot}</b>` : ''}</div>` : ''}`;
+      status = r.right.length ? `<span class="hl">${r.right.length}</span> read the room right · +${q.value} each for their team` : 'Nobody read the room! 😂';
     }
   }
   if (q.type === 'sing_it') return viewSingIt(s, q, paused);
@@ -1097,6 +1113,7 @@ function renderScores(s) {
 
 function peekText(s) {
   if (s.phase === 'question' && s.q && ['blitz', 'charades', 'hot_take', 'most_likely', 'top_that', 'sing_it'].includes(s.q.type)) return '';
+  if (s.phase === 'question' && s.q && s.q.type === 'unpopular') return E.cur && E.cur.uoBy ? `Dropped by ${pname(s, E.cur.uoBy)} 🤫` : '';
   if (s.phase === 'question' && s.q && s.q.type === 'two_truths') return E.cur && E.cur.twLie !== undefined && s.q.tw.statements ? `The lie is #${E.cur.twLie + 1}` : '';
   if (s.phase === 'question' && s.q && s.q.type === 'family_survey' && E.cur && E.cur.board) return E.cur.board.map((e, i) => `${i + 1}. ${e.label} (${e.count})`).join('  ·  ');
   if (s.phase === 'question' && E.cur && E.cur.full) {
@@ -1181,7 +1198,7 @@ function renderControls(s) {
     if (q.stage === 'ch_ready') next('▶ Start Clock');
     if (q.stage === 'ch_act') next('Time!');
     if (q.stage === 'ch_recap') next(q.ch.idx + 1 < q.ch.order.length ? 'Next Team →' : 'Final Tally →');
-    const PN = { ht_vote1: 'Lock Votes → Debate', ht_vote2: 'Reveal the Shift', ml_vote: 'Reveal', tt_write: 'Close Writing', tt_vote: 'Reveal Winner', tw_write: 'Skip This Teller', tw_vote: 'Reveal the Lie' };
+    const PN = { ht_vote1: 'Lock Votes → Debate', ht_vote2: 'Reveal the Shift', ml_vote: 'Reveal', tt_write: 'Close Writing', tt_vote: 'Reveal Winner', tw_write: 'Skip This Teller', tw_vote: 'Reveal the Lie', uo_vote: 'Reveal the Split' };
     if (q.type === 'sing_it') {
       if (q.stage === 'si_ready') next(q.si.songs.length || q.si.last ? '▶ Next Team Now' : '🎤 Start the Battle');
       if (q.stage === 'si_turn') judge('✅ That Counts', '❌ Nope / Repeat');

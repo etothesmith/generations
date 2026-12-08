@@ -1068,3 +1068,24 @@ body.lefty .phone .opts { direction: rtl; } body.lefty .phone .opts .opt { direc
 .landing.entry .logo.huge img { max-height: 18vh !important; }
 .landing.entry { overflow-y: auto; justify-content: flex-start; height: 100%; }
 .landing.entry { height: 100vh; }
+
+/* 🌶️ Unpopular Opinion (Game Night round) */
+.gn-uo-stamp { background: #E8590C !important; }
+.gn-uo-fam { font-weight: 900; color: #E8590C; font-size: clamp(16px, 1.6vw, 28px); }
+.gn-uo-split { display: flex; height: clamp(54px, 6vw, 100px); border: 4px solid var(--ink, #1A1B3A); border-radius: 20px; overflow: hidden; margin: 1vw auto; width: min(90%, 1100px); }
+.gn-uo-split div { display: flex; align-items: center; justify-content: center; gap: .6vw; color: #fff; font-weight: 900; font-size: clamp(14px, 1.5vw, 28px); white-space: nowrap; overflow: hidden; }
+.gn-uo-split b { font-size: clamp(26px, 3vw, 56px); }
+.gn-uo-split .a { background: #1E9E5A; } .gn-uo-split .d { background: #E0263F; }
+.gn-uo-verdict { font-size: clamp(18px, 2vw, 36px); font-weight: 800; text-align: center; }
+.gn-uo-row { display: flex; flex-wrap: wrap; gap: .5vw; align-items: center; justify-content: center; margin: .4vw 0; }
+.gn-uo-row em { font-style: normal; font-weight: 900; font-size: clamp(14px, 1.3vw, 24px); }
+.gn-uo-chip { display: inline-flex; align-items: center; gap: .3vw; background: #fff; color: #1A1B3A; border: 3px solid #1A1B3A; border-radius: 99px; padding: 0 .8vw 0 .2vw; font-weight: 800; font-size: clamp(12px, 1.05vw, 19px); }
+.gn-uo-chip.big { font-size: clamp(16px, 1.6vw, 28px); }
+.gn-uo-row.isl .gn-uo-chip { background: #12A4A4; color: #fff; }
+.gn-uo-hot { background: #E0263F; color: #fff; border-radius: 12px; padding: .2vw .9vw; }
+.gn-uo-bk { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 6px 0 10px; }
+.gn-uo-bk button { border: 3px solid #1A1B3A; border-radius: 14px; background: #fff; padding: 8px 2px; font: 800 12px/1.1 inherit; display: grid; gap: 3px; justify-items: center; color: #1A1B3A; }
+.gn-uo-bk button span { font-size: 22px; }
+.gn-uo-bk button.on { background: #FFC23C; }
+.gn-uo-drop { display: grid; gap: 6px; margin-top: 14px; padding: 12px; border: 3px dashed #E8590C; border-radius: 16px; text-align: left; }
+.gn-uo-drop small { opacity: .8; }
