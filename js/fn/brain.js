@@ -169,7 +169,7 @@ export class Brain {
       case 'bwin': this.bracketWin(m, isHost || null, pid); break;
       case 'takeover': if (isHost && m.uid) { this.handoff = m.uid; this.later('handoff', 50, () => this.T.transferHost && this.T.transferHost(m.uid).then(() => { this.feed('📺 The TV took over hosting'); this.s.brainAt = 0; this.T.publishState(this.s); this.stop(); this.onChange(this.s, 'handoff'); })); } return;
       case 'host': if (isHost) this.hostCmd(m); break;
-      case 'mmKill': case 'mmSwap': case 'mmAcc': case 'mmGhost': mmInput(this, pid, m); break;
+      case 'mmKill': case 'mmSwap': case 'mmAcc': case 'mmGhost': case 'mmArm': case 'mmBump': case 'mmLoc': mmInput(this, pid, m); break;
       case 'uoSub': case 'uoVote': case 'uoWho': uoInput(this, pid, m); break;
       case 'kitty': kittyInput(this, pid, m); break;
       case 'drStroke': case 'drUndo': case 'drClear': case 'drSkip': case 'drGuess': drInput(this, pid, m); break;

@@ -13,7 +13,7 @@ import { rsvpCounts } from './rsvp.js';
 import { drTv, drTvEnd } from './drawui.js';
 
 const app = document.getElementById('app');
-let ev = null, S = null, photos = {}, panel = 0, drawer = false, lastNow = '', lastAnn = '', facts = [], lastBody = 0, lastAcc = '', lastUo = '';
+let ev = null, S = null, photos = {}, panel = 0, drawer = false, lastNow = '', lastAnn = '', facts = [], lastBody = -1, lastAcc = '', lastUo = '';
 const PANELS = ['board', 'photos', 'here', 'missions', 'next', 'book', 'fact'];
 
 boot();
@@ -40,6 +40,7 @@ async function boot() {
   setInterval(() => { if (S) render(); }, 30000);
   document.addEventListener('keydown', (e) => { if (e.key === 'h' && ev.key) { drawer = !drawer; render(); } });
 }
+let lastStage = '';
 function onState(s) {
   S = s;
   if (ev && ev.key) remember(s, ev.key);
@@ -50,9 +51,20 @@ function onState(s) {
   if (a && a.id !== lastAnn) { if (lastAnn) sfx('join'); lastAnn = a.id; }
   const uc = (s.uo || {}).cur, us = uc ? uc.id + uc.stage : '';
   if (us !== lastUo) { if (uc) sfx(uc.stage === 'vote' ? 'flip' : uc.stage === 'who' ? 'ooh' : uc.res && uc.res.hot ? 'airhorn' : 'reveal'); lastUo = us; }
+  const st = ['mlt', 'tot', 'quip'].includes(n.kind) ? n.kind + n.id + (n.reveal ? 'r' : '') + (n.stage || '') + (n.between ? 'b' + n.i : '') + (n.done ? 'd' : '') : '';
+  if (st !== lastStage) {
+    if (lastStage && st && st.slice(0, 4 + String(n.id).length) === lastStage.slice(0, 4 + String(n.id).length)) {
+      if (n.kind === 'mlt' && n.reveal) { sfx('reveal'); setTimeout(() => confetti(70), 300); }
+      if (n.kind === 'tot' && n.between && !n.done) sfx('flip');
+      if (n.kind === 'tot' && n.done) sfx('fanfare');
+      if (n.kind === 'quip' && n.stage === 'vote') sfx('flip');
+      if (n.kind === 'quip' && n.stage === 'reveal') { sfx('fanfare'); setTimeout(() => confetti(110), 400); }
+    }
+    lastStage = st;
+  }
   const mm = s.mm || {};
   const b = (mm.body || {}).at || 0;
-  if (b !== lastBody) { if (lastBody && b) { sfx('ooh'); setTimeout(() => sfx('boo'), 400); } lastBody = b; }
+  if (b !== lastBody) { if (lastBody !== -1 && b) { sfx('ooh'); setTimeout(() => sfx('boo'), 400); document.body.classList.remove('fn-quake'); void document.body.offsetWidth; document.body.classList.add('fn-quake'); } lastBody = b; }
   const ac = mm.accNow ? mm.accNow.id + (mm.accNow.done ? 'd' : '') : '';
   if (ac !== lastAcc) { if (lastAcc !== '' || ac) { if (mm.accNow && !mm.accNow.done) sfx('drumroll'); else if (mm.accNow && mm.accNow.done) sfx(mm.accNow.ok ? 'fanfare' : 'wrong'); } lastAcc = ac; }
   render();
@@ -79,16 +91,51 @@ function onNewMoment(n) {
 let lastHtml = '', down = false, pending = false;
 document.addEventListener('pointerdown', () => { down = true; }, true);
 document.addEventListener('pointerup', () => { setTimeout(() => { down = false; if (pending) { pending = false; render(); } }, 60); }, true);
+// Patch the page instead of replacing it: anything that didn't change stays put, so its animation
+// doesn't restart every second and a reveal only plays once.
+function morphInto(root, html) {
+  const t = document.createElement('div'); t.innerHTML = html;
+  if (!root.firstChild) { root.innerHTML = html; return; }
+  morphKids(root, t);
+}
+function morphKids(a, b) {
+  const ac = [...a.childNodes], bc = [...b.childNodes];
+  for (let i = 0; i < bc.length; i++) { if (i < ac.length) morph(ac[i], bc[i]); else a.appendChild(bc[i]); }
+  for (let i = bc.length; i < ac.length; i++) ac[i].remove();
+}
+function morph(a, b) {
+  if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName || (a.nodeType === 1 && a.getAttribute('data-k') !== b.getAttribute('data-k'))) { a.replaceWith(b); return; }
+  if (a.nodeType === 3 || a.nodeType === 8) { if (a.data !== b.data) a.data = b.data; return; }
+  if (a.nodeType !== 1 || a.isEqualNode(b)) return;
+  for (const at of [...a.attributes]) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+  for (const at of [...b.attributes]) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+  morphKids(a, b);
+}
+// timer bars tick on their own, so the page itself doesn't have to redraw every second
+const durs = {};
+setInterval(tickBars, 250);
+function tickBars() {
+  document.querySelectorAll('.fn-tbar[data-u]').forEach((el) => {
+    const u = +el.dataset.u, left = Math.max(0, u - Date.now());
+    durs[u] = Math.max(durs[u] || 0, left);
+    const i = el.firstElementChild, b = el.lastElementChild;
+    if (i) i.style.width = (durs[u] ? (left / durs[u]) * 100 : 0).toFixed(1) + '%';
+    if (b) b.textContent = Math.ceil(left / 1000);
+    el.classList.toggle('low', left < 6000);
+  });
+}
 function paint(html) {
   if (html === lastHtml) return;
   const keep = {}, f = document.activeElement && document.activeElement.id;
   app.querySelectorAll('input[id],textarea[id],select[id]').forEach((el) => { keep[el.id] = el.value; });
   const sc = (document.querySelector('.fn-drawer') || {}).scrollTop || 0;
-  lastHtml = html; app.innerHTML = html;
+  lastHtml = html; morphInto(app, html);
   for (const [id, v] of Object.entries(keep)) { const el = document.getElementById(id); if (el && v) el.value = v; }
   const d = document.querySelector('.fn-drawer'); if (d) d.scrollTop = sc;
   if (f) { const el = document.getElementById(f); if (el) el.focus(); }
 }
+// a new key means a new moment on screen: that part is rebuilt so its entrance animation plays
+const momentKey = (n) => (n.kind || '') + (n.id || n.seq || n.t || '') + (n.reveal ? 'r' : '') + (n.stage || '') + (n.between ? 'b' + n.i : 'q' + (n.i || 0)) + (n.done ? 'd' : '') + (n.kind === 'ambient' || !n.kind ? 'p' + panel : '');
 function render() {
   if (down) { pending = true; return; }
   if (!S) return;
@@ -103,7 +150,7 @@ function render() {
       ${nextHtml(s)}
       <div class="fn-online">${Object.keys(s.players || {}).length} here${rsvpCounts(s).heads ? ` <small>of ${rsvpCounts(s).heads} coming</small>` : ''}${hosting ? '' : ' · <small>hosted from a phone</small>'}</div>
     </header>
-    <main class="fn-main">${mainHtml(s, n)}</main>
+    <main class="fn-main" data-k="${esc(momentKey(n))}">${mainHtml(s, n)}</main>
     <aside class="fn-rail">
       <div class="fn-join"><div class="q">${qrSvg(guestUrl(s.code))}</div><div><small>Join on your phone</small><b>${s.code}</b><span>${esc(guestUrl(s.code).replace(/^https?:\/\//, '').replace(/\?.*$/, ''))}</span></div></div>
       ${s.branches.length ? cupHtml(s) : ''}
@@ -121,6 +168,7 @@ function render() {
   if (!ov) { ov = document.createElement('div'); ov.id = 'mm-ovroot'; document.body.appendChild(ov); }
   const oh = mmTvOverlay(s);
   if (ov.dataset.h !== oh) { ov.dataset.h = oh; ov.innerHTML = oh; }
+  tickBars();
   const hb = document.getElementById('hostbtn'); if (hb) hb.onclick = () => { drawer = !drawer; render(); };
   const cd = document.getElementById('closeDrawer'); if (cd) cd.onclick = () => { drawer = false; render(); };
   const hp = document.getElementById('hp'); if (hp) bindHostPanel(hp, (c) => ev.send({ type: 'host', key: ev.key, pid: 'tv', ...c }), render);
@@ -220,22 +268,24 @@ function nextHtml(s) {
   const nx = (s.sched || []).find((x) => !x.done && (x.day === today || x.day === 'Tonight') && x.time > hhmm);
   return nx ? `<div class="fn-nextchip">NEXT · <b>${esc(nx.t)}</b> ${fmtTime(nx.time)}</div>` : '';
 }
+// a timer bar that drains toward n.until (filled in by tickBars)
+const tbar = (until) => (until ? `<div class="fn-tbar" data-u="${until}"><i></i><b></b></div>` : '');
 function mltHtml(s, n) {
   const ps = Object.entries(s.players || {});
   const c = n.counts || {}; const tot = Object.keys(n.votes || {}).length;
-  if (!n.reveal) return `<div class="fn-mlt"><div class="k">🫵🏾 MOST LIKELY TO · vote on your phone</div><h2>${esc(n.q)}</h2><div class="fn-sub">${tot} of ${ps.length} voted · ${Math.max(0, Math.ceil((n.until - Date.now()) / 1000))}s</div></div>`;
-  const rows = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  return `<div class="fn-mlt"><div class="k">🫵🏾 THE ROOM HAS SPOKEN</div><h2>${esc(n.q)}</h2>${rows.map(([pid, k], i) => `<div class="fn-rank">${i === 0 ? '👑' : ''} ${av(s.players[pid], 48, i === 0 ? 'cheer' : 'idle')} <b>${esc((s.players[pid] || {}).name || '')}</b> <span>${k} vote${k === 1 ? '' : 's'}</span></div>`).join('') || '<p>Nobody voted!</p>'}</div>`;
+  if (!n.reveal) return `<div class="fn-mlt"><div class="k">🫵🏾 MOST LIKELY TO · vote on your phone</div><h2>${esc(n.q)}</h2><div class="fn-faces">${ps.map(([pid, p]) => `<span class="${(n.votes || {})[pid] ? 'in' : ''}">${av(p, 54, (n.votes || {})[pid] ? 'cheer' : 'idle')}</span>`).join('')}</div><div class="fn-sub">${tot} of ${ps.length} voted</div>${tbar(n.until)}</div>`;
+  const rows = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5), top = rows.length ? rows[0][1] : 1;
+  return `<div class="fn-mlt"><div class="k">🫵🏾 THE ROOM HAS SPOKEN</div><h2>${esc(n.q)}</h2>${rows.map(([pid, k], i) => `<div class="fn-rank">${i === 0 ? '👑' : ''} ${av(s.players[pid], 48, i === 0 ? 'cheer' : 'idle')} <b>${esc((s.players[pid] || {}).name || '')}</b> <span class="bar"><i style="--w:${Math.round((k / top) * 100)}%"></i></span><span>${k} vote${k === 1 ? '' : 's'}</span></div>`).join('') || '<p>Nobody voted!</p>'}</div>`;
 }
 function totHtml(s, n) {
   if (n.done) return `<div class="fn-tot"><div class="k">↔️ THIS OR THAT · the results</div>${n.qs.map((q, i) => { const r = n.res[i] || [0, 0]; return `<div class="tr"><span class="${r[0] > r[1] ? 'w' : ''}">${esc(q[0])} <b>${r[0]}</b></span><i>vs</i><span class="${r[1] > r[0] ? 'w' : ''}">${esc(q[1])} <b>${r[1]}</b></span></div>`; }).join('')}</div>`;
   const q = n.qs[n.i] || ['', '']; const r = n.between ? n.res[n.i] || [0, 0] : null;
-  return `<div class="fn-tot"><div class="k">↔️ THIS OR THAT · ${n.i + 1} of ${n.qs.length} · match the room for +5</div><div class="vs"><div class="o ${r && r[0] > r[1] ? 'w' : ''}">${esc(q[0])}${r ? `<b>${r[0]}</b>` : ''}</div><i>or</i><div class="o ${r && r[1] > r[0] ? 'w' : ''}">${esc(q[1])}${r ? `<b>${r[1]}</b>` : ''}</div></div>${r ? '' : `<div class="fn-sub">${Object.keys(n.votes || {}).length} picked · ${Math.max(0, Math.ceil((n.until - Date.now()) / 1000))}s</div>`}</div>`;
+  return `<div class="fn-tot"><div class="k">↔️ THIS OR THAT · ${n.i + 1} of ${n.qs.length} · match the room for +5</div><div class="vs"><div class="o ${r && r[0] > r[1] ? 'w' : ''}">${esc(q[0])}${r ? `<b>${r[0]}</b>` : ''}</div><i>or</i><div class="o ${r && r[1] > r[0] ? 'w' : ''}">${esc(q[1])}${r ? `<b>${r[1]}</b>` : ''}</div></div>${r ? '' : `<div class="fn-sub">${Object.keys(n.votes || {}).length} picked</div>${tbar(n.until)}`}</div>`;
 }
 function quipHtml(s, n) {
   const sec = Math.max(0, Math.ceil((n.until - Date.now()) / 1000));
-  if (n.stage === 'write') return `<div class="fn-quip"><div class="k">😂 ANSWER OFF · write the funniest answer on your phone</div><h2>${esc(n.q)}</h2><div class="fn-sub">${Object.keys(n.answers || {}).length} of ${Object.keys(s.players || {}).length} answered · ${sec}s</div></div>`;
-  if (n.stage === 'vote') return `<div class="fn-quip"><div class="k">😂 ANSWER OFF · vote for the funniest</div><h2>${esc(n.q)}</h2><div class="g">${n.list.map((x, i) => `<div class="a"><span>${'ABCDEFGHIJKL'[i] || i + 1}</span>${esc(x.t)}</div>`).join('')}</div><div class="fn-sub">${Object.keys(n.votes || {}).length} votes · ${sec}s</div></div>`;
+  if (n.stage === 'write') return `<div class="fn-quip"><div class="k">😂 ANSWER OFF · write the funniest answer on your phone</div><h2>${esc(n.q)}</h2><div class="fn-sub">${Object.keys(n.answers || {}).length} of ${Object.keys(s.players || {}).length} answered</div>${tbar(n.until)}</div>`;
+  if (n.stage === 'vote') return `<div class="fn-quip"><div class="k">😂 ANSWER OFF · vote for the funniest</div><h2>${esc(n.q)}</h2><div class="g">${n.list.map((x, i) => `<div class="a"><span>${'ABCDEFGHIJKL'[i] || i + 1}</span>${esc(x.t)}</div>`).join('')}</div><div class="fn-sub">${Object.keys(n.votes || {}).length} votes</div>${tbar(n.until)}</div>`;
   const L = n.list.slice().sort((a, b) => (b.v || 0) - (a.v || 0));
   return `<div class="fn-quip"><div class="k">😂 ANSWER OFF · winners</div><h2>${esc(n.q)}</h2><div class="g">${L.map((x, i) => `<div class="a ${i === 0 && x.v ? 'win' : ''}"><span>${x.v || 0}</span>${esc(x.t)}<em>${esc((s.players[x.by] || {}).name || '')}</em></div>`).join('')}</div></div>`;
 }

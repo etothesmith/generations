@@ -35,7 +35,7 @@ One screen (TV or laptop) runs the show. Everybody else plays on their own phone
 
 ## 🎉 The Function: Game Night, Party Room, The Weekend
 
-The app is now **The Function**. GENERATIONS is still the game show inside it. The front door (`index.html`) asks one question, **Pick your version**, then you name the event (optional) and tap Start:
+The app is now **The Function**. GENERATIONS is still the game show inside it. The front door (`index.html`) is one screen: a **Got a code? Join** bar at the top, a **Host something** grid (the five versions plus the Tour), a **Play right now** grid (Quick Play, Spades, Bid Whist, Dominoes, Cookout, Solo Show) and two dropdowns (**Learn & practice**, **What's new**). Tap a version, name the event (optional) and tap Start:
 
 - **🎮 Game Night:** the GENERATIONS show plus the card tables, exactly as before. The event name shows on the TV.
 - **🎉 Party Room** (`event.html` on the TV, `guest.html` on phones): door check-in, missions, secret Undercover Cousin missions, a photo wall, pop-up events, flash quizzes, hot-take polls, a night-long leaderboard, awards and a Yearbook.
@@ -102,7 +102,9 @@ A secret killer is loose at the party. It's its own version on the front door (*
 
 - **Setup:** the host picks the options and taps Start (4+ people, 6+ is better). 1 or 2 guests are secretly the killer. Everybody's phone shows the same *Tap to see your secret role* card, so peeking over a shoulder gives nothing away, and it hides itself again after 9 seconds.
 - **Killers strike in real life.** Host picks how: 🎯 **Secret missions** (a target and a "weapon", like the Poisoned Cup: get them to hold your drink), 😉 **Winks** (wink, then tap who), or 🔀 **Both**. There's a 1-minute warm-up and a cooldown between kills. Two killers know each other and can't kill each other.
-- **The victim finds out minutes later** (1–3 min in a 20–30 min round, up to 8 min all night), so nobody can tell who did it from who they were just talking to. Their phone buzzes: *You got got*, with a hint about how. Dead don't talk.
+- **When everybody finds out** (host picks): 🏃🏾 **15-second getaway** (default): every phone buzzes 15 seconds after a kill, and the killer's phone counts down *Walk away*. Or 🕵🏾 **Slow burn**: the body is found 1 to 8 minutes later, so nobody can tell who did it from who they were just talking to.
+- **Body alerts on every phone:** a full-screen *💀 Pearl is dead* with the cause of death and the new clue, plus a buzz and a sound. The victim gets *You've been killed*. If the game is in the background, phones that tapped *🔔 Buzz me* get a notification (where the browser allows it) and the tab title flashes. Dead don't talk.
+- **Prove the kill** (host picks): 🤝 **Honor system** (default, killers tap it in); 📍 **Close by (GPS)**: the kill only counts if the killer's and the victim's phones are within about 25 to 80 meters (it allows for indoor GPS being rough; two decoy phones are checked too so the data never shows who was targeted; if the victim's phone won't answer, the kill stands); 📳 **Phone tap**: the killer taps *Arm the tap*, then has 30 seconds to bump their phone against the victim's (a cheers, a selfie, "let me see that"). Both phones feel the bump at the same moment and the right one dies. In mission mode it has to be the target. iPhones tap *Turn on phone tap* once to allow motion.
 - **Every body drops a clue on the TV**, true about the killer and false about plenty of others: side or family branch, name letters, checked in early or late, and what their avatar is wearing (the TV shows the whole lineup), plus alibis (*Pearl is NOT a killer*).
 - **Accusations:** each living guest gets 1 (or 2). The TV does a drumroll. Right: the killer is caught. Wrong: the accuser dies of embarrassment. A killer can bluff an accusation, but if they're wrong they're caught too.
 - **Ghosts** vote on who they suspect; the TV shows the top picks.
@@ -153,7 +155,7 @@ Everything here starts from the front page (`index.html`).
 - The code: `js/table/` (`spades.js`, `bidwhist.js` and `dominoes.js` and `cookout.js` hold the rules, bots and coach; `bots.js` holds the cast, personalities and table talk; `table.js` holds the lessons, lobby, online play and coach screen) and `js/quickplay.js`.
 
 ## 🔎 Question bank
-1,032 questions. New: a 🚗 **Rides & Car Culture** category (Houston slab, swangas, candy paint, lowriders, the Green Book, Wendell Scott, Bubba Wallace and more) and more Sports Legends. Quick Play remembers what you've seen and serves new questions first. In November 2026 every factual question was checked: fixed a few notes (Serena's record, Langston Hughes' age, a Grammy year), reworded two questions, and replaced 7 exact duplicates. Added a **Spades & Dominoes** category plus new questions in the thinner categories. Quick Play and Practice now shuffle answer positions like the main show does.
+1,104 questions. New: a 🚗 **Rides & Car Culture** category (Houston slab, swangas, candy paint, lowriders, the Green Book, Wendell Scott, Bubba Wallace and more) and more Sports Legends. Quick Play remembers what you've seen and serves new questions first. In November 2026 every factual question was checked: fixed a few notes (Serena's record, Langston Hughes' age, a Grammy year), reworded two questions, and replaced 7 exact duplicates. Added a **Spades & Dominoes** category plus new questions in the thinner categories. Quick Play and Practice now shuffle answer positions like the main show does.
 
 ## ✅ Firebase is connected
 

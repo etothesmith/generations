@@ -21758,5 +21758,1445 @@
   "acceptAlso": [],
   "culturalContext": "It hit number one in 1970.",
   "needsReview": false
+ },
+ {
+  "id": "biz-025",
+  "round": 2,
+  "category": "Black Business & Money",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "Fashion Fair Cosmetics was launched in 1973 by Eunice Johnson of which company?",
+  "choices": [
+   "Johnson Publishing",
+   "Motown",
+   "BET",
+   "Essence Communications"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It grew out of the Ebony Fashion Fair traveling show.",
+  "needsReview": false
+ },
+ {
+  "id": "biz-026",
+  "round": 1,
+  "category": "Black Business & Money",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "Berry Gordy borrowed $800 from his family to start which label?",
+  "choices": [
+   "Motown",
+   "Stax",
+   "Chess",
+   "Philadelphia International"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He started it in Detroit in 1959.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-039",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Bounce music comes from which city?",
+  "choices": [
+   "New Orleans",
+   "Houston",
+   "Memphis",
+   "Miami"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Big Freedia is called the Queen of Bounce.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-040",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "Slowed-down 'chopped and screwed' music was pioneered by which Houston DJ?",
+  "choices": [
+   "DJ Screw",
+   "DJ Quik",
+   "DJ Khaled",
+   "Mannie Fresh"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "His mixtapes were called 'Screw tapes'.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-041",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Which group had the 1991 hit 'O.P.P.'?",
+  "choices": [
+   "Naughty by Nature",
+   "Kris Kross",
+   "Das EFX",
+   "Digital Underground"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The trio came from East Orange, New Jersey.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-042",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Kris Kross were famous for wearing their clothes…",
+  "choices": [
+   "Backwards",
+   "Inside out",
+   "Two sizes too small",
+   "All white"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Their 1992 hit was 'Jump'.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-043",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Missy Elliott's 1997 debut album is 'Supa Dupa…'",
+  "choices": [
+   "Fly",
+   "High",
+   "Fresh",
+   "Dope"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Timbaland produced it.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-044",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Whose 1997 debut album was 'Baduizm'?",
+  "choices": [
+   "Erykah Badu",
+   "Jill Scott",
+   "India.Arie",
+   "Macy Gray"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It helped define neo-soul.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-045",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Neo-soul singer Jill Scott is from which city?",
+  "choices": [
+   "Philadelphia",
+   "Detroit",
+   "Chicago",
+   "Atlanta"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She came up in Philly's spoken-word scene.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-046",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Which group sang 'Weak' (1993)?",
+  "choices": [
+   "SWV",
+   "En Vogue",
+   "Xscape",
+   "Total"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "SWV stands for Sisters With Voices.",
+  "needsReview": false
+ },
+ {
+  "id": "soul-035",
+  "round": 1,
+  "category": "Motown & Soul",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "Bill Withers wrote 'Lean on Me' and which other classic?",
+  "choices": [
+   "Ain't No Sunshine",
+   "Let's Get It On",
+   "My Girl",
+   "Stand by Me"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He was working in an airplane parts factory when he got his first deal.",
+  "needsReview": false
+ },
+ {
+  "id": "soul-036",
+  "round": 1,
+  "category": "Motown & Soul",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "Sam Cooke's civil rights–era classic is 'A Change Is Gonna…'",
+  "choices": [
+   "Come",
+   "Happen",
+   "Arrive",
+   "Begin"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It came out in 1964, just after his death.",
+  "needsReview": false
+ },
+ {
+  "id": "soul-037",
+  "round": 1,
+  "category": "Motown & Soul",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "James Brown was called 'The Hardest Working Man in…'",
+  "choices": [
+   "Show Business",
+   "America",
+   "Soul Music",
+   "Harlem"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Also the Godfather of Soul.",
+  "needsReview": false
+ },
+ {
+  "id": "soul-038",
+  "round": 2,
+  "category": "Motown & Soul",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "Teddy Pendergrass first sang lead with Harold Melvin and the…",
+  "choices": [
+   "Blue Notes",
+   "Spinners",
+   "Stylistics",
+   "Dells"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Their hit 'If You Don't Know Me by Now' came out in 1972.",
+  "needsReview": false
+ },
+ {
+  "id": "dance-029",
+  "round": 1,
+  "category": "Soul Train & Dance",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "The 'Running Man' dance was huge in which era?",
+  "choices": [
+   "Late 1980s",
+   "1960s",
+   "1970s",
+   "2010s"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "MC Hammer and Bobby Brown helped make it famous.",
+  "needsReview": false
+ },
+ {
+  "id": "dance-030",
+  "round": 1,
+  "category": "Soul Train & Dance",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Who taught the world to 'Whip' and 'Nae Nae' in 2015?",
+  "choices": [
+   "Silentó",
+   "iLoveMemphis",
+   "Bobby Shmurda",
+   "Fetty Wap"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The song is 'Watch Me (Whip/Nae Nae)'.",
+  "needsReview": false
+ },
+ {
+  "id": "dance-031",
+  "round": 2,
+  "category": "Soul Train & Dance",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "The 2015 hit 'Hit the Quan' was by…",
+  "choices": [
+   "iLoveMemphis",
+   "Silentó",
+   "Rich Homie Quan",
+   "K Camp"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The dance was named after Rich Homie Quan's moves.",
+  "needsReview": false
+ },
+ {
+  "id": "tv-039",
+  "round": 1,
+  "category": "Black TV Classics",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "On 'The Jeffersons,' George owned a chain of…",
+  "choices": [
+   "Dry cleaners",
+   "Barbershops",
+   "Restaurants",
+   "Car washes"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Sherman Hemsley played George.",
+  "needsReview": false
+ },
+ {
+  "id": "tv-040",
+  "round": 1,
+  "category": "Black TV Classics",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "The FX show 'Atlanta' (2016) was created by…",
+  "choices": [
+   "Donald Glover",
+   "Kenya Barris",
+   "Lee Daniels",
+   "Tyler Perry"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He also records music as Childish Gambino.",
+  "needsReview": false
+ },
+ {
+  "id": "tv-041",
+  "round": 1,
+  "category": "Black TV Classics",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Taraji P. Henson played Cookie Lyon on which show?",
+  "choices": [
+   "Empire",
+   "Power",
+   "Scandal",
+   "Queen Sugar"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Terrence Howard played Lucious.",
+  "needsReview": false
+ },
+ {
+  "id": "tv-042",
+  "round": 1,
+  "category": "Black TV Classics",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "In 'Roots' (1977), LeVar Burton played…",
+  "choices": [
+   "Kunta Kinte",
+   "Chicken George",
+   "Fiddler",
+   "Kizzy"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It was based on Alex Haley's book.",
+  "needsReview": false
+ },
+ {
+  "id": "film-036",
+  "round": 1,
+  "category": "Classic Black Cinema",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Darius and Nina fall for each other at a Chicago poetry spot in which 1997 film?",
+  "choices": [
+   "Love Jones",
+   "Brown Sugar",
+   "The Best Man",
+   "Love & Basketball"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Larenz Tate and Nia Long starred.",
+  "needsReview": false
+ },
+ {
+  "id": "film-037",
+  "round": 2,
+  "category": "Classic Black Cinema",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "Who directed 'The Best Man' (1999)?",
+  "choices": [
+   "Malcolm D. Lee",
+   "Spike Lee",
+   "John Singleton",
+   "Tim Story"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He's Spike Lee's cousin.",
+  "needsReview": false
+ },
+ {
+  "id": "film-038",
+  "round": 1,
+  "category": "Classic Black Cinema",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Who played Pookie in 'New Jack City' (1991)?",
+  "choices": [
+   "Chris Rock",
+   "Martin Lawrence",
+   "Eddie Murphy",
+   "Chris Tucker"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Wesley Snipes played Nino Brown.",
+  "needsReview": false
+ },
+ {
+  "id": "comedy-031",
+  "round": 1,
+  "category": "Comedy Kings & Queens",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Eddie Murphy's 1983 stand-up film, with the red leather suit, is…",
+  "choices": [
+   "Delirious",
+   "Raw",
+   "Live on the Sunset Strip",
+   "Bigger & Blacker"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "'Raw' came four years later.",
+  "needsReview": false
+ },
+ {
+  "id": "comedy-032",
+  "round": 2,
+  "category": "Comedy Kings & Queens",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "Moms Mabley built her career on which touring circuit of Black venues?",
+  "choices": [
+   "The Chitlin' Circuit",
+   "The Borscht Belt",
+   "Vaudeville's Orpheum Circuit",
+   "The Catskills"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She later became one of the first Black women on TV comedy.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-047",
+  "round": 1,
+  "category": "Sports Legends",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Who holds the NFL record for career rushing yards?",
+  "choices": [
+   "Emmitt Smith",
+   "Walter Payton",
+   "Barry Sanders",
+   "Jim Brown"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He passed Walter Payton in 2002.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-048",
+  "round": 1,
+  "category": "Sports Legends",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "LeBron James is from which Ohio city?",
+  "choices": [
+   "Akron",
+   "Cleveland",
+   "Columbus",
+   "Dayton"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He opened the I Promise School there in 2018.",
+  "needsReview": false
+ },
+ {
+  "id": "hbcu-033",
+  "round": 2,
+  "category": "HBCU Life",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "Coach Eddie Robinson won 408 games at which HBCU?",
+  "choices": [
+   "Grambling State",
+   "Florida A&M",
+   "Southern",
+   "Tuskegee"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He coached there for 57 seasons.",
+  "needsReview": false
+ },
+ {
+  "id": "hbcu-034",
+  "round": 2,
+  "category": "HBCU Life",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "The Magic City Classic in Birmingham matches Alabama State against…",
+  "choices": [
+   "Alabama A&M",
+   "Tuskegee",
+   "Miles College",
+   "Jackson State"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It's one of the biggest HBCU games of the year.",
+  "needsReview": false
+ },
+ {
+  "id": "star-033",
+  "round": 1,
+  "category": "Trailblazers",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Shirley Chisholm's 1972 campaign slogan was 'Unbought and…'",
+  "choices": [
+   "Unbossed",
+   "Unafraid",
+   "Unbroken",
+   "Unstoppable"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She was the first Black woman to run for a major party's presidential nomination.",
+  "needsReview": false
+ },
+ {
+  "id": "civil-031",
+  "round": 2,
+  "category": "Civil Rights Movement",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Thurgood Marshall argued Brown v. Board of Education for which group?",
+  "choices": [
+   "NAACP Legal Defense Fund",
+   "ACLU",
+   "SCLC",
+   "National Urban League"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He later became a Supreme Court justice.",
+  "needsReview": false
+ },
+ {
+  "id": "hist-037",
+  "round": 2,
+  "category": "Black History Deep Cuts",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "Robert Abbott founded which influential Black newspaper in 1905?",
+  "choices": [
+   "The Chicago Defender",
+   "The Pittsburgh Courier",
+   "The Amsterdam News",
+   "The Afro-American"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It urged Southerners to come north during the Great Migration.",
+  "needsReview": false
+ },
+ {
+  "id": "hist-038",
+  "round": 2,
+  "category": "Black History Deep Cuts",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 3,
+  "prompt": "The WWII 'Double V' campaign (victory abroad and at home) was started by which paper?",
+  "choices": [
+   "The Pittsburgh Courier",
+   "The Chicago Defender",
+   "The Baltimore Afro-American",
+   "The Philadelphia Tribune"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It began with a reader's letter in 1942.",
+  "needsReview": false
+ },
+ {
+  "id": "hist-039",
+  "round": 1,
+  "category": "Black History Deep Cuts",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "In the Great Migration, millions of Black Southerners moved mainly to…",
+  "choices": [
+   "Northern and Western cities",
+   "The Caribbean",
+   "Canada",
+   "Southern farms"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It ran from about 1910 to 1970.",
+  "needsReview": false
+ },
+ {
+  "id": "hist-040",
+  "round": 1,
+  "category": "Black History Deep Cuts",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Lorraine Hansberry wrote which play, on Broadway in 1959?",
+  "choices": [
+   "A Raisin in the Sun",
+   "Fences",
+   "The Wiz",
+   "For Colored Girls"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Its title comes from a Langston Hughes poem.",
+  "needsReview": false
+ },
+ {
+  "id": "hist-041",
+  "round": 2,
+  "category": "Black History Deep Cuts",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "August Wilson's play 'Fences' is set in which city?",
+  "choices": [
+   "Pittsburgh",
+   "Chicago",
+   "Detroit",
+   "Philadelphia"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Most of his ten-play cycle is set in Pittsburgh's Hill District.",
+  "needsReview": false
+ },
+ {
+  "id": "hist-042",
+  "round": 1,
+  "category": "Black History Deep Cuts",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "James Baldwin's 1963 book is 'The Fire Next…'",
+  "choices": [
+   "Time",
+   "Day",
+   "Summer",
+   "Year"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It's written as two letters.",
+  "needsReview": false
+ },
+ {
+  "id": "food-031",
+  "round": 1,
+  "category": "Soul Food Kitchen",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Gullah Geechee culture is rooted along the coast of…",
+  "choices": [
+   "South Carolina and Georgia",
+   "Louisiana and Texas",
+   "Virginia and Maryland",
+   "Alabama and Mississippi"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Their rice dishes shaped Lowcountry cooking.",
+  "needsReview": false
+ },
+ {
+  "id": "food-032",
+  "round": 1,
+  "category": "Soul Food Kitchen",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "A 'sock-it-to-me' cake is a…",
+  "choices": [
+   "Bundt cake with a cinnamon-pecan swirl",
+   "Ice cream cake",
+   "Fruitcake",
+   "Jelly roll"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Usually made from a yellow cake mix and sour cream.",
+  "needsReview": false
+ },
+ {
+  "id": "hist-043",
+  "round": 1,
+  "category": "Black History Deep Cuts",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Kwanzaa was created in 1966 by…",
+  "choices": [
+   "Maulana Karenga",
+   "Malcolm X",
+   "Stokely Carmichael",
+   "Amiri Baraka"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It runs from December 26 to January 1.",
+  "needsReview": false
+ },
+ {
+  "id": "shop-023",
+  "round": 1,
+  "category": "Barbershop & Beauty Shop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Bantu knots trace back to…",
+  "choices": [
+   "Southern Africa",
+   "West Africa",
+   "The Caribbean",
+   "Brazil"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "They're named for the Bantu-speaking peoples.",
+  "needsReview": false
+ },
+ {
+  "id": "slang-035",
+  "round": 1,
+  "category": "Slang Across the Generations",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "In '90s slang, 'all that and a bag of…'",
+  "choices": [
+   "Chips",
+   "Candy",
+   "Fries",
+   "Peanuts"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It meant somebody thought they were really something.",
+  "needsReview": false
+ },
+ {
+  "id": "slang-036",
+  "round": 1,
+  "category": "Slang Across the Generations",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "Calling someone 'saditty' means they're…",
+  "choices": [
+   "Stuck-up",
+   "Broke",
+   "Funny",
+   "Late"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Bougie, in today's words.",
+  "needsReview": false
+ },
+ {
+  "id": "slang-037",
+  "round": 1,
+  "category": "Slang Across the Generations",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "When Grandma says you're 'smelling yourself,' you're…",
+  "choices": [
+   "Acting grown",
+   "In need of a bath",
+   "Wearing too much cologne",
+   "Getting sick"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Usually said to a kid with too much attitude.",
+  "needsReview": false
+ },
+ {
+  "id": "slang-038",
+  "round": 1,
+  "category": "Slang Across the Generations",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "In the '90s, if something was 'off the chain,' it was…",
+  "choices": [
+   "Really great",
+   "Broken",
+   "Stolen",
+   "Boring"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Off the hook meant the same thing.",
+  "needsReview": false
+ },
+ {
+  "id": "bones-016",
+  "round": 1,
+  "category": "Spades & Dominoes",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "A standard double-six dominoes set has how many tiles?",
+  "choices": [
+   "28",
+   "36",
+   "24",
+   "32"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Every pair of numbers 0 to 6 appears once.",
+  "needsReview": false
+ },
+ {
+  "id": "ride-016",
+  "round": 1,
+  "category": "Rides & Car Culture",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Lowriders are famous for which feature that makes the car hop?",
+  "choices": [
+   "Hydraulics",
+   "Turbochargers",
+   "Air horns",
+   "Spoilers"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Car clubs hold hopping contests.",
+  "needsReview": false
+ },
+ {
+  "id": "gospel-029",
+  "round": 1,
+  "category": "Church & Gospel",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Tamela Mann became famous acting in whose plays and films?",
+  "choices": [
+   "Tyler Perry",
+   "Spike Lee",
+   "Ice Cube",
+   "Steve Harvey"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She played Cora, Madea's daughter.",
+  "needsReview": false
+ },
+ {
+  "id": "gospel-030",
+  "round": 1,
+  "category": "Church & Gospel",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Yolanda Adams's 1999 hit is 'Open My…'",
+  "choices": [
+   "Heart",
+   "Eyes",
+   "Door",
+   "Hands"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It crossed over to the R&B charts.",
+  "needsReview": false
+ },
+ {
+  "id": "road-028",
+  "round": 1,
+  "category": "Black America Road Trip",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Which city hosts the Essence Festival every July?",
+  "choices": [
+   "New Orleans",
+   "Atlanta",
+   "Houston",
+   "Chicago"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It started in 1995.",
+  "needsReview": false
+ },
+ {
+  "id": "inv-031",
+  "round": 2,
+  "category": "Inventors & Innovators",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Dr. Mark Dean and Dr. Gerald Lawson were both pioneers in…",
+  "choices": [
+   "Computers and video games",
+   "Medicine",
+   "Farming",
+   "Aviation"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Dean at IBM, Lawson with the Fairchild Channel F console.",
+  "needsReview": false
+ },
+ {
+  "id": "hh-016",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Diddy partnered with which vodka brand in 2007?",
+  "choices": [
+   "Cîroc",
+   "Grey Goose",
+   "Absolut",
+   "Smirnoff"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The partnership ran until 2023.",
+  "needsReview": false
+ },
+ {
+  "id": "hh-017",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Hennessy is a brand of…",
+  "choices": [
+   "Cognac",
+   "Bourbon",
+   "Rum",
+   "Tequila"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Cognac is a brandy from the Cognac region of France.",
+  "needsReview": false
+ },
+ {
+  "id": "hh-018",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Snoop Dogg's 1994 classic is 'Gin and…'",
+  "choices": [
+   "Juice",
+   "Tonic",
+   "Lemonade",
+   "Soda"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It's from his debut album 'Doggystyle'.",
+  "needsReview": false
+ },
+ {
+  "id": "hh-019",
+  "round": 2,
+  "category": "Happy Hour 🥃",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "Which champagne did Jay-Z publicly boycott in 2006?",
+  "choices": [
+   "Cristal",
+   "Moët",
+   "Dom Pérignon",
+   "Veuve Clicquot"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He was upset by comments from the company's boss.",
+  "needsReview": false
+ },
+ {
+  "id": "hh-020",
+  "round": 2,
+  "category": "Happy Hour 🥃",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Michael Jordan co-founded which tequila brand?",
+  "choices": [
+   "Cincoro",
+   "Casamigos",
+   "Don Julio",
+   "Patrón"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He started it with other NBA team owners in 2019.",
+  "needsReview": false
+ },
+ {
+  "id": "hh-021",
+  "round": 2,
+  "category": "Happy Hour 🥃",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "Kevin Hart's tequila brand is…",
+  "choices": [
+   "Gran Coramino",
+   "Casamigos",
+   "Teremana",
+   "818"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Teremana is The Rock's, and 818 is Kendall Jenner's.",
+  "needsReview": false
+ },
+ {
+  "id": "bones-017",
+  "round": 1,
+  "category": "Spades & Dominoes",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "In Bid Whist, the six extra cards dealt face down are called the…",
+  "choices": [
+   "Kitty",
+   "Pot",
+   "Pile",
+   "Bank"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Whoever wins the bid picks them up.",
+  "needsReview": false
+ },
+ {
+  "id": "bones-018",
+  "round": 1,
+  "category": "Spades & Dominoes",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "In Spades, you can't lead with a spade until spades have been…",
+  "choices": [
+   "Broken",
+   "Called",
+   "Doubled",
+   "Counted"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Somebody has to trump with a spade first.",
+  "needsReview": false
+ },
+ {
+  "id": "ride-017",
+  "round": 1,
+  "category": "Rides & Car Culture",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "The 1980s Buick Grand National was famous for being all…",
+  "choices": [
+   "Black",
+   "White",
+   "Red",
+   "Chrome"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Its turbo V6 made it one of the fastest cars of its day.",
+  "needsReview": false
+ },
+ {
+  "id": "ride-018",
+  "round": 1,
+  "category": "Rides & Car Culture",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "If a car is 'sitting on 24s,' it has…",
+  "choices": [
+   "24-inch rims",
+   "24 coats of paint",
+   "24 speakers",
+   "A 24-gallon tank"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Big rims were the move in 2000s hip-hop.",
+  "needsReview": false
+ },
+ {
+  "id": "ride-019",
+  "round": 1,
+  "category": "Rides & Car Culture",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Which Cadillac SUV became a hip-hop status symbol in the 2000s?",
+  "choices": [
+   "Escalade",
+   "DeVille",
+   "Eldorado",
+   "Seville"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It showed up in countless music videos.",
+  "needsReview": false
+ },
+ {
+  "id": "ride-020",
+  "round": 1,
+  "category": "Rides & Car Culture",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "In West Coast rap, a 'six-four' is a 1964…",
+  "choices": [
+   "Chevy Impala",
+   "Cadillac DeVille",
+   "Ford Thunderbird",
+   "Buick Riviera"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The classic lowrider.",
+  "needsReview": false
+ },
+ {
+  "id": "shop-024",
+  "round": 1,
+  "category": "Barbershop & Beauty Shop",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Waves are made by brushing a lot and wearing a…",
+  "choices": [
+   "Durag",
+   "Bonnet",
+   "Headband",
+   "Fitted cap"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "360 waves go all the way around.",
+  "needsReview": false
+ },
+ {
+  "id": "shop-025",
+  "round": 2,
+  "category": "Barbershop & Beauty Shop",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Sisterlocks were created by…",
+  "choices": [
+   "Dr. JoAnne Cornwell",
+   "Madam C.J. Walker",
+   "Annie Malone",
+   "Lisa Price"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She's a professor who developed the method in 1993.",
+  "needsReview": false
+ },
+ {
+  "id": "shop-026",
+  "round": 1,
+  "category": "Barbershop & Beauty Shop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "Magic Shave is a…",
+  "choices": [
+   "Shaving powder",
+   "Hair grease",
+   "Aftershave",
+   "Razor"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Mix it into a paste, spread it on, then scrape it off.",
+  "needsReview": false
+ },
+ {
+  "id": "shop-027",
+  "round": 1,
+  "category": "Barbershop & Beauty Shop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "Murray's is a classic brand of…",
+  "choices": [
+   "Hair pomade",
+   "Hair dye",
+   "Shampoo",
+   "Hot comb"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "A staple for slick waves since 1925.",
+  "needsReview": false
+ },
+ {
+  "id": "biz-027",
+  "round": 2,
+  "category": "Black Business & Money",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "Formerly enslaved barber Alonzo Herndon founded which company in 1905?",
+  "choices": [
+   "Atlanta Life Insurance",
+   "Citizens Trust Bank",
+   "Coca-Cola Bottling",
+   "Herndon Homes"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He became Atlanta's first Black millionaire.",
+  "needsReview": false
+ },
+ {
+  "id": "biz-028",
+  "round": 2,
+  "category": "Black Business & Money",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Robert F. Smith founded which investment firm?",
+  "choices": [
+   "Vista Equity Partners",
+   "Ariel Investments",
+   "Carlyle Group",
+   "Blackstone"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "In 2019 he paid off the student loans of Morehouse's graduating class.",
+  "needsReview": false
+ },
+ {
+  "id": "road-029",
+  "round": 1,
+  "category": "Black America Road Trip",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "The Negro Leagues Baseball Museum is in which city?",
+  "choices": [
+   "Kansas City",
+   "St. Louis",
+   "Birmingham",
+   "Pittsburgh"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It's in the historic 18th & Vine Jazz District.",
+  "needsReview": false
+ },
+ {
+  "id": "biz-029",
+  "round": 2,
+  "category": "Black Business & Money",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "North Carolina Mutual, founded in 1898, helped make which city's 'Black Wall Street'?",
+  "choices": [
+   "Durham",
+   "Tulsa",
+   "Richmond",
+   "Atlanta"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Parrish Street in Durham was its heart. Tulsa's Greenwood district had the same nickname.",
+  "needsReview": false
  }
 ]

@@ -43,7 +43,10 @@ export const MM_STYLES = [['mission', '🎯 Secret missions', 'Killers get a tar
 export const MM_LENGTHS = [[30, '⏱️ 30 min round'], [20, '⚡ 20 min'], [45, '🕰️ 45 min'], [0, '🌙 All night']];
 export const MM_KILLERS = [[0, 'Auto (2 if 10+ people)'], [1, '1 killer'], [2, '2 killers']];
 export const MM_ACC = [[1, '1 accusation each'], [2, '2 accusations each']];
+export const MM_DELAYS = [['getaway', '🏃🏾 15-second getaway', 'Everybody gets the alert 15 seconds after a kill, just long enough for the killer to walk away'], ['mystery', '🕵🏾 Slow burn', 'The body is found 1 to 8 minutes later, so nobody can work out who was just with them']];
+export const MM_PROOF = [['honor', '🤝 Honor system', 'Killers just tap it in on their phone'], ['gps', '📍 Close by (GPS)', 'A kill only counts if the two phones are close together. Works best outside or in a big space; indoors GPS is rough, so it allows about 25 to 80 meters'], ['tap', '📳 Phone tap', 'Killers arm their phone, then tap it against the victim\'s phone: a "cheers", a selfie, "let me see that". Both phones need the game open']];
 export const MM_MIN = 4;
+export const GETAWAY = 15000;
 
 const rid = () => Math.random().toString(36).slice(2, 8);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -55,14 +58,16 @@ const between = (lo, hi) => lo + Math.random() * (hi - lo);
 export const ob = (pid) => btoa(unescape(encodeURIComponent('k' + String(pid).split('').reverse().join('')))).replace(/=+$/, '');
 export const unob = (k) => { try { return decodeURIComponent(escape(atob(k))).slice(1).split('').reverse().join(''); } catch (e) { return ''; } };
 
-export function newMM() { return { phase: 'off', opt: { style: 'mission', len: 30, killers: 0, acc: 1 }, round: 0 }; }
+export function newMM() { return { phase: 'off', opt: { style: 'mission', len: 30, killers: 0, acc: 1, delay: 'getaway', proof: 'honor' }, round: 0 }; }
 
 export function normalizeMM(s) {
   const m = s.mm = s.mm || newMM();
   m.opt = { ...newMM().opt, ...(m.opt || {}) };
-  for (const k of ['k', 'dead', 'pend', 'acc', 'ghost']) m[k] = m[k] || {};
+  for (const k of ['k', 'dead', 'pend', 'acc', 'ghost', 'chk', 'ping']) m[k] = m[k] || {};
   for (const k of ['clues', 'caught', 'log', 'reveal']) m[k] = toA(m[k]);
   for (const k of Object.values(m.k)) k.kills = toA(k.kills);
+  m.reveal = m.reveal.map((r) => ({ ...r, kills: toA(r.kills) }));
+  for (const k of Object.values(m.k)) k.used = toA(k.used);
   return m;
 }
 const toA = (v) => (Array.isArray(v) ? v.filter((x) => x != null) : v && typeof v === 'object' ? Object.keys(v).sort((a, b) => a - b).map((k) => v[k]) : []);
@@ -86,7 +91,7 @@ export const ready = (m, pid) => { const k = (m.k || {})[ob(pid)]; return !k ? 0
 export function mmHost(B, c) {
   const s = B.s, m = normalizeMM(s);
   switch (c.op) {
-    case 'opt': { const o = c.opt || {}; if (MM_STYLES.some((x) => x[0] === o.style)) m.opt.style = o.style; if (MM_LENGTHS.some((x) => x[0] === +o.len)) m.opt.len = +o.len; if ([0, 1, 2].includes(+o.killers)) m.opt.killers = +o.killers; if ([1, 2].includes(+o.acc)) m.opt.acc = +o.acc; break; }
+    case 'opt': { const o = c.opt || {}; if (MM_STYLES.some((x) => x[0] === o.style)) m.opt.style = o.style; if (MM_LENGTHS.some((x) => x[0] === +o.len)) m.opt.len = +o.len; if ([0, 1, 2].includes(+o.killers)) m.opt.killers = +o.killers; if ([1, 2].includes(+o.acc)) m.opt.acc = +o.acc; if (MM_DELAYS.some((x) => x[0] === o.delay)) m.opt.delay = o.delay; if (MM_PROOF.some((x) => x[0] === o.proof)) m.opt.proof = o.proof; break; }
     case 'start': start(B); break;
     case 'end': finish(B, 'host'); break;
     case 'off': s.mm = { ...newMM(), opt: m.opt, round: m.round }; if (s.now.kind === 'mmEnd') s.now = { kind: 'ambient' }; break;
@@ -100,7 +105,7 @@ function start(B) {
   const want = m.opt.killers || (ps.length >= 10 ? 2 : 1);
   const ks = shuffle(ps).slice(0, Math.min(want, Math.floor(ps.length / 3) || 1));
   const opt = m.opt, round = (m.round || 0) + 1;
-  s.mm = { phase: 'live', opt, round, start: Date.now(), end: opt.len ? Date.now() + opt.len * 60000 : 0, k: {}, dead: {}, pend: {}, acc: {}, ghost: {}, clues: [], caught: [], log: [], reveal: [], body: null, accNow: null, winner: '', deck: [] };
+  s.mm = { phase: 'live', opt, round, start: Date.now(), end: opt.len ? Date.now() + opt.len * 60000 : 0, k: {}, dead: {}, pend: {}, acc: {}, ghost: {}, chk: {}, ping: {}, clues: [], caught: [], log: [], reveal: [], body: null, accNow: null, winner: '', deck: [] };
   const M = s.mm;
   for (const k of ks) M.k[ob(k)] = { kills: [], last: Date.now() - pace(M).cool + 60000, swaps: 0, used: [] };
   for (const k of ks) newTarget(s, k);
@@ -125,6 +130,9 @@ export function mmInput(B, pid, msg) {
   const s = B.s, m = normalizeMM(s);
   if (m.phase !== 'live' || !B.P(pid)) return;
   if (msg.type === 'mmKill') kill(B, pid, msg);
+  if (msg.type === 'mmArm') arm(B, pid, msg);
+  if (msg.type === 'mmBump') bump2(B, pid);
+  if (msg.type === 'mmLoc') locReply(B, pid, msg);
   if (msg.type === 'mmSwap') { const k = m.k[ob(pid)]; if (k && (k.swaps || 0) < 3 && !isDead(m, pid)) { k.swaps = (k.swaps || 0) + 1; newTarget(s, pid); } }
   if (msg.type === 'mmAcc') accuse(B, pid, msg.who);
   if (msg.type === 'mmGhost') { if (isDead(m, pid) && s.players[msg.who] && msg.who !== pid) m.ghost[pid] = msg.who; }
@@ -133,15 +141,95 @@ export function mmInput(B, pid, msg) {
 function kill(B, pid, msg) {
   const s = B.s, m = s.mm, k = m.k[ob(pid)];
   if (!k || isCaught(m, pid) || isDead(m, pid) || ready(m, pid) > 0) return;
-  let v, how;
-  if (msg.how === 'wink' && m.opt.style !== 'mission') { v = msg.who; how = { e: '😉', w: 'a wink', t: 'Somebody winked at you. 😉' }; }
-  else if (msg.how === 'mission' && m.opt.style !== 'wink') { v = k.target; const W = WEAPONS[k.w] || WEAPONS[0]; how = { e: W.e, w: W.w, t: `Somebody got you with ${W.w} ${W.e}. Think back: who had you ${W.v}?` }; }
-  if (!v || v === pid || !s.players[v] || isKiller(m, v) || isDead(m, v) || pending(m, v)) return;
-  const P = pace(m);
-  m.pend[rid()] = { k: ob(pid), v, how, at: Date.now(), rev: Date.now() + between(P.lo, P.hi) };
-  k.last = Date.now();
+  if (m.opt.proof === 'tap') return arm(B, pid, msg);
+  const r = victim(s, pid, msg.how, msg.who); if (!r) return;
+  if (m.opt.proof === 'gps') {
+    if (Object.values(m.chk).some((c) => c.k === ob(pid))) return;
+    const L = cleanLoc(msg.loc);
+    if (!L) { note(k, '📍 Your phone didn\'t share its location. Allow location for this site, then try again.'); return; }
+    const id = rid();
+    m.chk[id] = { k: ob(pid), v: r.v, how: r.how, loc: L, until: Date.now() + 9000 };
+    // ask the victim's phone where it is, plus two others so nobody can tell from the data who's being checked
+    m.ping = { ...m.ping, [r.v]: id };
+    for (const d of shuffle(alive(s).filter((p) => p !== r.v && p !== pid)).slice(0, 2)) m.ping[d] = rid();
+    note(k, '📍 Checking you\'re close enough…');
+    return;
+  }
+  commit(B, pid, r.v, r.how);
+}
+// who a kill lands on, or null if it isn't allowed
+function victim(s, pid, how, who) {
+  const m = s.mm, k = m.k[ob(pid)]; let v, h;
+  if (how === 'wink' && m.opt.style !== 'mission') { v = who; h = { e: '😉', w: 'a wink', t: 'Somebody winked at you. 😉' }; }
+  else if (how === 'mission' && m.opt.style !== 'wink') { v = k.target; const W = WEAPONS[k.w] || WEAPONS[0]; h = { e: W.e, w: W.w, t: `Somebody got you with ${W.w} ${W.e}. Think back: who had you ${W.v}?` }; }
+  if (!v || v === pid || !s.players[v] || isKiller(m, v) || isDead(m, v) || pending(m, v)) return null;
+  return { v, how: h };
+}
+function commit(B, pid, v, how) {
+  const s = B.s, m = s.mm, k = m.k[ob(pid)], P = pace(m);
+  const rev = Date.now() + (m.opt.delay === 'mystery' ? between(P.lo, P.hi) : GETAWAY);
+  m.pend[rid()] = { k: ob(pid), v, how, at: Date.now(), rev };
+  k.last = Date.now(); k.arm = null;
   k.kills = [...(k.kills || []), v];
+  k.flee = m.opt.delay === 'mystery' ? 0 : rev;
+  note(k, m.opt.delay === 'mystery' ? '🔪 Done. They find out in a few minutes. Act normal.' : `🏃🏾 Got 'em! Everybody finds out in 15 seconds. Walk away now.`, true);
   newTarget(s, pid);
+}
+const note = (k, t, ok) => { k.note = { t, at: Date.now(), ok: !!ok }; };
+const cleanLoc = (l) => (l && isFinite(+l.lat) && isFinite(+l.lng) ? { lat: +l.lat, lng: +l.lng, acc: Math.min(500, Math.max(0, +l.acc || 50)) } : null);
+export function meters(a, b) {
+  const R = 6371000, r = (x) => (x * Math.PI) / 180;
+  const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function locReply(B, pid, msg) {
+  const s = B.s, m = s.mm;
+  if (m.ping[pid] === msg.id) delete m.ping[pid];
+  const c = m.chk[msg.id]; if (!c || c.v !== pid) return;
+  delete m.chk[msg.id];
+  const kp = unob(c.k), k = m.k[c.k]; if (!k || isDead(m, kp) || isCaught(m, kp)) return;
+  const L = cleanLoc(msg.loc);
+  if (!L) return finishChk(B, c); // their phone wouldn't say: give the killer the benefit of the doubt
+  const d = meters(c.loc, L), lim = Math.max(25, Math.min(80, 25 + (c.loc.acc + L.acc) / 2));
+  if (d <= lim) return finishChk(B, c);
+  note(k, `📍 Too far away (about ${Math.round(d)} m). Get closer and try again.`);
+}
+function finishChk(B, c) {
+  const s = B.s, kp = unob(c.k);
+  if (isDead(s.mm, c.v) || pending(s.mm, c.v) || !s.players[c.v]) return;
+  commit(B, kp, c.v, c.how);
+}
+// ---- phone tap: the killer arms, then the two phones feel the same bump at the same moment
+const TAP_WINDOW = 1500, ARM_MS = 30000;
+function arm(B, pid, msg) {
+  const s = B.s, m = s.mm, k = m.k[ob(pid)];
+  if (!k || m.opt.proof !== 'tap' || isCaught(m, pid) || isDead(m, pid) || ready(m, pid) > 0) return;
+  const how = m.opt.style === 'wink' ? 'wink' : m.opt.style === 'mission' ? 'mission' : msg.how === 'wink' ? 'wink' : 'mission';
+  k.arm = { until: Date.now() + ARM_MS, how };
+  note(k, how === 'mission' ? `📳 Armed! Tap your phone against ${B.name(k.target)}'s phone.` : '📳 Armed! Tap your phone against your victim\'s phone.');
+}
+function bump2(B, pid) {
+  const s = B.s, m = s.mm; if (m.opt.proof !== 'tap') return;
+  const now = Date.now();
+  B.mmBumps = [...(B.mmBumps || []).filter((b) => now - b.t < 5000), { pid, t: now }];
+  B.later('mmbump', TAP_WINDOW + 100, () => { if (matchBumps(B)) B.publish(); });
+}
+function matchBumps(B) {
+  const s = B.s, m = s.mm; if (m.phase !== 'live') return false;
+  const bs = B.mmBumps || []; let ch = false;
+  for (const kb of bs) {
+    if (kb.used) continue;
+    const k = m.k[ob(kb.pid)]; if (!k || !k.arm || kb.t > k.arm.until) continue;
+    const cands = bs.filter((b) => !b.used && b.pid !== kb.pid && Math.abs(b.t - kb.t) <= TAP_WINDOW && !isKiller(m, b.pid)).sort((a, b) => Math.abs(a.t - kb.t) - Math.abs(b.t - kb.t));
+    if (!cands.length) continue;
+    const vb = cands[0]; kb.used = vb.used = true;
+    if (k.arm.how === 'mission' && vb.pid !== k.target) { note(k, `📳 That was ${B.name(vb.pid)}, not your target. Still armed.`); ch = true; continue; }
+    const r = victim(s, kb.pid, k.arm.how, vb.pid); if (!r) { note(k, '📳 That one didn\'t count. Still armed.'); ch = true; continue; }
+    if (r.how && k.arm.how === 'wink') r.how = { e: '📳', w: 'the Phone Tap', t: 'Somebody tapped phones with you… 📳 Think back: whose phone touched yours?' };
+    commit(B, kb.pid, r.v, r.how); ch = true;
+  }
+  return ch;
 }
 
 function accuse(B, pid, who) {
@@ -187,6 +275,10 @@ export function mmTick(B) {
     B.feed(`💀 ${B.name(p.v)} has been found dead. Who did it?`);
     ch = true;
   }
+  // GPS checks the victim's phone never answered: let the kill stand
+  for (const [id, c] of Object.entries(m.chk || {})) if (now > c.until) { delete m.chk[id]; finishChk(B, c); ch = true; }
+  for (const [p, id] of Object.entries(m.ping || {})) if (!Object.keys(m.chk).includes(id) && Math.random() < 0.5) { delete m.ping[p]; ch = true; }
+  for (const k of Object.values(m.k || {})) if (k.arm && now > k.arm.until) { k.arm = null; note(k, '📳 No tap felt in time. Both phones need the game open. Arm it and try again.'); ch = true; }
   // a killer whose target died or left gets a new one
   for (const [kk, k] of Object.entries(m.k || {})) if (!k.target || isDead(m, k.target) || !s.players[k.target]) { newTarget(s, unob(kk)); ch = true; }
   if (m.end && now > m.end) { finish(B, 'time'); return true; }

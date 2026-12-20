@@ -7,7 +7,7 @@ import { MISSIONS, STORY_PROMPTS, BRANCH_COLORS } from './data.js';
 import { randomAvatar } from '../avatar.js';
 import { uid } from '../util.js';
 import { sfx, unlockAudio } from '../audio.js';
-import { mmPhone, mmClick } from './murderui.js';
+import { mmPhone, mmClick, mmSensors, notifyBody } from './murderui.js';
 import { uoPhone, uoClick, uoSubmitCard } from './opinionui.js';
 import { kittyHtml, kittyClick } from './kitty.js';
 import { drPhone, drClick, syncPad } from './drawui.js';
@@ -15,7 +15,7 @@ import { shareCard, cardFor } from './share.js';
 
 const app = document.getElementById('app');
 const demo = /[?&]demo\b/.test(location.search);
-let lastDeath = -1;
+let lastDeath = -1, lastBody = -1;
 let ev = null, S = null, pid = myPid(), key = '', tab = 'home', photos = {}, joined = false, lastSig = '', busy = false, toastT = 0;
 let prof = (() => { try { return JSON.parse((demo ? sessionStorage : localStorage).getItem('fn-profile') || 'null'); } catch (e) { return null; } })() || { name: '', av: randomAvatar() };
 let open = null; // a mission being done
@@ -77,8 +77,27 @@ function onState(s) {
   if (sig !== lastSig) { if (lastSig && joined) { vib([60, 40, 60]); sfx('join'); if (n.kind !== 'ambient' || mine || mm.phase === 'live') tab = 'home'; } lastSig = sig; }
   // Who Did It?: you just found out you're dead
   const myDeath = ((mm.dead || {})[pid] || {}).at || 0;
-  if (myDeath && myDeath !== lastDeath) { if (lastDeath !== -1 && joined) { vib([300, 100, 300, 100, 600]); sfx('boo'); tab = 'home'; } } lastDeath = myDeath;
+  if (myDeath && myDeath !== lastDeath) { if (lastDeath !== -1 && joined) { vib([300, 100, 300, 100, 600]); sfx('boo'); tab = 'home'; const how = (mm.dead[pid] || {}).how || {}; bigAlert('💀', "YOU'VE BEEN KILLED", how.t || 'Somebody got you.', 'dead', 6500); notifyBody("💀 You've been killed", how.t || 'Open the app to see how.'); } } lastDeath = myDeath;
+  // everybody else: a body was found
+  const body = mm.body && mm.body.pid !== pid ? mm.body.at : 0;
+  if (body && body !== lastBody && lastBody !== -1 && joined && Date.now() - body < 20000) {
+    const who = (s.players[mm.body.pid] || {}).name || 'Somebody', how = ((mm.dead || {})[mm.body.pid] || {}).how || {};
+    vib([200, 80, 200, 80, 200]); sfx('boo');
+    bigAlert('💀', `${who.toUpperCase()} IS DEAD`, `${how.w ? `Cause of death: ${how.w}. ` : ''}A new clue just dropped. Who did it?`, 'body', 5000);
+    notifyBody(`💀 ${who} has been killed`, 'A new clue just dropped. Who did it?');
+  }
+  if (body || lastBody === -1) lastBody = body || 0;
+  if (joined) mmSensors(s, pid, (m) => ev.send({ pid, ...m }));
   render();
+}
+// a full-screen moment on the phone (a body, your own death); taps through to close
+function bigAlert(e, t, sub, cls, ms) {
+  document.querySelectorAll('.fn-alert').forEach((x) => x.remove());
+  const el = document.createElement('div'); el.className = 'fn-alert ' + (cls || '');
+  el.innerHTML = `<div class="e">${e}</div><h2>${esc(t)}</h2><p>${esc(sub || '')}</p><small>tap to close</small>`;
+  el.onclick = () => el.remove(); document.body.appendChild(el);
+  setTimeout(() => el.remove(), ms || 4500);
+  if (document.hidden) { const t0 = document.title; let i = 0; const iv = setInterval(() => { document.title = i++ % 2 ? t0 : '💀 ' + t; if (!document.hidden || i > 40) { clearInterval(iv); document.title = t0; } }, 900); }
 }
 function toast(t) { document.querySelectorAll('.fn-toast').forEach((x) => x.remove()); const el = document.createElement('div'); el.className = 'fn-toast'; el.textContent = t; document.body.appendChild(el); toastT = setTimeout(() => el.remove(), 2600); }
 
