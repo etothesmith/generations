@@ -2,6 +2,7 @@
 // Host-authoritative like the game engine: it owns the state, phones send small inputs.
 import { MISSIONS, SECRETS, POPUPS, POLLS, AWARDS, PLANS, MOST_LIKELY, THIS_OR_THAT, ANSWER_OFF, OCLOCK } from './data.js';
 import { mmHost, mmInput, mmTick, normalizeMM, newMM } from './murder.js';
+import { suHost, suInput, suTick, normalizeSU } from './setup.js';
 import { uoHost, uoInput, uoTick, normalizeUO, newUO } from './opinion.js';
 import { rulesOf, slowX, tidy } from './rules.js';
 import { kittyInput, normalizeKitty } from './kitty.js';
@@ -51,6 +52,7 @@ export function normalize(s) {
   for (const x of Object.values(s.subs)) { x.up = x.up || {}; x.dn = x.dn || {}; }
   if (s.fin) { s.fin.qs = toArr(s.fin.qs).map((q) => ({ ...q, ch: toArr(q.ch) })); s.fin.score = s.fin.score || {}; }
   normalizeMM(s);
+  normalizeSU(s);
   normalizeUO(s);
   normalizeKitty(s);
   normalizeDR(s);
@@ -93,6 +95,10 @@ export class Brain {
   feed(t) { this.s.feed = [{ t, at: Date.now() }, ...(this.s.feed || [])].slice(0, 30); }
   P(pid) { return (this.s.players || {})[pid]; }
   name(pid) { const p = this.P(pid); return p ? p.name : 'Somebody'; }
+  // A push alert for phones that have the app closed (needs the push server; see README). to = list of pids, or everybody.
+  notify(title, body, to) {
+    try { if (this.T && this.T.pushOut) this.T.pushOut({ title: String(title).slice(0, 80), body: String(body || '').slice(0, 180), to: to && to.length ? to : null, url: 'guest.html?e=' + this.s.code }); } catch (e) { /* no push server */ }
+  }
   award(pid, n, stat, why) {
     const p = this.P(pid); if (!p) return;
     p.pts = (p.pts || 0) + n;
@@ -110,6 +116,7 @@ export class Brain {
     if (s.now && s.now.kind === 'flash' && !s.now.reveal && now > s.now.closeAt) { this.revealFlash(); ch = true; }
     if (s.now && s.now.kind === 'finale' && !s.now.reveal && now > s.now.closeAt) { this.revealFinale(); ch = true; }
     if (mmTick(this)) ch = true;
+    if (suTick(this)) ch = true;
     if (uoTick(this)) ch = true;
     if (drTick(this)) ch = true;
     s.reacts = (s.reacts || []).filter((r) => now - r.at < 8000);
@@ -145,7 +152,7 @@ export class Brain {
         s.players[pid] = p;
         if (isNew) { this.award(pid, 10, null, 'checked in'); this.feed(`👋🏾 ${p.name} pulled up`); }
         this.arrive(pid, p.name);
-        if (!['killer', 'opinion'].includes(s.mode) && !s.secrets[pid] && Object.keys(s.players).length >= 3) this.newSecret(pid);
+        if (!['killer', 'opinion'].includes(s.mode) && (s.su || {}).phase !== 'live' && !s.secrets[pid] && Object.keys(s.players).length >= 3) this.newSecret(pid);
         // give everybody else a secret once there are enough people
         if (!['killer', 'opinion'].includes(s.mode) && Object.keys(s.players).length === 3) for (const q of Object.keys(s.players)) if (!s.secrets[q]) this.newSecret(q);
         break;
@@ -173,6 +180,7 @@ export class Brain {
       case 'takeover': if (isHost && m.uid) { this.handoff = m.uid; this.later('handoff', 50, () => this.T.transferHost && this.T.transferHost(m.uid).then(() => { this.feed('📺 The TV took over hosting'); this.s.brainAt = 0; this.T.publishState(this.s); this.stop(); this.onChange(this.s, 'handoff'); })); } return;
       case 'host': if (isHost) this.hostCmd(m); break;
       case 'mmKill': case 'mmSwap': case 'mmAcc': case 'mmGhost': case 'mmArm': case 'mmBump': case 'mmLoc': case 'mmSave': case 'mmCheck': case 'mmMeet': case 'mmVote': mmInput(this, pid, m); break;
+      case 'suDid': case 'suConfirm': case 'suSwap': case 'suCall': suInput(this, pid, m); break;
       case 'uoSub': case 'uoVote': case 'uoWho': uoInput(this, pid, m); break;
       case 'kitty': kittyInput(this, pid, m); break;
       case 'drStroke': case 'drUndo': case 'drClear': case 'drSkip': case 'drGuess': drInput(this, pid, m); break;
@@ -323,7 +331,7 @@ export class Brain {
       }
       case 'mode': if (['party', 'weekend', 'killer', 'opinion'].includes(m.mode)) s.mode = m.mode; break;
       case 'branches': s.branches = (m.list || []).map((x) => String(x).slice(0, 20)).filter(Boolean).slice(0, 6); s.split = s.branches.length ? 'branches' : 'solo'; break;
-      case 'ann': { const t = String(m.text || '').slice(0, 200); if (t) { s.ann = [{ id: rid(), t, at: Date.now() }, ...(s.ann || [])].slice(0, 20); this.feed('📣 ' + t); } break; }
+      case 'ann': { const t = String(m.text || '').slice(0, 200); if (t) { s.ann = [{ id: rid(), t, at: Date.now() }, ...(s.ann || [])].slice(0, 20); this.feed('📣 ' + t); this.notify('📣 From the host', t); } break; }
       case 'sched': {
         s.sched = s.sched || [];
         if (m.op === 'add') s.sched.push({ id: rid(), day: m.day || (s.mode === 'party' ? 'Tonight' : 'Sat'), time: m.time || '12:00', t: String(m.t || 'Event').slice(0, 60), where: String(m.where || '').slice(0, 40), cue: String(m.cue || '').slice(0, 30) });
@@ -359,6 +367,7 @@ export class Brain {
       case 'tot': this.startTot(); break;
       case 'quip': this.startQuip(); break;
       case 'mm': mmHost(this, m); break;
+      case 'su': suHost(this, m); break;
       case 'uo': uoHost(this, m); break;
       case 'dr': drHost(this, m); break;
     }
@@ -477,7 +486,7 @@ export class Brain {
       if (!(it.day === today || it.day === 'Tonight' || (s.mode === 'party' && !DAYS.includes(it.day)))) continue;
       const [h, mi] = String(it.time).split(':').map(Number); if (isNaN(h)) continue;
       const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, mi || 0).getTime();
-      if (!it.warned && now >= at - 5 * 60000 && now < at) { it.warned = 1; s.heads = { t: it.t, at, id: it.id }; this.feed(`⏰ In 5 minutes: ${it.t}`); ch = true; }
+      if (!it.warned && now >= at - 5 * 60000 && now < at) { it.warned = 1; s.heads = { t: it.t, at, id: it.id }; this.feed(`⏰ In 5 minutes: ${it.t}`); this.notify(`⏰ In 5 minutes: ${it.t}`, 'Head back to the party.'); ch = true; }
       if (now >= at && now - at < 30 * 60000) {
         it.done = 1; ch = true;
         s.heads = { t: it.t, at, id: it.id, now: 1 };
@@ -499,6 +508,7 @@ export class Brain {
   oclock(id) {
     const s = this.s, o = OCLOCK.find((x) => x.id === id); if (!o) return;
     if (o.sip && !s.sip.on) return this.oclock('toast');
+    this.notify(`${o.emoji} ${o.t}!`, o.d);
     s.now = { kind: 'oclock', id: o.id, emoji: o.emoji, t: o.t, d: o.d, sip: !!o.sip, at: Date.now(), until: Date.now() + 75000, res: {}, key: rid() };
     this.feed(`${o.emoji} ${o.t}!`);
     if (o.sip) {
@@ -594,7 +604,7 @@ export class Brain {
     const out = [];
     const used = new Set();
     for (const a of AWARDS) {
-      const score = (p) => (a.id === 'mvp' ? p.pts || 0 : a.id === 'social' ? Object.keys(p.done || {}).length : (p.st || {})[{ lens: 'photos', spy: 'spy', brain: 'brain', story: 'story', judge: 'judge', champ: 'champ', killer: 'kill', detective: 'det', reader: 'read', island: 'island', hottake: 'hot', artist: 'artist', games: 'games' }[a.id]] || 0);
+      const score = (p) => (a.id === 'mvp' ? p.pts || 0 : a.id === 'social' ? Object.keys(p.done || {}).length : (p.st || {})[{ lens: 'photos', spy: 'spy', brain: 'brain', story: 'story', judge: 'judge', champ: 'champ', setup: 'setup', killer: 'kill', detective: 'det', reader: 'read', island: 'island', hottake: 'hot', artist: 'artist', games: 'games' }[a.id]] || 0);
       const best = ps.filter(([q]) => a.id === 'mvp' || !used.has(q)).map(([q, p]) => [q, score(p)]).filter(([, n]) => n > 0).sort((x, y) => y[1] - x[1])[0];
       if (!best) continue;
       if (a.id !== 'mvp') used.add(best[0]);

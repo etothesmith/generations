@@ -153,6 +153,7 @@ export const AWARDS = [
   { id: 'champ', emoji: '🃏', t: 'Table Champion', why: 'most game wins' },
   { id: 'games', emoji: '🎲', t: 'Party Game MVP', why: 'most party game points' },
   { id: 'killer', emoji: '🔪', t: 'Smooth Criminal', why: 'most Who Did It? kills' },
+  { id: 'setup', emoji: '🎭', t: 'Smooth Operator', why: 'most setups pulled off' },
   { id: 'detective', emoji: '🔍', t: 'Master Detective', why: 'caught a killer' },
   { id: 'reader', emoji: '🔮', t: 'Mind Reader', why: 'read the room the most' },
   { id: 'island', emoji: '🏝️', t: 'Island Dweller', why: 'alone on the most opinions' },

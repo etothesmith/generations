@@ -1,3 +1,4 @@
+import { VAPID_KEY, USE_FIREBASE } from '../config.js';
 // THE FUNCTION: what "Who Did It?" looks like on phones, the TV and in the host panel.
 import { esc, av } from './ui.js';
 import { WEAPONS, MM_STYLES, MM_LENGTHS, MM_KILLERS, MM_ACC, MM_MIN, MM_DELAYS, MM_PROOF, MM_ROLES, MM_SCREEN, MM_VOTES, MM_MEET, voting, meetLeft, SAVE_MS, ROLE_MIN, roleOf, roleRec, canSave, accLimit, ob, isKiller, isDead, isCaught, pending, players, alive, aliveGuests, loose, killerIds, ready } from './murder.js';
@@ -83,7 +84,7 @@ function roleCard(s, pid, top) {
 const perm = { notif: () => ('Notification' in window ? Notification.permission : 'denied'), loc: '', tap: false };
 function setupCard(s, lobby) {
   const o = (s.mm || {}).opt || {}, rows = [];
-  if (perm.notif() === 'default') rows.push('<button class="chip" data-act="mm-notif">🔔 Buzz me when there\'s a body</button>');
+  if (perm.notif() === 'default' && !(USE_FIREBASE && VAPID_KEY)) rows.push('<button class="chip" data-act="mm-notif">🔔 Buzz me when there\'s a body</button>');
   if (o.proof === 'gps' && perm.loc !== 'ok') rows.push(`<button class="chip ${perm.loc === 'no' ? 'warn' : ''}" data-act="mm-loc">${perm.loc === 'no' ? '📍 Location is blocked. Allow it in your browser settings' : '📍 Turn on location (needed this round)'}</button>`);
   if (o.proof === 'tap' && !perm.tap) rows.push('<button class="chip" data-act="mm-tap">📳 Turn on phone tap (needed this round)</button>');
   if (!rows.length) return '';

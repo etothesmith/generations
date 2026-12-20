@@ -314,6 +314,7 @@ function save(B, pid, who) {
   (m.st = m.st || {})[pid] = ((m.st || {})[pid] || 0) + 1;
   log(m, who === pid ? '🩺 The Doctor patched themselves up and walked it off!' : `🩺 The Doctor saved ${B.name(who)}! Back from the dead.`);
   B.feed(`🩺 ${B.name(who)} was saved by the Doctor!`);
+  B.notify('🩺 Saved by the Doctor!', `${B.name(who)} is back from the dead.`);
 }
 // ---- the Detective: one check per body found, and the killer feels the heat
 function investigate(B, pid, who) {
@@ -330,7 +331,7 @@ export const meetLeft = (m, pid) => (m.opt.meet === 'on' ? 1 - ((m.meets || {})[
 function startVote(B, kind, by) {
   const s = B.s, m = s.mm;
   m.vote = { id: rid(), kind, by, stage: 'talk', at: Date.now(), until: Date.now() + VOTE_T.talk * slowX(s), votes: {} };
-  if (kind === 'meet') { log(m, `🚨 ${B.name(by)} called a meeting!`); B.feed(`🚨 ${B.name(by)} saw something suspicious. Meeting!`); }
+  if (kind === 'meet') { log(m, `🚨 ${B.name(by)} called a meeting!`); B.feed(`🚨 ${B.name(by)} saw something suspicious. Meeting!`); B.notify('🚨 Meeting!', `${B.name(by)} saw something suspicious. Come vote.`); }
 }
 function meet(B, pid) {
   const s = B.s, m = s.mm;
@@ -391,6 +392,8 @@ export function mmTick(B) {
     for (const r of Object.values(m.r || {})) if (r.role === 'det') r.avail = Math.min(2, (r.avail || 0) + 1);
     log(m, `💀 A body has been found: ${B.name(p.v)}${p.how && p.how.w ? ` (${p.how.w})` : ''}`);
     B.feed(`💀 ${B.name(p.v)} has been found dead. Who did it?`);
+    B.notify("💀 You've been killed", (p.how && p.how.t) || 'Open the app to see how. Dead don\'t talk!', [p.v]);
+    B.notify(`💀 ${B.name(p.v)} has been killed`, `${p.how && p.how.w ? `Cause of death: ${p.how.w}. ` : ''}A new clue just dropped. Who did it?`, players(s).filter((x) => x !== p.v));
     if (m.opt.votes === 'body' && !voting(m)) startVote(B, 'body', p.v);
     ch = true;
   }

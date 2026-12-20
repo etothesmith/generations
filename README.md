@@ -118,6 +118,22 @@ A secret killer is loose at the party. It's its own version on the front door (*
 - The host is usually playing too, so the Host controls never show who the killer is: just counts, *End it and reveal*, *Bring somebody back* (for a mis-tap) and *New round, new killer*.
 - Files: `js/fn/murder.js` (rules, runs in the event brain) and `js/fn/murderui.js` (phone, TV, host panel). The killer list in the shared state is lightly scrambled, not encrypted.
 
+## 🎭 The Setup (a game for the whole party)
+Start it from the front door (**The Setup** tile: it opens a Party Room and kicks off once 3 people are in) or any Party Room or Weekend's Host tab.
+- **Everybody gets a secret mark and a secret task**: "Get them to teach you a dance move, step by step." Everybody is hunting somebody, and somebody is hunting them.
+- **Pull it off without them knowing it's a task**, then tap **✅ They did it!** and show them your phone. Their phone asks *Did you really do it?* When they say yes, you score and get a new mark.
+- **75 tasks in three tiers**: 🟡 Tricky (+15, one sneaky line), 🟠 Hard (+25, takes a plan), 🔴 Complex (+40, a whole production). The host picks *Mix it up*, *Hard and up* or *Complex only*. Everything is harmless: no touching without asking, no drinking, no spending, nothing that really embarrasses anybody.
+- **Swaps** (2 each by default): a new task for the same mark, or a new mark.
+- **🕵🏾 Call it out** (2 each): think somebody's working on you? Pick their name. Right: +15 and their setup is busted (they get a new mark). Wrong: you lose the guess.
+- Marks get +5 for being a good sport. Late arrivals get a mark automatically. The TV shows the leaderboard and the latest setup every third slot. It runs until the host ends it; the *Smooth Operator* award goes to the most setups. Undercover Cousin takes a break while it runs.
+- Files: `js/fn/setup.js` (the rules, the 75 tasks), `js/fn/setupui.js` (phone, TV, host).
+
+## 🔔 Lock-screen alerts (push)
+Phones can get party alerts even with the app closed: bodies found, *you've been killed*, Doctor saves, meetings, O'Clock alerts, 5-minute heads-ups, host announcements, The Setup starting, and *did you just get set up?* (only to that person).
+- **How it works:** a phone taps **🔔 Turn on alerts** → the browser asks permission → the phone saves a Firebase Cloud Messaging token under `pushtok/<room>/<player>` (only the server can read these). The host's game queues alerts in `rooms/<room>/push/out`; the Cloud Function in `functions/index.js` sends them and deletes them. Only the room's host can queue alerts.
+- **iPhone:** web push only works from the Home Screen. The app shows how (Share → Add to Home Screen) and has a manifest and icon for it.
+- **Setup (once):** (1) the Firebase project needs the Blaze (pay-as-you-go) plan, which Cloud Functions requires; party-sized use stays inside the free allowance. (2) Firebase console → Project settings → Cloud Messaging → Web Push certificates → *Generate key pair*; paste the public key into `VAPID_KEY` in `js/config.js`. (3) From this folder: `npm install -g firebase-tools`, `firebase login`, then `firebase deploy --only functions,database`. Until the key is set, the app still alerts while it's open.
+
 ## ⏱️ Timing (from tester feedback: "too fast, no time to pick")
 Party-game timers are longer, and every round ends early once everybody has answered, so slow timers never drag: Most Likely To 75 s, This or That 22 s a pick (6 s between), Answer Off 2 min to write and 70 s to vote, the flash quiz 30 s to answer after reading time, polls 75 s, Unpopular Opinion 40 s to vote and 35 s to guess who, Draw It! 90 s to draw. House Rules' *extra time* still adds 60% on top.
 

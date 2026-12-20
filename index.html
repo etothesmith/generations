@@ -12,6 +12,9 @@
 <meta name="theme-color" content="#FFC23C">
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/blockparty.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
 </head>
 <body>
@@ -34,7 +37,7 @@
     <button class="fn-v d2-t" data-mode="weekend" style="--c:#2FA8FF"><span class="e">🏕️</span><b>The Weekend</b><small>Fri to Sun, all of it</small></button>
     <button class="fn-v d2-t" data-mode="killer" style="--c:#B3203A"><span class="e">🔪</span><b>Who Did It?</b><small>Secret killer party game</small></button>
     <button class="fn-v d2-t" data-mode="opinion" style="--c:#E8590C"><span class="e">🔥</span><b>Unpopular Opinion</b><small>Hot takes, who said it</small></button>
-    <button class="d2-t tour" id="tourbtn" style="--c:#5B3FA0"><span class="e">🗺️</span><b>Take the Tour</b><small>See it all in 1 minute</small></button>
+    <button class="fn-v d2-t" data-mode="setup" style="--c:#5B3FA0"><span class="e">🎭</span><b>The Setup</b><small>Get them to do it, all party</small></button>
   </div>
   <h2 class="d2-h"><span>Play right now</span></h2>
   <div class="d2-grid d2-play">
@@ -48,6 +51,7 @@
   <div class="d2-drops">
     <details class="d2-drop"><summary>📖 Learn &amp; practice</summary>
       <div class="d2-list">
+        <button class="d2-lbtn" id="tourbtn" type="button">🗺️ Take the Tour <small>see it all in 1 minute</small></button>
         <a href="how-to-play.html">📖 How to Play <small>1-minute slides</small></a>
         <a href="learn.html">🎓 Practice <small>learn each game</small></a>
         <a href="cookout.html">🍗 Cookout mini-game <small>while you wait</small></a>
@@ -56,7 +60,7 @@
     </details>
     <details class="d2-drop"><summary>✨ What's new</summary>
       <div class="d2-list chips">
-        <span>📳 Who Did It?: phone-tap &amp; GPS kills</span><span>💀 Body alerts on every phone</span><span>⏰ Party navigator</span><span>📝 Sign-in list &amp; RSVPs</span><span>🥃 O'Clock alerts</span><span>🫵🏾 Most Likely To</span><span>↔️ This or That</span><span>😂 Answer Off</span><span>🍔 Cookout card game</span><span>⚔️ Battle of the Sexes</span>
+        <span>🎭 The Setup (new game)</span><span>🩺 Doctor &amp; 🔍 Detective</span><span>🗳️ Votes &amp; meetings</span><span>📳 Who Did It?: phone-tap &amp; GPS kills</span><span>💀 Body alerts on every phone</span><span>⏰ Party navigator</span><span>📝 Sign-in list &amp; RSVPs</span><span>🥃 O'Clock alerts</span><span>🫵🏾 Most Likely To</span><span>↔️ This or That</span><span>😂 Answer Off</span><span>🍔 Cookout card game</span><span>⚔️ Battle of the Sexes</span>
       </div>
     </details>
   </div>
@@ -93,7 +97,7 @@
     location.href = c ? 'guest.html?e=' + encodeURIComponent(c) + demo : 'play.html';
   };
   $('code').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase(); });
-  const T = { night: '🎮 Game Night', party: '🎉 Party Room', weekend: '🏕️ The Weekend', killer: '🔪 Who Did It?', opinion: '🔥 Unpopular Opinion' };
+  const T = { night: '🎮 Game Night', party: '🎉 Party Room', weekend: '🏕️ The Weekend', killer: '🔪 Who Did It?', opinion: '🔥 Unpopular Opinion', setup: '🎭 The Setup' };
   document.querySelectorAll('.fn-v').forEach((b) => b.onclick = () => {
     pick = b.dataset.mode;
     $('sheetK').textContent = T[pick];
@@ -113,7 +117,8 @@
     if (pick === 'night') { location.href = 'host.html?auto=' + document.querySelector('input[name=mode]:checked').value + (name ? '&ename=' + name : '') + demo; return; }
     const sides = encodeURIComponent($('sides').value.split('\n').map((x) => x.trim()).filter(Boolean).join('|'));
     const phonesOnly = pick === 'killer' && (document.querySelector('input[name=scr]:checked') || {}).value === 'phones';
-    location.href = (narrow() || phonesOnly ? 'guest.html' : 'event.html') + '?new=' + pick + (name ? '&name=' + name : '') + (sides ? '&sides=' + sides : '') + (phonesOnly ? '&screen=phones' : '') + demo;
+    const isSetup = pick === 'setup'; // The Setup runs inside a Party Room and starts once 3 people are in
+    location.href = (narrow() || phonesOnly ? 'guest.html' : 'event.html') + '?new=' + (isSetup ? 'party' : pick) + (isSetup ? '&game=setup' : '') + (name ? '&name=' + name : '') + (sides ? '&sides=' + sides : '') + (phonesOnly ? '&screen=phones' : '') + demo;
   };
   // pick up where you left off
   try {

@@ -4,6 +4,7 @@ import { esc, av, mission, tvUrl, guestUrl, yearbookUrl, qrSvg, fmtTime, inviteU
 import { rsvpCounts } from './rsvp.js';
 import { DAYS, gameName, cupStandings, CUES, cueTitle } from './brain.js';
 import { mmHostBody } from './murderui.js';
+import { suHostBody } from './setupui.js';
 import { uoHostBody } from './opinionui.js';
 import { rulesOf } from './rules.js';
 import { drHostBody } from './drawui.js';
@@ -85,6 +86,7 @@ export function hostPanelHtml(s, ctx) {
       <button class="btn sm" data-hp="sip">Save</button></div>
     ${s.sip.on && s.sip.every && s.sip.next ? `<p class="hp-muted">Next Shot O'Clock around ${new Date(s.sip.next).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. A Water O'Clock follows every second round.</p>` : ''}
     <div class="hp-chips">${OCLOCK.filter((o) => !o.sip || s.sip.on).map((o) => `<button class="chip" data-hp="oclock" data-id="${o.id}">${o.emoji} ${esc(o.t)}</button>`).join('')}</div>`;
+  const suSec = sec('su', `🎭 The Setup${(s.su || {}).phase === 'live' ? ' <span class="hp-badge">LIVE</span>' : ''}`, suHostBody, s);
   const mmSec = sec('mm', `🔪 Who Did It?${(s.mm || {}).phase === 'live' ? ' <span class="hp-badge">LIVE</span>' : ''}`, mmHostBody, s);
   const rulesBody = () => {
     const r = rulesOf(s), ps = Object.entries(s.players || {}).sort((a, b) => a[1].name.localeCompare(b[1].name));
@@ -125,6 +127,7 @@ export function hostPanelHtml(s, ctx) {
   if (s.mode === 'killer') return `<div class="hp">${mmSec}${drSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${inviteSec}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
   return `<div class="hp">
     ${sec('now', '🎛️ Right now', nowBody, s)}
+    ${suSec}
     ${mmSec}
     ${uoSec}
     ${drSec}
@@ -188,6 +191,8 @@ export function bindHostPanel(root, send, rerender) {
       case 'drop': send({ cmd: 'dr', op: d.op }); break;
       case 'rule': send({ cmd: 'rules', [d.k]: d.k === 'spice' ? d.v : !!d.v }); break;
       case 'kick': if (confirm(`Remove ${d.n}? They won't be able to rejoin.`)) send({ cmd: 'kick', pid: d.pid }); break;
+      case 'suopt': send({ cmd: 'su', op: 'opt', opt: { [d.k]: d.v } }); break;
+      case 'su': if (d.op === 'end' && !confirm('End The Setup and show the winner?')) return; send({ cmd: 'su', op: d.op }); break;
       case 'mmopt': send({ cmd: 'mm', op: 'opt', opt: { [d.k]: d.v } }); break;
       case 'mmop': if (d.op === 'end' && !confirm('End Who Did It? and reveal the killer?')) return; send({ cmd: 'mm', op: d.op, pid: d.pid }); break;
       case 'branches': send({ cmd, list: v('hp-branches').split('\n') }); break;

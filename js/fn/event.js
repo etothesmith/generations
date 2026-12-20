@@ -8,6 +8,7 @@ import { BRANCH_COLORS } from './data.js';
 import { sfx, unlockAudio } from '../audio.js';
 import { confetti } from '../fx.js';
 import { mmTvPanel, mmTvOverlay, mmTvEnd } from './murderui.js';
+import { suTvPanel } from './setupui.js';
 import { uoTvLobby, uoTvLive, uoTvEnd } from './opinionui.js';
 import { rsvpCounts } from './rsvp.js';
 import { drTv, drTvEnd } from './drawui.js';
@@ -24,6 +25,7 @@ async function boot() {
   try {
     if (create) {
       ev = await openEvent({ create: { mode: ['weekend', 'killer', 'opinion'].includes(create) ? create : 'party', name: (QS.get('name') || '').slice(0, 40), branches: (QS.get('sides') || '').split('|').map((x) => x.trim()).filter(Boolean) }, onState });
+      if (QS.get('game') === 'setup') ev.send({ type: 'host', key: ev.key, cmd: 'su', op: 'auto' });
       history.replaceState(null, '', `event.html?e=${ev.code}${/[?&]demo\b/.test(location.search) ? '&demo' : ''}`);
     } else {
       const code = (QS.get('e') || '').toUpperCase();
@@ -217,6 +219,9 @@ function ambientHtml(s) {
   // Who Did It?: its own mode always shows the game; at a party it takes every other slot while it's on
   if (s.mode === 'opinion') return uoTvLobby(s);
   if (s.mode === 'killer' || ((s.mm || {}).phase === 'live' && panel % 2 === 0)) return mmTvPanel(s);
+  // The Setup: every third slot while it runs (and the final board after)
+  const sut = ['live', 'over'].includes((s.su || {}).phase) && panel % 3 === 1 ? suTvPanel(s) : '';
+  if (sut) return sut;
   const approved = Object.values(s.subs || {}).filter((x) => x.st === 'ok' && x.media && photos[x.media]).sort((a, b) => b.at - a.at);
   const waiting = Object.values(s.subs || {}).filter((x) => x.st === 'wait');
   if (kind === 'photos' && approved.length) return `<div class="fn-wall"><div class="k">📸 THE PHOTO WALL</div><div class="g">${approved.slice(0, 9).map((x, i) => `<figure style="--r:${((i * 7) % 9) - 4}deg"><img src="${photos[x.media]}" alt=""><figcaption>${esc((mission(x.mid) || {}).t || '')} · ${esc((s.players[x.pid] || {}).name || '')}</figcaption></figure>`).join('')}</div></div>`;

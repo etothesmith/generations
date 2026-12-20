@@ -7,6 +7,8 @@ import { MISSIONS, STORY_PROMPTS, BRANCH_COLORS } from './data.js';
 import { randomAvatar } from '../avatar.js';
 import { uid } from '../util.js';
 import { sfx, unlockAudio } from '../audio.js';
+import { suPhone, suClick } from './setupui.js';
+import { pushCard, enablePush, pushStatus } from './push.js';
 import { mmPhone, mmClick, mmSensors, notifyBody, mmPhotoKill, mmSetPhotos } from './murderui.js';
 import { uoPhone, uoClick, uoSubmitCard } from './opinionui.js';
 import { kittyHtml, kittyClick } from './kitty.js';
@@ -33,6 +35,7 @@ async function boot() {
       key = '';
       ev = await openEvent({ create: { mode: ['weekend', 'killer', 'opinion'].includes(create) ? create : 'party', name: (QS.get('name') || '').slice(0, 40), branches: (QS.get('sides') || '').split('|').map((x) => x.trim()).filter(Boolean) }, onState });
       key = ev.key;
+      if (QS.get('game') === 'setup') ev.send({ type: 'host', key, cmd: 'su', op: 'auto' });
       if (create === 'killer' && QS.get('screen') === 'phones') ev.send({ type: 'host', key, cmd: 'mm', op: 'opt', opt: { screen: 'phones' } });
       keepAwake();
       history.replaceState(null, '', `guest.html?e=${ev.code}${demo ? '&demo' : ''}`);
@@ -230,6 +233,7 @@ function homeHtml(s, me) {
   if (uoc) cards.push(uoc);
   const mmc = n.kind === 'mmEnd' || uoc || drc ? '' : mmPhone(s, pid);
   if (mmc) cards.push(mmc);
+  const suc = ['killer', 'opinion'].includes(s.mode) ? '' : suPhone(s, pid);
   const conf = Object.entries(s.confirms || {}).find(([, c]) => c.to === pid);
   if (conf) { const [cid, c] = conf; cards.push(`<div class="fn-big pink"><div class="k">🕵🏾 UNDERCOVER COUSIN</div><h2>Did ${esc(name(s, c.from))} just get you?</h2><p>Their secret mission: <b>${esc(c.t.replace(/^Get .+? to /, ''))}</b></p><div class="fn-2"><button class="btn big" data-act="conf" data-cid="${cid}" data-y="1">😂 Yep, they got me</button><button class="btn navy" data-act="conf" data-cid="${cid}" data-y="0">Nope</button></div></div>`); }
   if (me && s.branches.length && me.branch === undefined) cards.push(`<div class="fn-big"><div class="k">ONE QUICK THING</div><h2>Which side are you on?</h2><div class="fn-opts">${s.branches.map((b, i) => `<button class="btn" style="--c:${BRANCH_COLORS[i % 6]}" data-act="branch" data-i="${i}">${esc(b)}</button>`).join('')}</div></div>`);
@@ -249,7 +253,10 @@ function homeHtml(s, me) {
   const a = (s.ann || [])[0];
   if (a && Date.now() - a.at < 120000) cards.push(`<div class="fn-big ann"><div class="k">📣 FROM THE HOST · ${ago(a.at)}</div><h2>${esc(a.t)}</h2></div>`);
   // during Who Did It? at a party, the usual missions still sit underneath
-  if (!['killer', 'opinion'].includes(s.mode) && (!cards.length || (cards.length === 1 && mmc))) { cards.push(idleCard(s, me)); cards.push(uoSubmitCard(s, pid, true)); }
+  if (suc) cards.push(suc);
+  const pc = joined ? pushCard(s.code, pid) : '';
+  if (pc) cards.push(pc);
+  if (!['killer', 'opinion'].includes(s.mode) && !suc && (!cards.length || (cards.length === 1 && mmc))) { cards.push(idleCard(s, me)); cards.push(uoSubmitCard(s, pid, true)); }
   // what's next, always small underneath
   const nxt = nextUp(s);
   const live = (s.feed || []).slice(0, 4);
@@ -392,7 +399,9 @@ async function onClick(e) {
     case 'storysend': { const tx = document.getElementById('st-t').value.trim(); if (tx.length < 10) { toast('Write down a little more of the story'); return; } send({ type: 'story', elder: document.getElementById('st-e').value.trim() || 'An elder', prompt: document.getElementById('st-p').value, text: tx }); open = null; toast('🎙️ Story saved. +25'); render(); break; }
     case 'claim': send({ type: 'claim', list: d.list, id: d.id }); break;
     case 'bwin': send({ type: 'bwin', bid: d.bid, r: +d.r, m: +d.m, w: d.w }); toast('🏅 Winner reported'); break;
-    default: if (a && a.startsWith('mm-')) mmClick(a, d, send, toast, render); else if (a && a.startsWith('uo-')) uoClick(a, d, send, toast, render); else if (a && a.startsWith('kt-')) kittyClick(a, d, send, toast, render); else if (a && a.startsWith('dr-')) drClick(a, d, send, toast, render); else if (a && a.startsWith('share-')) { const o = cardFor(a.slice(6), S, pid); if (o) { toast('📤 Making your card…'); shareCard(o, S).then((r) => { if (r === 'downloaded') toast('📥 Saved to your phone'); }); } } break;
+    case 'push-on': { toast('🔔 Turning on alerts…'); const r = await enablePush(ev.T, S.code, pid); toast(r === 'on' ? '🔔 Alerts are on' : r === 'blocked' ? 'Alerts are blocked. Allow notifications for this site in your settings.' : "Alerts couldn't turn on here."); render(); break; }
+    case 'push-ios-ok': localStorage.setItem('fn-push-ios-seen', '1'); render(); break;
+    default: if (a && a.startsWith('su-')) suClick(a, d, send, toast, render); else if (a && a.startsWith('mm-')) mmClick(a, d, send, toast, render); else if (a && a.startsWith('uo-')) uoClick(a, d, send, toast, render); else if (a && a.startsWith('kt-')) kittyClick(a, d, send, toast, render); else if (a && a.startsWith('dr-')) drClick(a, d, send, toast, render); else if (a && a.startsWith('share-')) { const o = cardFor(a.slice(6), S, pid); if (o) { toast('📤 Making your card…'); shareCard(o, S).then((r) => { if (r === 'downloaded') toast('📥 Saved to your phone'); }); } } break;
     case 'rename': { const v = document.getElementById('rn').value.trim(); if (v) { prof.name = v.slice(0, 16); join(); toast('Name changed'); } break; }
   }
 }

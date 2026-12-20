@@ -49,6 +49,15 @@
         ".read": "auth != null",
         ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid) && (!newData.exists() || newData.child('uid').val() === auth.uid)"
       }
+    },
+    "pushtok": {
+      "$code": {
+        "$pid": {
+          ".read": false,
+          ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid) && (!newData.exists() || newData.child('uid').val() === auth.uid)",
+          ".validate": "!newData.exists() || (newData.child('t').isString() && newData.child('t').val().length < 400)"
+        }
+      }
     }
   }
 }

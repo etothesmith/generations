@@ -496,3 +496,5 @@ body[data-world=royal] .phone .hint, body[data-world=royal] .phone p, body[data-
 @keyframes d2Glow { 0%, 100% { box-shadow: 0 6px 0 var(--ink); } 50% { box-shadow: 0 6px 0 var(--ink), 0 0 0 6px rgba(91, 63, 160, .45); } }
 @media (prefers-reduced-motion: reduce) { .d2-t, .door2 .fn-door-logo, .d2-list { animation: none !important; } }
 .door2 > * { flex-shrink: 0; }
+.d2-lbtn { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--ink); font: 900 16px var(--body); background: #FFF6E5; border: 3px solid var(--ink); border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; }
+.d2-lbtn small { font-weight: 700; opacity: .65; font-size: 12px; }

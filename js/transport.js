@@ -240,6 +240,14 @@ class FirebaseTransport {
   onSignal(pid, cb) {
     this.fb.onChildAdded(this.r('call/sig/' + pid), (s) => { const v = s.val(); this.fb.remove(s.ref); cb(v); });
   }
+  // ---------- push alerts: tokens live outside the room (only the push server reads them) ----------
+  savePushToken(pid, token) {
+    return this.fb.set(this.fb.ref(this.db, `pushtok/${this.code}/${pid}`), { t: token, uid: this.uid, at: this.serverNow() });
+  }
+  pushOut(msg) { // the host's brain asks the push server to alert phones
+    if (!this.code) return;
+    this.fb.push(this.r('push/out'), JSON.parse(JSON.stringify({ ...msg, uid: this.uid, at: this.serverNow() }))).catch(() => {});
+  }
   publishPrivate(key, data) {
     this.fb.set(this.fb.ref(this.db, `hostpriv/${key}`), JSON.parse(JSON.stringify({ ...data, uid: this.uid, at: this.serverNow() }))).catch(() => {});
   }
