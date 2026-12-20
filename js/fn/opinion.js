@@ -9,7 +9,7 @@ import { OPINIONS, UO_CATS, bankFor, tallyUO, cleanOpinion, UO_HOT } from '../op
 import { ob, unob } from './murder.js';
 import { tidy, slowX } from './rules.js';
 
-export const UO_T = { vote: 25000, who: 20000, reveal: 13000 };
+export const UO_T = { vote: 40000, who: 35000, reveal: 16000 };
 export const UO_PTS = { right: 20, who: 15, hot: 30, fooled: 5 };
 export const UO_ROUNDS = [[8, '8 opinions'], [5, '5 (quick)'], [12, '12'], [16, '16 (long)']];
 export const UO_SRC = [['mix', '🔀 Mix: ours first, then the deck'], ['family', '🏠 Only what we submitted'], ['bank', '🃏 Only the deck']];

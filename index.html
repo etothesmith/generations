@@ -68,6 +68,10 @@
         <label class="ec-opt"><input type="radio" name="mode" value="1" checked><span><b>🎮 The game runs itself</b><small>Auto-Host. Everybody plays, even you.</small></span></label>
         <label class="ec-opt"><input type="radio" name="mode" value="0"><span><b>🎙️ I'll host it</b><small>You press the buttons and judge answers.</small></span></label>
       </details>
+      <div class="fn-more" id="moreKiller"><b>Got a TV?</b>
+        <label class="ec-opt"><input type="radio" name="scr" value="tv"><span><b>📺 Yes, put it on the TV</b><small>The TV shows the lineup, clues and big moments.</small></span></label>
+        <label class="ec-opt"><input type="radio" name="scr" value="phones"><span><b>📱 No TV, phones only</b><small>Every phone shows the board. Keep your phone open: it runs the game.</small></span></label>
+      </div>
       <details class="fn-more" id="moreParty"><summary>More options</summary>
         <label class="fn-lbl">Sides or family branches <small>(one per line, leave blank for everybody-for-themselves)</small><textarea id="sides" rows="3" placeholder="The Johnsons&#10;The Smiths"></textarea></label>
         <p class="fn-small">You can change all of this later from the Host controls.</p>
@@ -95,6 +99,8 @@
     $('sheetK').textContent = T[pick];
     $('moreNight').classList.toggle('hidden', pick !== 'night');
     $('moreParty').classList.toggle('hidden', pick === 'night');
+    $('moreKiller').classList.toggle('hidden', pick !== 'killer');
+    document.querySelector(`input[name=scr][value=${narrow() ? 'phones' : 'tv'}]`).checked = true;
     $('where').textContent = pick === 'night' ? 'Start it on the TV or laptop everyone can see. Phones join with the code.' : narrow() ? 'Starting on your phone: you can plan from here, then put it on the TV with one link.' : 'This screen becomes the party TV. Run it from your phone with the Host QR code.';
     $('sheet').classList.remove('hidden');
     setTimeout(() => $('ename').focus(), 50);
@@ -106,7 +112,8 @@
     const name = encodeURIComponent($('ename').value.trim());
     if (pick === 'night') { location.href = 'host.html?auto=' + document.querySelector('input[name=mode]:checked').value + (name ? '&ename=' + name : '') + demo; return; }
     const sides = encodeURIComponent($('sides').value.split('\n').map((x) => x.trim()).filter(Boolean).join('|'));
-    location.href = (narrow() ? 'guest.html' : 'event.html') + '?new=' + pick + (name ? '&name=' + name : '') + (sides ? '&sides=' + sides : '') + demo;
+    const phonesOnly = pick === 'killer' && (document.querySelector('input[name=scr]:checked') || {}).value === 'phones';
+    location.href = (narrow() || phonesOnly ? 'guest.html' : 'event.html') + '?new=' + pick + (name ? '&name=' + name : '') + (sides ? '&sides=' + sides : '') + (phonesOnly ? '&screen=phones' : '') + demo;
   };
   // pick up where you left off
   try {

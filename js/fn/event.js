@@ -166,7 +166,7 @@ function render() {
   // overlays live in their own layer so the 1-second timer redraw doesn't restart their animation
   let ov = document.getElementById('mm-ovroot');
   if (!ov) { ov = document.createElement('div'); ov.id = 'mm-ovroot'; document.body.appendChild(ov); }
-  const oh = mmTvOverlay(s);
+  const oh = mmTvOverlay(s, photos);
   if (ov.dataset.h !== oh) { ov.dataset.h = oh; ov.innerHTML = oh; }
   tickBars();
   const hb = document.getElementById('hostbtn'); if (hb) hb.onclick = () => { drawer = !drawer; render(); };
@@ -186,7 +186,7 @@ function mainHtml(s, n) {
     case 'mlt': return mltHtml(s, n);
     case 'tot': return totHtml(s, n);
     case 'quip': return quipHtml(s, n);
-    case 'mmEnd': return mmTvEnd(s);
+    case 'mmEnd': return mmTvEnd(s, photos);
     case 'uo': return uoTvLive(s);
     case 'dr': return drTv(s);
     case 'drEnd': return drTvEnd(s);
@@ -289,3 +289,10 @@ function quipHtml(s, n) {
   const L = n.list.slice().sort((a, b) => (b.v || 0) - (a.v || 0));
   return `<div class="fn-quip"><div class="k">😂 ANSWER OFF · winners</div><h2>${esc(n.q)}</h2><div class="g">${L.map((x, i) => `<div class="a ${i === 0 && x.v ? 'win' : ''}"><span>${x.v || 0}</span>${esc(x.t)}<em>${esc((s.players[x.by] || {}).name || '')}</em></div>`).join('')}</div></div>`;
 }
+
+// The TV runs the game: keep its screen on, and catch up at once if it slept anyway.
+let wakeTv = null;
+async function keepTvAwake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wakeTv) { wakeTv = await navigator.wakeLock.request('screen'); wakeTv.addEventListener('release', () => { wakeTv = null; }); } } catch (e) { /* not allowed */ } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepTvAwake(); if (ev && ev.brain) { ev.brain.onTick(); ev.brain.publish(); } } });
+document.addEventListener('pointerdown', keepTvAwake, { once: true });
+setInterval(keepTvAwake, 15000);

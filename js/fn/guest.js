@@ -7,7 +7,7 @@ import { MISSIONS, STORY_PROMPTS, BRANCH_COLORS } from './data.js';
 import { randomAvatar } from '../avatar.js';
 import { uid } from '../util.js';
 import { sfx, unlockAudio } from '../audio.js';
-import { mmPhone, mmClick, mmSensors, notifyBody } from './murderui.js';
+import { mmPhone, mmClick, mmSensors, notifyBody, mmPhotoKill, mmSetPhotos } from './murderui.js';
 import { uoPhone, uoClick, uoSubmitCard } from './opinionui.js';
 import { kittyHtml, kittyClick } from './kitty.js';
 import { drPhone, drClick, syncPad } from './drawui.js';
@@ -15,7 +15,7 @@ import { shareCard, cardFor } from './share.js';
 
 const app = document.getElementById('app');
 const demo = /[?&]demo\b/.test(location.search);
-let lastDeath = -1, lastBody = -1;
+let lastDeath = -1, lastBody = -1, lastSave = -1, lastVote = -1, hiddenAt = 0, wake = null;
 let ev = null, S = null, pid = myPid(), key = '', tab = 'home', photos = {}, joined = false, lastSig = '', busy = false, toastT = 0;
 let prof = (() => { try { return JSON.parse((demo ? sessionStorage : localStorage).getItem('fn-profile') || 'null'); } catch (e) { return null; } })() || { name: '', av: randomAvatar() };
 let open = null; // a mission being done
@@ -33,6 +33,8 @@ async function boot() {
       key = '';
       ev = await openEvent({ create: { mode: ['weekend', 'killer', 'opinion'].includes(create) ? create : 'party', name: (QS.get('name') || '').slice(0, 40), branches: (QS.get('sides') || '').split('|').map((x) => x.trim()).filter(Boolean) }, onState });
       key = ev.key;
+      if (create === 'killer' && QS.get('screen') === 'phones') ev.send({ type: 'host', key, cmd: 'mm', op: 'opt', opt: { screen: 'phones' } });
+      keepAwake();
       history.replaceState(null, '', `guest.html?e=${ev.code}${demo ? '&demo' : ''}`);
       tab = 'host';
     } else {
@@ -49,7 +51,7 @@ async function boot() {
     }
   } catch (e) { app.innerHTML = `<div class="fn-load">Couldn't connect: ${esc(e.message)}</div>`; return; }
   if (ev.T.joinRoom && !ev.brain) await ev.T.joinRoom(ev.code, pid);
-  photos = photoStore(ev.T, () => render());
+  photos = photoStore(ev.T, () => render()); mmSetPhotos(photos);
   // returning from a game played inside the party: send the result in
   try {
     const res = JSON.parse(localStorage.getItem('fn-results') || '[]').filter((r) => r.event === ev.code);
@@ -83,10 +85,30 @@ function onState(s) {
   if (body && body !== lastBody && lastBody !== -1 && joined && Date.now() - body < 20000) {
     const who = (s.players[mm.body.pid] || {}).name || 'Somebody', how = ((mm.dead || {})[mm.body.pid] || {}).how || {};
     vib([200, 80, 200, 80, 200]); sfx('boo');
-    bigAlert('💀', `${who.toUpperCase()} IS DEAD`, `${how.w ? `Cause of death: ${how.w}. ` : ''}A new clue just dropped. Who did it?`, 'body', 5000);
+    bigAlert('💀', `${who.toUpperCase()} IS DEAD`, `${how.w ? `Cause of death: ${how.w}. ` : ''}A new clue just dropped. Who did it?${Object.keys(mm.r || {}).length ? ' (Check your secret role.)' : ''}`, 'body', 5000);
     notifyBody(`💀 ${who} has been killed`, 'A new clue just dropped. Who did it?');
   }
   if (body || lastBody === -1) lastBody = body || 0;
+  // the Doctor brought somebody back
+  const sv = mm.saveFx ? mm.saveFx.at : 0;
+  if (sv && sv !== lastSave && lastSave !== -1 && joined && Date.now() - sv < 15000) {
+    const who = (s.players[mm.saveFx.pid] || {}).name || 'Somebody';
+    vib([80, 60, 80]); sfx('fanfare');
+    bigAlert('🩺', mm.saveFx.pid === pid ? 'YOU WERE SAVED!' : mm.saveFx.self ? 'THE DOCTOR WALKED IT OFF' : `${who.toUpperCase()} IS ALIVE!`, mm.saveFx.pid === pid ? "The Doctor brought you back. You're in the game again." : 'The Doctor brought them back. That kill doesn\'t count.', 'saved', 5000);
+    notifyBody('🩺 Saved by the Doctor', `${who} is back from the dead.`);
+  }
+  if (sv || lastSave === -1) lastSave = sv || 0;
+  // a meeting was called, or a vote came back
+  const vs = mm.vote ? mm.vote.id + mm.vote.stage : '';
+  if (vs !== lastVote) {
+    if (lastVote !== -1 && joined && mm.vote) {
+      const v = mm.vote, nmv = (p) => (s.players[p] || {}).name || 'Somebody';
+      if (v.stage === 'talk' && v.kind === 'meet') { vib([200, 100, 200, 100, 200]); sfx('buzz'); bigAlert('🚨', 'MEETING!', `${nmv(v.by)} saw something suspicious. Hear them out, then vote.`, 'meet', 4500); notifyBody('🚨 Meeting!', `${nmv(v.by)} called a meeting.`); }
+      if (v.stage === 'vote') { vib([60, 40, 60]); sfx('tick'); }
+      if (v.stage === 'result') { const r = v.res || {}; vib(r.out ? [300, 100, 300] : 60); sfx(r.out ? (r.bad ? 'fanfare' : 'wrong') : 'whoosh'); if (r.out) bigAlert('🗳️', `${nmv(r.out).toUpperCase()} IS OUT`, r.bad ? 'And they WERE a killer!' : 'And they were innocent.', r.bad ? 'saved' : 'body', 4500); }
+    }
+    lastVote = vs;
+  }
   if (joined) mmSensors(s, pid, (m) => ev.send({ pid, ...m }));
   render();
 }
@@ -99,6 +121,26 @@ function bigAlert(e, t, sub, cls, ms) {
   setTimeout(() => el.remove(), ms || 4500);
   if (document.hidden) { const t0 = document.title; let i = 0; const iv = setInterval(() => { document.title = i++ % 2 ? t0 : '💀 ' + t; if (!document.hidden || i > 40) { clearInterval(iv); document.title = t0; } }, 900); }
 }
+// ---- running in the background ----
+// Guests don't need the app open: everything is saved with the time it happens. Coming back shows what you missed.
+// The device running the game (the TV, or the host's phone with no TV) keeps its screen on.
+async function keepAwake() { try { if (ev && ev.brain && 'wakeLock' in navigator && document.visibilityState === 'visible' && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) { /* not allowed */ } }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  keepAwake();
+  if (ev && ev.brain) { ev.brain.onTick(); ev.brain.publish(); }
+  if (hiddenAt && Date.now() - hiddenAt > 45000 && S && joined) catchUp(hiddenAt);
+  hiddenAt = 0;
+});
+function catchUp(since) {
+  const items = (S.feed || []).filter((f) => f.at > since && !/ \+\d+ · /.test(f.t)).slice(0, 5).reverse();
+  const mm = S.mm || {}, me = (mm.dead || {})[pid];
+  if (me && me.at > since) return; // your own death already has its own screen
+  if (!items.length) return;
+  const mins = Math.max(1, Math.round((Date.now() - since) / 60000));
+  bigAlert('📡', 'WHILE YOU WERE AWAY', `${mins} min: ` + items.map((f) => f.t).join(' · '), 'away', 7000);
+}
+setInterval(keepAwake, 15000);
 function toast(t) { document.querySelectorAll('.fn-toast').forEach((x) => x.remove()); const el = document.createElement('div'); el.className = 'fn-toast'; el.textContent = t; document.body.appendChild(el); toastT = setTimeout(() => el.remove(), 2600); }
 
 // ---------------- rendering ----------------
@@ -366,6 +408,7 @@ async function onChange(e) {
       open = null; toast('✅ Photo sent! The room votes on it.'); render();
     } catch (err) { toast('That photo didn\'t work. Try another.'); }
   }
+  if (e.target.dataset && e.target.dataset.mmPhoto !== undefined) mmPhotoKill(e.target, pid, ev.T, shrinkPhoto, (m) => ev.send({ pid, ...m }), toast, render);
   if (e.target.dataset.act === 'big') { bigText = e.target.checked; localStorage.setItem('fn-big', bigText ? '1' : '0'); document.body.classList.toggle('big', bigText); }
 }
 

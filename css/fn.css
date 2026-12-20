@@ -574,3 +574,45 @@ body.fn-quake { animation: fnQuake .6s; }
 .fn-mlt .fn-sub, .fn-tot .fn-sub, .fn-quip .fn-sub { margin-top: .8vw; }
 .fn-mlt .fn-tbar, .fn-tot .fn-tbar, .fn-quip .fn-tbar { margin-top: .6vw; flex-shrink: 0; }
 .fn-tk > span { flex-shrink: 0; }
+
+/* ---------- Who Did It?: Doctor, Detective, phones-only board ---------- */
+.fn-alert.saved { background: radial-gradient(circle at 50% 40%, #1E7A4A 0%, #062615 75%); }
+.fn-alert.away { background: radial-gradient(circle at 50% 40%, #24265A 0%, #0B0C1F 75%); }
+.fn-alert.away p { font-size: 15px; line-height: 1.5; }
+.fn-big.mm.saved { background: #1E7A4A; color: #fff; }
+.fn-big.mm.doc h2 { color: #7CFFB2; } .fn-big.mm.det h2 { color: #8FD0FF; }
+.btn.green { background: #1E9E5A; color: #fff; }
+.mm-checks { display: grid; gap: 6px; text-align: left; }
+.mm-checks div { border-radius: 10px; padding: 8px 12px; font-weight: 700; background: rgba(255,255,255,.12); }
+.mm-checks .bad { background: rgba(200, 16, 46, .35); border: 2px solid #FF5A6E; }
+.mm-board summary { cursor: pointer; font-weight: 900; list-style: none; }
+.mm-board summary::-webkit-details-marker { display: none; }
+.mm-pline { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin-top: 8px; }
+.mm-pline span { display: flex; flex-direction: column; align-items: center; font-size: 12px; position: relative; }
+.mm-pline span b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mm-pline span.dead { opacity: .45; filter: grayscale(1); } .mm-pline span.dead b { text-decoration: line-through; }
+.mm-pline span em { position: absolute; top: 0; right: 6px; font-style: normal; }
+.mm-gs { font-weight: 800; margin-top: 6px; } .mm-plog { font-size: 13px; opacity: .8; display: grid; gap: 2px; margin-top: 6px; text-align: left; }
+.mm-ov.saved { background: radial-gradient(circle at 50% 45%, rgba(30, 122, 74, .96), rgba(4, 30, 16, .98) 70%); }
+.mm-ov.saved h1 { animation: mmStamp .55s .3s cubic-bezier(.2,1.4,.4,1) both; }
+/* ---------- Who Did It?: votes, meetings, photo proof ---------- */
+.fn-big.mm.vote { background: #24265A; color: #fff; border-color: #F2B632; }
+.fn-big.mm.vote.ok { background: #1E7A4A; } .fn-big.mm.vote.no { background: #7A1426; }
+.fn-big.mm.vote .chip.on { background: #F2B632; color: #1A1B1F; }
+.mm-sel { display: grid; gap: 4px; text-align: left; font-weight: 800; font-size: 13px; }
+.mm-sel select { font: 700 18px var(--body, inherit); padding: 12px; border-radius: 12px; border: 3px solid #1A1B1F; background: #fff; color: #1A1B1F; }
+label.btn.off { opacity: .5; pointer-events: none; }
+.mm-scene { margin: .6vw 0 0; display: grid; justify-items: center; gap: 4px; }
+.mm-scene img { max-height: 28vh; max-width: 40vw; border: 6px solid #fff; border-radius: 6px; transform: rotate(-2.5deg); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.mm-scene figcaption { font-weight: 900; letter-spacing: .08em; color: #FFD56B; }
+.mm-scene.sm img { max-height: 200px; max-width: 100%; }
+.mm-gallery { display: flex; flex-wrap: wrap; gap: 1vw; justify-content: center; margin: 1vw 0; }
+.mm-gallery figure { margin: 0; background: #fff; padding: 6px 6px 4px; border-radius: 4px; transform: rotate(-2deg); box-shadow: 0 6px 18px rgba(0,0,0,.35); } .mm-gallery figure:nth-child(even) { transform: rotate(2deg); }
+.mm-gallery img { display: block; height: 14vh; max-width: 22vw; object-fit: cover; }
+.mm-gallery figcaption { font-weight: 900; font-size: 13px; color: #1A1B1F; text-align: center; }
+.mm-gallery.sm img { height: 90px; max-width: 120px; }
+.mm-ov.meet { background: radial-gradient(circle at 50% 45%, rgba(36, 38, 90, .97), rgba(8, 8, 26, .99) 70%); }
+.mm-ov.meet .mm-mini span { filter: grayscale(.9) opacity(.5); transition: .3s; } .mm-ov.meet .mm-mini span.in { filter: none; transform: translateY(-6px); }
+.mm-ov.vres.ok { background: rgba(10, 70, 35, .96); } .mm-ov.vres.no { background: rgba(90, 10, 20, .96); }
+.fn-alert.meet { background: radial-gradient(circle at 50% 40%, #F2B632 0%, #7A4A00 80%); color: #1A1B1F; }
+.fn-alert.meet h2 { text-shadow: none; }

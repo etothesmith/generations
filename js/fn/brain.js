@@ -123,6 +123,9 @@ export class Brain {
     if (n.kind === 'quip' && now > n.until) { this.stepQuip(); ch = true; }
     if (n.kind === 'quip' && n.stage === 'write' && Object.keys(n.answers).length >= Object.keys(s.players).length && Object.keys(s.players).length > 1) { this.stepQuip(); ch = true; }
     if (n.kind === 'mlt' && !n.reveal && Object.keys(n.votes).length >= Object.keys(s.players).length && Object.keys(s.players).length > 1) { this.revealMlt(); ch = true; }
+    // everybody picked: move on (after a 2-second beat), so longer timers never drag
+    if (n.kind === 'tot' && !n.between && !n.done && Object.keys(n.votes).length >= Object.keys(s.players).length && Object.keys(s.players).length > 1 && n.until - Date.now() > 2000) { n.until = Date.now() + 2000; ch = true; }
+    if (n.kind === 'quip' && n.stage === 'vote' && Object.keys(n.votes).length >= Object.keys(s.players).length && Object.keys(s.players).length > 1 && n.until - Date.now() > 2000) { n.until = Date.now() + 2000; ch = true; }
     if (ch || now - (s.brainAt || 0) > 20000) this.publish();
   }
 
@@ -169,7 +172,7 @@ export class Brain {
       case 'bwin': this.bracketWin(m, isHost || null, pid); break;
       case 'takeover': if (isHost && m.uid) { this.handoff = m.uid; this.later('handoff', 50, () => this.T.transferHost && this.T.transferHost(m.uid).then(() => { this.feed('📺 The TV took over hosting'); this.s.brainAt = 0; this.T.publishState(this.s); this.stop(); this.onChange(this.s, 'handoff'); })); } return;
       case 'host': if (isHost) this.hostCmd(m); break;
-      case 'mmKill': case 'mmSwap': case 'mmAcc': case 'mmGhost': case 'mmArm': case 'mmBump': case 'mmLoc': mmInput(this, pid, m); break;
+      case 'mmKill': case 'mmSwap': case 'mmAcc': case 'mmGhost': case 'mmArm': case 'mmBump': case 'mmLoc': case 'mmSave': case 'mmCheck': case 'mmMeet': case 'mmVote': mmInput(this, pid, m); break;
       case 'uoSub': case 'uoVote': case 'uoWho': uoInput(this, pid, m); break;
       case 'kitty': kittyInput(this, pid, m); break;
       case 'drStroke': case 'drUndo': case 'drClear': case 'drSkip': case 'drGuess': drInput(this, pid, m); break;
@@ -270,7 +273,7 @@ export class Brain {
     const order = shuffle([0, 1, 2, 3]);
     const correct = typeof q.answer === 'number' ? q.answer : 'ABCD'.indexOf(q.answer);
     const read = PACE_READ(q.prompt, q.choices);
-    s.now = { kind: 'flash', id: rid(), q: q.prompt, cat: q.category || '', ch: order.map((i) => q.choices[i]), a: enc(order.indexOf(correct)), ctx: q.culturalContext || '', openAt: Date.now() + read, closeAt: Date.now() + read + 20000 * slowX(s), answers: {}, at: {} };
+    s.now = { kind: 'flash', id: rid(), q: q.prompt, cat: q.category || '', ch: order.map((i) => q.choices[i]), a: enc(order.indexOf(correct)), ctx: q.culturalContext || '', openAt: Date.now() + read, closeAt: Date.now() + read + 30000 * slowX(s), answers: {}, at: {} };
     this.later('flash', read + 20000 * slowX(s) + 200, () => { if (this.s.now.kind === 'flash' && !this.s.now.reveal) { this.revealFlash(); this.publish(); } });
   }
   revealFlash() {
@@ -287,7 +290,7 @@ export class Brain {
     switch (m.cmd) {
       case 'popup': { const p = POPUPS.find((x) => x.id === m.id) || (m.custom ? { id: 'custom', emoji: '📣', t: String(m.custom).slice(0, 60), d: '', pts: 5 } : null); if (p) { s.now = { kind: 'popup', ...p, in: {}, until: Date.now() + 8 * 60000 }; this.feed(`${p.emoji} ${p.t}`); } break; }
       case 'flash': this.startFlash(); break;
-      case 'poll': { const P = m.q ? [m.q, m.opts] : pick(POLLS); s.now = { kind: 'poll', q: P[0], opts: P[1].slice(0, 4), votes: {}, until: Date.now() + 60000 }; break; }
+      case 'poll': { const P = m.q ? [m.q, m.opts] : pick(POLLS); s.now = { kind: 'poll', q: P[0], opts: P[1].slice(0, 4), votes: {}, until: Date.now() + 75000 * slowX(s) }; break; }
       case 'game': { s.seq = (s.seq || 0) + 1; s.now = { kind: 'game', game: m.game || 'generations', gcode: gameCode(s.code, s.seq), seq: s.seq, at: Date.now() }; this.feed('🎬 GENERATIONS is starting on the TV. Grab your phones!'); break; }
       case 'end': if (this.s.now.kind === 'uo') uoHost(this, { op: 'end' }); if (this.s.now.kind === 'dr') drHost(this, { op: 'end' }); this.closeNow(); break;
       case 'approve': this.settle(m.sid, !!m.ok, 'host'); break;
@@ -528,7 +531,7 @@ export class Brain {
   startMlt() {
     if (Object.keys(this.s.players).length < 3) { this.feed('Most Likely To needs at least 3 people'); return; }
     const q = this.deckPick('mlt', MOST_LIKELY);
-    this.s.now = { kind: 'mlt', id: rid(), q: `Who's most likely to ${q}?`, votes: {}, until: Date.now() + 50000 * slowX(this.s) };
+    this.s.now = { kind: 'mlt', id: rid(), q: `Who's most likely to ${q}?`, votes: {}, until: Date.now() + 75000 * slowX(this.s) };
   }
   revealMlt() {
     const n = this.s.now; n.reveal = true;
@@ -543,26 +546,26 @@ export class Brain {
   }
   startTot() {
     const qs = []; for (let k = 0; k < 5; k++) qs.push(this.deckPick('tot', THIS_OR_THAT));
-    this.s.now = { kind: 'tot', id: rid(), qs, i: 0, votes: {}, res: [], until: Date.now() + 13000 * slowX(this.s) };
+    this.s.now = { kind: 'tot', id: rid(), qs, i: 0, votes: {}, res: [], until: Date.now() + 22000 * slowX(this.s) };
   }
   stepTot() {
     const n = this.s.now;
     if (n.between) {
       n.between = false; n.i += 1; n.votes = {};
       if (n.i >= n.qs.length) { n.done = true; n.until = Date.now() + 9000; n.between = true; n.i = n.qs.length; return; }
-      n.until = Date.now() + 12000 * slowX(this.s); return;
+      n.until = Date.now() + 20000 * slowX(this.s); return;
     }
     if (n.done) { this.closeNow(); return; }
     const a = Object.values(n.votes).filter((v) => v === 0).length, b = Object.values(n.votes).filter((v) => v === 1).length;
     const win = a === b ? -1 : a > b ? 0 : 1;
     n.res = [...n.res, [a, b]];
     if (win >= 0) for (const [pid, v] of Object.entries(n.votes)) if (v === win) this.award(pid, 5, 'games');
-    n.between = true; n.until = Date.now() + 4000;
+    n.between = true; n.until = Date.now() + 6000;
   }
   startQuip() {
     if (Object.keys(this.s.players).length < 3) { this.feed('Answer Off needs at least 3 people'); return; }
     const q = this.deckPick('quip', ANSWER_OFF);
-    this.s.now = { kind: 'quip', id: rid(), q, stage: 'write', answers: {}, votes: {}, list: [], until: Date.now() + 80000 * slowX(this.s) };
+    this.s.now = { kind: 'quip', id: rid(), q, stage: 'write', answers: {}, votes: {}, list: [], until: Date.now() + 120000 * slowX(this.s) };
   }
   quipInput(pid, m) {
     const n = this.s.now; if (n.kind !== 'quip' || !this.P(pid)) return;
@@ -574,14 +577,14 @@ export class Brain {
     if (n.stage === 'write') {
       n.list = shuffle(Object.entries(n.answers).filter(([, t]) => t).map(([by, t]) => ({ by, t })));
       if (n.list.length < 2) { this.feed('Not enough answers for Answer Off. Next time!'); this.closeNow(); return; }
-      n.stage = 'vote'; n.until = Date.now() + 45000 * slowX(this.s); return;
+      n.stage = 'vote'; n.until = Date.now() + 70000 * slowX(this.s); return;
     }
     if (n.stage === 'vote') {
       const c = n.list.map((_, i) => Object.values(n.votes).filter((v) => v === i).length);
       n.list.forEach((x, i) => { x.v = c[i]; if (c[i]) this.award(x.by, 10 * c[i], 'games'); });
       const max = Math.max(...c); const w = n.list.filter((x) => x.v === max && max > 0);
       for (const x of w) this.award(x.by, 20, 'games', `😂 won Answer Off: "${x.t}"`);
-      n.stage = 'reveal'; n.until = Date.now() + 14000; return;
+      n.stage = 'reveal'; n.until = Date.now() + 18000; return;
     }
     this.closeNow();
   }

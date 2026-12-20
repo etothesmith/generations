@@ -3,7 +3,7 @@
 // gets it. Halfway through, the TV shows the first letter. A host-launched moment in every version.
 import { tidy, slowX } from './rules.js';
 
-export const DR_T = { draw: 75000, reveal: 9000 };
+export const DR_T = { draw: 90000, reveal: 12000 };
 export const DR_PTS = [30, 20, 10];
 export const DR_DRAWER = 10;
 export const DR_ROUNDS = [[0, 'Everybody draws once'], [5, '5 drawings'], [8, '8 drawings']];
