@@ -24,7 +24,7 @@ export const firebaseConfig = {
 // Push alerts (party alerts on the lock screen, even with the app closed).
 // Firebase console → Project settings → Cloud Messaging → Web Push certificates → "Generate key pair",
 // then paste the long public key here. Leave it empty and the app still alerts while it's open.
-export const VAPID_KEY = '';
+export const VAPID_KEY = 'BDYbdQxK1QPDkhNUKL0WHUc0UTpuJOpeSuq4C9ks4ZoC3weQ_qQsD5jIUYGBoDi3QikjGh4O8O-IU_pxdBvO-GI';
 
 export const USE_FIREBASE = !!(firebaseConfig.apiKey && firebaseConfig.databaseURL) && !/[?&]demo\b/.test(location.search);
 
