@@ -23198,5 +23198,4521 @@
   "acceptAlso": [],
   "culturalContext": "Parrish Street in Durham was its heart. Tulsa's Greenwood district had the same nickname.",
   "needsReview": false
+ },
+ {
+  "id": "bones-019",
+  "round": 1,
+  "category": "Spades & Dominoes",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "In Spades, a 'book' is…",
+  "choices": [
+   "One trick of four cards",
+   "A bid of seven",
+   "The score sheet",
+   "A hand with no spades"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Thirteen books are up for grabs every hand.",
+  "needsReview": false
+ },
+ {
+  "id": "bones-020",
+  "round": 2,
+  "category": "Spades & Dominoes",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "In Spades, 'going blind' means you bid…",
+  "choices": [
+   "Before you look at your cards",
+   "Zero books",
+   "All thirteen books",
+   "After everybody else"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Blind nil is the boldest move at the table.",
+  "needsReview": false
+ },
+ {
+  "id": "ride-021",
+  "round": 1,
+  "category": "Rides & Car Culture",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "The Monte Carlo was made by…",
+  "choices": [
+   "Chevrolet",
+   "Ford",
+   "Buick",
+   "Pontiac"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "A favorite for custom paint and rims.",
+  "needsReview": false
+ },
+ {
+  "id": "ride-022",
+  "round": 1,
+  "category": "Rides & Car Culture",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "A lowrider with 'hydraulics' can…",
+  "choices": [
+   "Hop and lower itself",
+   "Drive on water",
+   "Change color",
+   "Drive itself"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Lowrider culture took off in Los Angeles.",
+  "needsReview": false
+ },
+ {
+  "id": "ride-023",
+  "round": 2,
+  "category": "Rides & Car Culture",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "In Bay Area 'hyphy' culture, 'ghost riding the whip' means…",
+  "choices": [
+   "Dancing next to a rolling car with nobody at the wheel",
+   "Driving with the lights off",
+   "Racing at night",
+   "Parking in a tow-away zone"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Please don't try it.",
+  "needsReview": false
+ },
+ {
+  "id": "ride-024",
+  "round": 1,
+  "category": "Rides & Car Culture",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "'Hellcat' is the name for supercharged cars made by…",
+  "choices": [
+   "Dodge",
+   "Ford",
+   "Chevrolet",
+   "Tesla"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The Charger and Challenger Hellcats came out in 2015.",
+  "needsReview": false
+ },
+ {
+  "id": "hh-022",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Busta Rhymes's 2002 hit was 'Pass the…'",
+  "choices": [
+   "Courvoisier",
+   "Hennessy",
+   "Moët",
+   "Cristal"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "P. Diddy and Pharrell were on it too.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-023",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Who was the famous TV pitchman for Colt 45?",
+  "choices": [
+   "Billy Dee Williams",
+   "Richard Roundtree",
+   "Ron O'Neal",
+   "Fred Williamson"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "'It works every time.'",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-024",
+  "round": 1,
+  "category": "Happy Hour 🥃",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Rick Ross helped make which sparkling wine famous?",
+  "choices": [
+   "Luc Belaire",
+   "Cristal",
+   "Moët",
+   "Ace of Spades"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Its bottles light up in the club.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "hh-025",
+  "round": 2,
+  "category": "Happy Hour 🥃",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "A Long Island Iced Tea actually has…",
+  "choices": [
+   "No tea at all",
+   "Black tea",
+   "Green tea",
+   "Sweet tea"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The color comes from a splash of cola.",
+  "needsReview": false,
+  "adult": true
+ },
+ {
+  "id": "jazz-027",
+  "round": 2,
+  "category": "Jazz & Blues",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "Charlie Parker's nickname was…",
+  "choices": [
+   "Bird",
+   "Dizzy",
+   "Trane",
+   "Monk"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He helped invent bebop.",
+  "needsReview": false
+ },
+ {
+  "id": "jazz-028",
+  "round": 1,
+  "category": "Jazz & Blues",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "Cab Calloway's famous call-and-response song is 'Minnie the…'",
+  "choices": [
+   "Moocher",
+   "Mover",
+   "Monster",
+   "Mermaid"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Hi-de-hi-de-hi-de-ho!",
+  "needsReview": false
+ },
+ {
+  "id": "shop-028",
+  "round": 2,
+  "category": "Barbershop & Beauty Shop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "In the 2002 movie 'Barbershop,' which rapper played the shop's owner, Calvin?",
+  "choices": [
+   "Ice Cube",
+   "LL Cool J",
+   "Method Man",
+   "Common"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Cedric the Entertainer played Eddie.",
+  "needsReview": false
+ },
+ {
+  "id": "who-031",
+  "round": 2,
+  "category": "Who Said It?",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 3,
+  "prompt": "Who wrote, 'Injustice anywhere is a threat to justice everywhere'?",
+  "choices": [
+   "Dr. Martin Luther King Jr.",
+   "Malcolm X",
+   "Frederick Douglass",
+   "John Lewis"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "From his 1963 'Letter from Birmingham Jail.'",
+  "needsReview": false
+ },
+ {
+  "id": "who-032",
+  "round": 2,
+  "category": "Who Said It?",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Who urged people to get in 'good trouble, necessary trouble'?",
+  "choices": [
+   "John Lewis",
+   "Julian Bond",
+   "Andrew Young",
+   "Jesse Jackson"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He was beaten on the Edmund Pettus Bridge in 1965.",
+  "needsReview": false
+ },
+ {
+  "id": "who-033",
+  "round": 2,
+  "category": "Who Said It?",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Who said, 'You can't be what you can't see'?",
+  "choices": [
+   "Marian Wright Edelman",
+   "Oprah Winfrey",
+   "Michelle Obama",
+   "Ava DuVernay"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She founded the Children's Defense Fund.",
+  "needsReview": false
+ },
+ {
+  "id": "tag-030",
+  "round": 1,
+  "category": "Hashtag Decode",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Decode this hashtag: #NGL",
+  "choices": [
+   "Not Gonna Lie",
+   "New Game Live",
+   "Nobody Gets Left",
+   "Next Generation Leaders"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "tag-031",
+  "round": 1,
+  "category": "Hashtag Decode",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Decode this hashtag: #TBT",
+  "choices": [
+   "Throwback Thursday",
+   "Talk Back Tuesday",
+   "To Be Told",
+   "Take Back Time"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "tag-032",
+  "round": 1,
+  "category": "Hashtag Decode",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Decode this hashtag: #IYKYK",
+  "choices": [
+   "If You Know, You Know",
+   "If You Keep Yelling, Kid",
+   "I'm Young, Keep Your Keys",
+   "In Your Kitchen, Your Kingdom"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "tag-033",
+  "round": 1,
+  "category": "Hashtag Decode",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Decode this hashtag: #OOTD",
+  "choices": [
+   "Outfit Of The Day",
+   "Out Of The Door",
+   "On Our Third Date",
+   "Order Of The Dinner"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "tag-034",
+  "round": 1,
+  "category": "Hashtag Decode",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Decode this hashtag: #ICYMI",
+  "choices": [
+   "In Case You Missed It",
+   "I Can't Yell, My Insides",
+   "I Call You My Idol",
+   "It's Cold, You Might Ice"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "tag-035",
+  "round": 1,
+  "category": "Hashtag Decode",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Decode this hashtag: #SMH",
+  "choices": [
+   "Shaking My Head",
+   "So Much Happiness",
+   "Send Me Home",
+   "Sunday Morning Hymns"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "tag-036",
+  "round": 1,
+  "category": "Hashtag Decode",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Decode this hashtag: #FOMO",
+  "choices": [
+   "Fear Of Missing Out",
+   "Friends Over My Others",
+   "Feed Our Mama Often",
+   "Find One More Outfit"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "road-030",
+  "round": 2,
+  "category": "Black America Road Trip",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Dr. King's birth home and Ebenezer Baptist Church are in which city's Sweet Auburn district?",
+  "choices": [
+   "Atlanta",
+   "Birmingham",
+   "Montgomery",
+   "Savannah"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Sweet Auburn was once called the richest Black street in the world.",
+  "needsReview": false
+ },
+ {
+  "id": "road-031",
+  "round": 2,
+  "category": "Black America Road Trip",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Harlem is in which New York City borough?",
+  "choices": [
+   "Manhattan",
+   "Brooklyn",
+   "The Bronx",
+   "Queens"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Home of the Apollo Theater.",
+  "needsReview": false
+ },
+ {
+  "id": "road-032",
+  "round": 2,
+  "category": "Black America Road Trip",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Harriet Tubman has a national historical park in Auburn, New York, and another in the state where she was born, which is…",
+  "choices": [
+   "Maryland",
+   "Virginia",
+   "Delaware",
+   "Pennsylvania"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She was born on Maryland's Eastern Shore.",
+  "needsReview": false
+ },
+ {
+  "id": "road-033",
+  "round": 2,
+  "category": "Black America Road Trip",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "American Beach, a historic Black beach town started by Florida's first Black millionaire, A.L. Lewis, is on which island?",
+  "choices": [
+   "Amelia Island",
+   "Key West",
+   "Sanibel",
+   "Jekyll Island"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It was a safe beach for Black families during segregation.",
+  "needsReview": false
+ },
+ {
+  "id": "biz-030",
+  "round": 2,
+  "category": "Black Business & Money",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Tracee Ellis Ross founded which hair care line in 2019?",
+  "choices": [
+   "Pattern",
+   "Mielle",
+   "Carol's Daughter",
+   "Briogeo"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It's made for curly, coily and tight-textured hair.",
+  "needsReview": false
+ },
+ {
+  "id": "biz-031",
+  "round": 1,
+  "category": "Black Business & Money",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Famous Amos cookies were started by…",
+  "choices": [
+   "Wally Amos",
+   "Amos Lee",
+   "Amos Otis",
+   "Tommy Amos"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He opened his first store in Los Angeles in 1975.",
+  "needsReview": false
+ },
+ {
+  "id": "gospel-031",
+  "round": 2,
+  "category": "Church & Gospel",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Shirley Caesar's 'Hold My Mule' went viral again in 2016 as the…",
+  "choices": [
+   "#UNameItChallenge",
+   "#MannequinChallenge",
+   "#IceBucketChallenge",
+   "#InMyFeelingsChallenge"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "'You name it!'",
+  "needsReview": false
+ },
+ {
+  "id": "gospel-032",
+  "round": 2,
+  "category": "Church & Gospel",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 3,
+  "prompt": "CeCe Winans won Grammys in 2022 for which worship song?",
+  "choices": [
+   "Believe For It",
+   "Goodness of God",
+   "Way Maker",
+   "I Surrender"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It won Best Gospel Performance/Song.",
+  "needsReview": false
+ },
+ {
+  "id": "gospel-033",
+  "round": 2,
+  "category": "Church & Gospel",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "The worship song 'Way Maker' was written by which Nigerian gospel singer?",
+  "choices": [
+   "Sinach",
+   "Tasha Cobbs Leonard",
+   "Tye Tribbett",
+   "Jonathan McReynolds"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She released it in 2015 and it went worldwide.",
+  "needsReview": false
+ },
+ {
+  "id": "dance-032",
+  "round": 1,
+  "category": "Soul Train & Dance",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Which two dances does Silentó's 2015 hit 'Watch Me' teach?",
+  "choices": [
+   "The Whip and the Nae Nae",
+   "The Dougie and the Jerk",
+   "The Wobble and the Stanky Leg",
+   "The Bernie and the Shmoney"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It became a school-dance staple.",
+  "needsReview": false
+ },
+ {
+  "id": "dance-033",
+  "round": 2,
+  "category": "Soul Train & Dance",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "The 'Renegade' TikTok dance was created in 2019 by…",
+  "choices": [
+   "Jalaiah Harmon",
+   "Charli D'Amelio",
+   "Addison Rae",
+   "Keara Wilson"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She was a 14-year-old from the Atlanta area.",
+  "needsReview": false
+ },
+ {
+  "id": "dance-034",
+  "round": 2,
+  "category": "Soul Train & Dance",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "Which Atlanta group's 2015 'Look at My Dab' helped the dab go worldwide?",
+  "choices": [
+   "Migos",
+   "Rae Sremmurd",
+   "OutKast",
+   "Goodie Mob"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Cam Newton dabbed in the end zone the same year.",
+  "needsReview": false
+ },
+ {
+  "id": "comedy-033",
+  "round": 1,
+  "category": "Comedy Kings & Queens",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Druski's sketches are about a fake record label called…",
+  "choices": [
+   "Coulda Been Records",
+   "Might Be Music",
+   "Almost Famous Records",
+   "Should've Been Sound"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He started posting them during the pandemic.",
+  "needsReview": false
+ },
+ {
+  "id": "food-033",
+  "round": 2,
+  "category": "Soul Food Kitchen",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Who teamed up with Snoop Dogg on 'Martha & Snoop's Potluck Dinner Party'?",
+  "choices": [
+   "Martha Stewart",
+   "Rachael Ray",
+   "Paula Deen",
+   "Ina Garten"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The show started in 2016.",
+  "needsReview": false
+ },
+ {
+  "id": "food-034",
+  "round": 2,
+  "category": "Soul Food Kitchen",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Nashville hot chicken traces back to which family's restaurant?",
+  "choices": [
+   "Prince's Hot Chicken",
+   "Hattie B's",
+   "Gus's",
+   "Popeyes"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The story goes that it started as a girlfriend's revenge.",
+  "needsReview": false
+ },
+ {
+  "id": "food-035",
+  "round": 1,
+  "category": "Soul Food Kitchen",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Fried catfish is usually coated in…",
+  "choices": [
+   "Cornmeal",
+   "Breadcrumbs",
+   "Crushed crackers",
+   "Panko"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Hot sauce on the side.",
+  "needsReview": false
+ },
+ {
+  "id": "star-034",
+  "round": 2,
+  "category": "Trailblazers",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Ketanji Brown Jackson became the first Black woman on the Supreme Court in…",
+  "choices": [
+   "2022",
+   "2020",
+   "2018",
+   "2024"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She grew up in Miami.",
+  "needsReview": false
+ },
+ {
+  "id": "kids-034",
+  "round": 1,
+  "category": "Little Ones' Corner",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "On 'The Proud Family,' Penny's grandma is called…",
+  "choices": [
+   "Suga Mama",
+   "Big Mama",
+   "Nana",
+   "Granny"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Don't mess with Suga Mama.",
+  "needsReview": false
+ },
+ {
+  "id": "kids-035",
+  "round": 1,
+  "category": "Little Ones' Corner",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "'Gracie's Corner' is a YouTube channel full of…",
+  "choices": [
+   "Learning songs for kids",
+   "Cooking videos",
+   "Video game streams",
+   "Dance battles"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Its 'Ice Cream Song' has hundreds of millions of views.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-047",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Which rapper made 2019 the year of 'Hot Girl Summer'?",
+  "choices": [
+   "Megan Thee Stallion",
+   "Cardi B",
+   "City Girls",
+   "Saweetie"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Her album 'Fever' came out that May.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-048",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "SZA's 2022 album with 'Kill Bill' is…",
+  "choices": [
+   "SOS",
+   "Ctrl",
+   "Lana",
+   "Renaissance"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "'Ctrl' was her 2017 debut.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-049",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Which Nigerian star sang 'Last Last' (2022)?",
+  "choices": [
+   "Burna Boy",
+   "Wizkid",
+   "Davido",
+   "Rema"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It samples Toni Braxton's 'He Wasn't Man Enough.'",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-050",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Amapiano is a dance music style from…",
+  "choices": [
+   "South Africa",
+   "Nigeria",
+   "Ghana",
+   "Jamaica"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Listen for the log drum.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-051",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "Which rapper's 2006 'Tell Me When to Go' pushed Bay Area hyphy music nationwide?",
+  "choices": [
+   "E-40",
+   "Too Short",
+   "Mac Dre",
+   "MC Hammer"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Keak da Sneak was on it too.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-052",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Grammy-winning rapper Doechii is from which Florida city?",
+  "choices": [
+   "Tampa",
+   "Miami",
+   "Orlando",
+   "Jacksonville"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "'Alligator Bites Never Heal' won Best Rap Album in 2025.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-053",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Beyoncé's 2024 country album is…",
+  "choices": [
+   "Cowboy Carter",
+   "Renaissance",
+   "Lemonade",
+   "Texas Hold 'Em"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "'Texas Hold 'Em' was its first single.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-054",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "Who released 'Channel Orange' in 2012?",
+  "choices": [
+   "Frank Ocean",
+   "Miguel",
+   "The Weeknd",
+   "Usher"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It won the Grammy for Best Urban Contemporary Album.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-055",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Victoria Monét won the Grammy for Best New Artist in…",
+  "choices": [
+   "2024",
+   "2022",
+   "2023",
+   "2025"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Her hit was 'On My Mama.'",
+  "needsReview": false
+ },
+ {
+  "id": "sport-049",
+  "round": 1,
+  "category": "Sports Legends",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Who won the 100 meters at the 2024 Paris Olympics?",
+  "choices": [
+   "Noah Lyles",
+   "Fred Kerley",
+   "Christian Coleman",
+   "Kishane Thompson"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He won by five-thousandths of a second.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-050",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Which Las Vegas Aces star was the WNBA's MVP in 2024?",
+  "choices": [
+   "A'ja Wilson",
+   "Breanna Stewart",
+   "Candace Parker",
+   "Napheesa Collier"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It was her third MVP.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-051",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Gymnastics skills invented by Simone Biles are named…",
+  "choices": [
+   "The Biles",
+   "The Simone",
+   "The GOAT",
+   "The Twister"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "There are several, on floor, vault and beam.",
+  "needsReview": false
+ },
+ {
+  "id": "hbcu-035",
+  "round": 2,
+  "category": "HBCU Life",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "The Florida Classic, FAMU vs. Bethune-Cookman, is played every fall in…",
+  "choices": [
+   "Orlando",
+   "Tallahassee",
+   "Daytona Beach",
+   "Miami"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It's at Camping World Stadium.",
+  "needsReview": false
+ },
+ {
+  "id": "hbcu-036",
+  "round": 2,
+  "category": "HBCU Life",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "The Bayou Classic football game is Southern vs.…",
+  "choices": [
+   "Grambling State",
+   "Jackson State",
+   "Alcorn State",
+   "Prairie View A&M"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It's played in New Orleans every Thanksgiving weekend.",
+  "needsReview": false
+ },
+ {
+  "id": "hbcu-037",
+  "round": 2,
+  "category": "HBCU Life",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Kamala Harris graduated from which HBCU?",
+  "choices": [
+   "Howard University",
+   "Spelman College",
+   "Hampton University",
+   "Morgan State"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She joined Alpha Kappa Alpha there.",
+  "needsReview": false
+ },
+ {
+  "id": "hbcu-038",
+  "round": 2,
+  "category": "HBCU Life",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Which HBCU calls its homecoming 'GHOE,' the Greatest Homecoming on Earth?",
+  "choices": [
+   "North Carolina A&T",
+   "Howard",
+   "FAMU",
+   "Tennessee State"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Aggie Pride!",
+  "needsReview": false
+ },
+ {
+  "id": "tv-043",
+  "round": 2,
+  "category": "Black TV Classics",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "Issa Rae's HBO show 'Insecure' is set in…",
+  "choices": [
+   "Los Angeles",
+   "Atlanta",
+   "New York",
+   "Chicago"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Mostly in South L.A.",
+  "needsReview": false
+ },
+ {
+  "id": "tv-044",
+  "round": 1,
+  "category": "Black TV Classics",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "In Netflix's 'Family Reunion,' the McKellan family moves from Seattle to…",
+  "choices": [
+   "Georgia",
+   "Alabama",
+   "Texas",
+   "Louisiana"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Loretta Devine plays M'Dear.",
+  "needsReview": false
+ },
+ {
+  "id": "film-039",
+  "round": 2,
+  "category": "Classic Black Cinema",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Who directed 'Sinners' (2025), with Michael B. Jordan playing twins?",
+  "choices": [
+   "Ryan Coogler",
+   "Jordan Peele",
+   "Spike Lee",
+   "Barry Jenkins"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It's set in 1930s Mississippi.",
+  "needsReview": false
+ },
+ {
+  "id": "film-040",
+  "round": 2,
+  "category": "Classic Black Cinema",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "'Moonlight' won Best Picture in…",
+  "choices": [
+   "2017",
+   "2014",
+   "2019",
+   "2021"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The envelope mix-up with 'La La Land' made it unforgettable.",
+  "needsReview": false
+ },
+ {
+  "id": "film-041",
+  "round": 2,
+  "category": "Classic Black Cinema",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "'Love Jones' (1997) starred Larenz Tate and…",
+  "choices": [
+   "Nia Long",
+   "Sanaa Lathan",
+   "Gabrielle Union",
+   "Halle Berry"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It's set in Chicago's poetry scene.",
+  "needsReview": false
+ },
+ {
+  "id": "slang-039",
+  "round": 1,
+  "category": "Slang Across the Generations",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "If somebody is 'giving main character energy,' they're…",
+  "choices": [
+   "Acting like the star of the show",
+   "Being shy",
+   "Hungry",
+   "Running late"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Everybody else is just an extra.",
+  "needsReview": false
+ },
+ {
+  "id": "slang-040",
+  "round": 1,
+  "category": "Slang Across the Generations",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "In the '90s, somebody who thought they were the best was 'all that and a bag of…'",
+  "choices": [
+   "Chips",
+   "Candy",
+   "Popcorn",
+   "Fries"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Sometimes with a soda.",
+  "needsReview": false
+ },
+ {
+  "id": "slang-041",
+  "round": 1,
+  "category": "Slang Across the Generations",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "Calling somebody a 'jive turkey' meant they were…",
+  "choices": [
+   "Phony",
+   "A good cook",
+   "Very tall",
+   "A great dancer"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "A '70s classic.",
+  "needsReview": false
+ },
+ {
+  "id": "slang-042",
+  "round": 1,
+  "category": "Slang Across the Generations",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Eyebrows that are 'on fleek' are…",
+  "choices": [
+   "Perfect",
+   "Messy",
+   "Missing",
+   "Drawn on"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Kayla Newman, known as Peaches Monroee, coined it on Vine in 2014.",
+  "needsReview": false
+ },
+ {
+  "id": "slang-043",
+  "round": 1,
+  "category": "Slang Across the Generations",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "If somebody is 'delulu,' they're…",
+  "choices": [
+   "Delusional",
+   "Delightful",
+   "Late",
+   "Dramatic"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Delulu is the solulu?",
+  "needsReview": false
+ },
+ {
+  "id": "hist-044",
+  "round": 2,
+  "category": "Black History Deep Cuts",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Fort Mose, near St. Augustine, was the first free Black town in what's now the U.S. It was founded under which country's rule?",
+  "choices": [
+   "Spain",
+   "France",
+   "England",
+   "Mexico"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Spanish Florida offered freedom to people escaping slavery in the Carolinas.",
+  "needsReview": false
+ },
+ {
+  "id": "hist-045",
+  "round": 2,
+  "category": "Black History Deep Cuts",
+  "value": 500,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Which Black U.S. marshal is often said to have inspired the Lone Ranger?",
+  "choices": [
+   "Bass Reeves",
+   "Nat Love",
+   "Bill Pickett",
+   "Isom Dart"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He arrested over 3,000 people in Indian Territory.",
+  "needsReview": false
+ },
+ {
+  "id": "hist-046",
+  "round": 2,
+  "category": "Black History Deep Cuts",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "The 54th Massachusetts, shown in the movie 'Glory,' was a Civil War regiment of…",
+  "choices": [
+   "Black soldiers",
+   "Nurses",
+   "Sailors",
+   "Cavalry scouts"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "They led the attack on Fort Wagner in 1863.",
+  "needsReview": false
+ },
+ {
+  "id": "mama-034",
+  "round": 2,
+  "category": "Mama Said",
+  "value": 200,
+  "questionType": "saying",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Do I look like I'm made of…",
+  "choices": [
+   "Money",
+   "Time",
+   "Gold",
+   "Patience"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Every Black household has heard this one.",
+  "needsReview": false
+ },
+ {
+  "id": "mama-035",
+  "round": 2,
+  "category": "Mama Said",
+  "value": 200,
+  "questionType": "saying",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "No, we're not stopping. We got food at…",
+  "choices": [
+   "Home",
+   "Grandma's",
+   "Church",
+   "Work"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Every Black household has heard this one.",
+  "needsReview": false
+ },
+ {
+  "id": "mama-037",
+  "round": 2,
+  "category": "Mama Said",
+  "value": 200,
+  "questionType": "saying",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Cut off that light! Are you paying the…",
+  "choices": [
+   "Light bill?",
+   "Rent?",
+   "Water bill?",
+   "Car note?"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Every Black household has heard this one.",
+  "needsReview": false
+ },
+ {
+  "id": "emoji-037",
+  "round": 2,
+  "category": "Emoji Decode",
+  "value": 200,
+  "questionType": "emoji",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "🐸👸🏾🎺",
+  "choices": [
+   "The Princess and the Frog",
+   "Soul",
+   "Hair Love",
+   "The Proud Family"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "emoji-038",
+  "round": 2,
+  "category": "Emoji Decode",
+  "value": 200,
+  "questionType": "emoji",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "🚀👩🏾‍🔬🧮",
+  "choices": [
+   "Hidden Figures",
+   "Apollo 13",
+   "Space Jam",
+   "Black Panther"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "emoji-039",
+  "round": 2,
+  "category": "Emoji Decode",
+  "value": 200,
+  "questionType": "emoji",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "🏀🐰👽",
+  "choices": [
+   "Space Jam",
+   "Like Mike",
+   "Above the Rim",
+   "Coach Carter"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "emoji-040",
+  "round": 2,
+  "category": "Emoji Decode",
+  "value": 200,
+  "questionType": "emoji",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "💇🏾‍♀️❤️👨🏾",
+  "choices": [
+   "Hair Love",
+   "Beauty Shop",
+   "Barbershop",
+   "Akeelah and the Bee"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "emoji-041",
+  "round": 2,
+  "category": "Emoji Decode",
+  "value": 200,
+  "questionType": "emoji",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "🏀❤️🏀",
+  "choices": [
+   "Love & Basketball",
+   "He Got Game",
+   "Above the Rim",
+   "White Men Can't Jump"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "emoji-042",
+  "round": 2,
+  "category": "Emoji Decode",
+  "value": 200,
+  "questionType": "emoji",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "🚂🎵🕺🏾",
+  "choices": [
+   "Soul Train",
+   "American Bandstand",
+   "Showtime at the Apollo",
+   "Video Soul"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "emoji-043",
+  "round": 2,
+  "category": "Emoji Decode",
+  "value": 200,
+  "questionType": "emoji",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "🥁🎓🏈",
+  "choices": [
+   "Drumline",
+   "Stomp the Yard",
+   "School Daze",
+   "The Blind Side"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "era-069",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'I Wanna Dance with Somebody' — Whitney Houston",
+  "choices": [
+   "1970s",
+   "1980s",
+   "1990s",
+   "2000s"
+  ],
+  "answer": "B",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 1980s.",
+  "needsReview": false
+ },
+ {
+  "id": "era-071",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'Crazy in Love' — Beyoncé",
+  "choices": [
+   "1990s",
+   "2000s",
+   "2010s",
+   "2020s"
+  ],
+  "answer": "B",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 2000s.",
+  "needsReview": false
+ },
+ {
+  "id": "era-074",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'Uptown Funk' — Mark Ronson & Bruno Mars",
+  "choices": [
+   "1990s",
+   "2000s",
+   "2010s",
+   "2020s"
+  ],
+  "answer": "C",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 2010s.",
+  "needsReview": false
+ },
+ {
+  "id": "era-076",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'Essence' — Wizkid & Tems",
+  "choices": [
+   "1990s",
+   "2000s",
+   "2010s",
+   "2020s"
+  ],
+  "answer": "D",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 2020s.",
+  "needsReview": false
+ },
+ {
+  "id": "era-078",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'Lean on Me' — Bill Withers",
+  "choices": [
+   "1960s",
+   "1970s",
+   "1980s",
+   "1990s"
+  ],
+  "answer": "B",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 1970s.",
+  "needsReview": false
+ },
+ {
+  "id": "era-079",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'Kiss' — Prince",
+  "choices": [
+   "1970s",
+   "1980s",
+   "1990s",
+   "2000s"
+  ],
+  "answer": "B",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 1980s.",
+  "needsReview": false
+ },
+ {
+  "id": "era-080",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'Doo Wop (That Thing)' — Lauryn Hill",
+  "choices": [
+   "1980s",
+   "1990s",
+   "2000s",
+   "2010s"
+  ],
+  "answer": "B",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 1990s.",
+  "needsReview": false
+ },
+ {
+  "id": "maj-057",
+  "round": 2,
+  "category": "Majority Rules",
+  "value": 50,
+  "questionType": "majority_rules",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Best part of Thanksgiving?",
+  "choices": [
+   "The food",
+   "The football",
+   "The family drama",
+   "The leftovers"
+  ],
+  "answer": "",
+  "acceptAlso": [],
+  "culturalContext": "No right answer. The room decides!",
+  "needsReview": false
+ },
+ {
+  "id": "maj-058",
+  "round": 2,
+  "category": "Majority Rules",
+  "value": 50,
+  "questionType": "majority_rules",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Best way to spend a Saturday morning?",
+  "choices": [
+   "Cleaning to old-school music",
+   "Sleeping in",
+   "Breakfast out",
+   "Running errands"
+  ],
+  "answer": "",
+  "acceptAlso": [],
+  "culturalContext": "No right answer. The room decides!",
+  "needsReview": false
+ },
+ {
+  "id": "maj-059",
+  "round": 2,
+  "category": "Majority Rules",
+  "value": 50,
+  "questionType": "majority_rules",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Best decade for R&B?",
+  "choices": [
+   "The '90s",
+   "The '70s",
+   "The '80s",
+   "The 2000s"
+  ],
+  "answer": "",
+  "acceptAlso": [],
+  "culturalContext": "No right answer. The room decides!",
+  "needsReview": false
+ },
+ {
+  "id": "final-039",
+  "round": 3,
+  "category": "Final Wager",
+  "value": 0,
+  "questionType": "final",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "This town near Orlando, one of the oldest Black-incorporated towns in America, was Zora Neale Hurston's hometown.",
+  "choices": [],
+  "answer": "Eatonville",
+  "acceptAlso": [
+   "Eatonville, Florida"
+  ],
+  "culturalContext": "It was incorporated in 1887. Its Zora! Festival happens every January.",
+  "needsReview": false,
+  "finalCategory": "Florida History"
+ },
+ {
+  "id": "final-040",
+  "round": 3,
+  "category": "Final Wager",
+  "value": 0,
+  "questionType": "final",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "This group of Black WWII fighter pilots trained in Alabama and flew red-tailed planes.",
+  "choices": [],
+  "answer": "The Tuskegee Airmen",
+  "acceptAlso": [
+   "Tuskegee Airmen",
+   "Red Tails"
+  ],
+  "culturalContext": "They escorted bombers over Europe.",
+  "needsReview": false,
+  "finalCategory": "Military History"
+ },
+ {
+  "id": "kids-036",
+  "round": 1,
+  "category": "Little Ones' Corner",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "In double dutch, you jump over…",
+  "choices": [
+   "Two ropes turning opposite ways",
+   "One long rope",
+   "A hula hoop",
+   "Two ropes tied together"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Double dutch teams compete all over the world.",
+  "needsReview": false
+ },
+ {
+  "id": "hbcu-039",
+  "round": 1,
+  "category": "HBCU Life",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Stepping, the stomping-and-clapping performance, is a tradition of…",
+  "choices": [
+   "Black fraternities and sororities",
+   "Church choirs",
+   "Marching bands only",
+   "Cheerleading squads"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Step shows are a homecoming highlight.",
+  "needsReview": false
+ },
+ {
+  "id": "hbcu-040",
+  "round": 2,
+  "category": "HBCU Life",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Zeta Phi Beta's colors are…",
+  "choices": [
+   "Royal blue and white",
+   "Crimson and cream",
+   "Pink and green",
+   "Purple and gold"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Zeta was founded at Howard in 1920.",
+  "needsReview": false
+ },
+ {
+  "id": "hbcu-041",
+  "round": 2,
+  "category": "HBCU Life",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Iota Phi Theta, the youngest Divine Nine fraternity, was founded in 1963 at…",
+  "choices": [
+   "Morgan State University",
+   "Howard University",
+   "Hampton University",
+   "Tuskegee University"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Its founders were older students who worked full-time.",
+  "needsReview": false
+ },
+ {
+  "id": "hbcu-042",
+  "round": 2,
+  "category": "HBCU Life",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Which sorority's colors are crimson and cream?",
+  "choices": [
+   "Delta Sigma Theta",
+   "Alpha Kappa Alpha",
+   "Zeta Phi Beta",
+   "Sigma Gamma Rho"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Oo-oop!",
+  "needsReview": false
+ },
+ {
+  "id": "card-031",
+  "round": 2,
+  "category": "Card Check",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "In Tonk, you want to end the hand with the lowest…",
+  "choices": [
+   "Point total",
+   "Number of books",
+   "Number of spades",
+   "Number of jokers"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Drop when you think you're lowest.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-056",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Bob Marley's band was called…",
+  "choices": [
+   "The Wailers",
+   "The Skatalites",
+   "The Upsetters",
+   "Third World"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Bunny Wailer and Peter Tosh were original members.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-057",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Trinidad's carnival music, short for 'soul of calypso,' is called…",
+  "choices": [
+   "Soca",
+   "Zouk",
+   "Dancehall",
+   "Kompa"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Lord Shorty created it in the 1970s.",
+  "needsReview": false
+ },
+ {
+  "id": "soul-039",
+  "round": 2,
+  "category": "Motown & Soul",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "George Clinton led which funk collective?",
+  "choices": [
+   "Parliament-Funkadelic",
+   "The Gap Band",
+   "Kool & the Gang",
+   "Earth, Wind & Fire"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Their Mothership landed on stage.",
+  "needsReview": false
+ },
+ {
+  "id": "soul-040",
+  "round": 2,
+  "category": "Motown & Soul",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "Teena Marie was signed to Motown and mentored by…",
+  "choices": [
+   "Rick James",
+   "Marvin Gaye",
+   "Stevie Wonder",
+   "Smokey Robinson"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She was called the Ivory Queen of Soul.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-058",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "LaFace Records was founded by L.A. Reid and…",
+  "choices": [
+   "Babyface",
+   "Jermaine Dupri",
+   "Teddy Riley",
+   "Dallas Austin"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It signed TLC, Toni Braxton and OutKast.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-059",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "Jermaine Dupri founded which Atlanta label?",
+  "choices": [
+   "So So Def",
+   "LaFace",
+   "Grand Hustle",
+   "Quality Control"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He discovered Kris Kross at a mall.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-060",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "Birdman and Slim founded which New Orleans label?",
+  "choices": [
+   "Cash Money",
+   "No Limit",
+   "Rap-A-Lot",
+   "Def Jam South"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Lil Wayne signed with them as a kid.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-061",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "DMX's 1998 debut album is 'It's Dark and Hell Is…'",
+  "choices": [
+   "Hot",
+   "Cold",
+   "Coming",
+   "Here"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It debuted at No. 1.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-062",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 3,
+  "prompt": "Roc-A-Fella Records was founded by Jay-Z, Damon Dash and…",
+  "choices": [
+   "Kareem 'Biggs' Burke",
+   "Kanye West",
+   "Memphis Bleek",
+   "Russell Simmons"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "They started it in 1995.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-063",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Run-DMC's 1986 hit was 'My…'",
+  "choices": [
+   "Adidas",
+   "Nikes",
+   "Kicks",
+   "Sneakers"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It led to one of the first big rap sneaker deals.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-064",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 100,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Flavor Flav of Public Enemy is known for wearing a giant…",
+  "choices": [
+   "Clock",
+   "Chain",
+   "Hat",
+   "Pair of glasses"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Yeah, boyee!",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-065",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "The Wu-Tang Clan is from…",
+  "choices": [
+   "Staten Island",
+   "Queens",
+   "The Bronx",
+   "Harlem"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "They call it Shaolin.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-066",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "Timbaland produced many hits for Aaliyah and…",
+  "choices": [
+   "Missy Elliott",
+   "Lil' Kim",
+   "Eve",
+   "Foxy Brown"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He and Missy grew up together in Virginia.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-067",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "'The Boy Is Mine' (1998) was a duet by Brandy and…",
+  "choices": [
+   "Monica",
+   "Aaliyah",
+   "Mya",
+   "Tamia"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It spent 13 weeks at No. 1.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-068",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Alicia Keys's 2001 debut album is 'Songs in A…'",
+  "choices": [
+   "Minor",
+   "Major",
+   "Flat",
+   "Sharp"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "'Fallin'' was the first single.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-069",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "John Legend wrote 'All of Me' (2013) for…",
+  "choices": [
+   "Chrissy Teigen",
+   "His mother",
+   "His daughter",
+   "His grandmother"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "They married that year.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-070",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "The final Destiny's Child lineup was Beyoncé, Kelly Rowland and…",
+  "choices": [
+   "Michelle Williams",
+   "LeToya Luckett",
+   "LaTavia Roberson",
+   "Farrah Franklin"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The group started in Houston.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-071",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Nicki Minaj's fans are called the…",
+  "choices": [
+   "Barbz",
+   "Beyhive",
+   "Navy",
+   "Hotties"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The Navy is Rihanna's, and the Hotties are Megan's.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-072",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "H.E.R. stands for…",
+  "choices": [
+   "Having Everything Revealed",
+   "Her Everlasting Rhythm",
+   "Hear Every Rhyme",
+   "Hope, Energy, Respect"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She won an Oscar for 'Fight for You.'",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-073",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Jhené Aiko named her 2020 album 'Chilombo' after her…",
+  "choices": [
+   "Real last name",
+   "Hometown",
+   "Daughter",
+   "Dog"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It's her family name.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-074",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "J. Cole's '2014 Forest Hills Drive' is named after…",
+  "choices": [
+   "His childhood home's address",
+   "A street in Brooklyn",
+   "A golf course",
+   "His college dorm"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The house is in Fayetteville, North Carolina.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-075",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Tyler, the Creator first led which crew?",
+  "choices": [
+   "Odd Future",
+   "Pro Era",
+   "Top Dawg",
+   "Wu-Tang Clan"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Odd Future Wolf Gang Kill Them All.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-076",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Childish Gambino's 2018 video is 'This Is…'",
+  "choices": [
+   "America",
+   "Atlanta",
+   "Us",
+   "Real"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It won the Grammy for Song of the Year.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-077",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Chance the Rapper is from…",
+  "choices": [
+   "Chicago",
+   "Detroit",
+   "St. Louis",
+   "Milwaukee"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "'Coloring Book' won a Grammy without being sold in stores.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-078",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Tobe Nwigwe is from…",
+  "choices": [
+   "Houston",
+   "Atlanta",
+   "Memphis",
+   "Dallas"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He reps the Alief neighborhood.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-079",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "GloRilla is from…",
+  "choices": [
+   "Memphis",
+   "Atlanta",
+   "Houston",
+   "New Orleans"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "'F.N.F.' blew up in 2022.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-080",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Latto's 2021 hit is 'Big…'",
+  "choices": [
+   "Energy",
+   "Mood",
+   "Money",
+   "Vibes"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It samples Mariah Carey's 'Fantasy.'",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-081",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Ice Spice is from…",
+  "choices": [
+   "The Bronx",
+   "Brooklyn",
+   "Harlem",
+   "Queens"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "'Munch' was her breakout.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-082",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Before 'ICU,' Coco Jones starred in which Disney Channel movie?",
+  "choices": [
+   "Let It Shine",
+   "Camp Rock",
+   "High School Musical",
+   "The Cheetah Girls"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She now plays Hilary on 'Bel-Air.'",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-083",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Tyla, who sang 'Water' (2023), is from…",
+  "choices": [
+   "South Africa",
+   "Nigeria",
+   "Ghana",
+   "Kenya"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It won the first Grammy for Best African Music Performance.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-084",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Travis Scott is from…",
+  "choices": [
+   "Houston",
+   "Atlanta",
+   "Miami",
+   "Dallas"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "His Astroworld album is named after a Houston theme park.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-085",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Lil Baby and Gunna's 2018 hit is 'Drip…'",
+  "choices": [
+   "Too Hard",
+   "Harder",
+   "Season",
+   "Or Drown"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "'Drip Harder' is the album it came from.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-086",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "21 Savage's 2018 album is 'I Am > I…'",
+  "choices": [
+   "Was",
+   "Will",
+   "Can",
+   "Did"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He's from Atlanta by way of London.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-087",
+  "round": 1,
+  "category": "R&B & Hip-Hop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "Migos was Quavo, Offset and…",
+  "choices": [
+   "Takeoff",
+   "Lil Yachty",
+   "Gunna",
+   "Young Thug"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "They're from Gwinnett County, Georgia.",
+  "needsReview": false
+ },
+ {
+  "id": "film-042",
+  "round": 2,
+  "category": "Classic Black Cinema",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "In 'Devil in a Blue Dress' (1995), Denzel Washington plays detective…",
+  "choices": [
+   "Easy Rawlins",
+   "Alex Cross",
+   "John Shaft",
+   "Virgil Tibbs"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Walter Mosley wrote the book series.",
+  "needsReview": false
+ },
+ {
+  "id": "film-043",
+  "round": 1,
+  "category": "Classic Black Cinema",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Carl Weathers played which boxer in 'Rocky'?",
+  "choices": [
+   "Apollo Creed",
+   "Clubber Lang",
+   "Ivan Drago",
+   "Mickey"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Mr. T played Clubber Lang.",
+  "needsReview": false
+ },
+ {
+  "id": "film-044",
+  "round": 2,
+  "category": "Classic Black Cinema",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "Curtis Mayfield wrote the soundtrack for which 1972 film?",
+  "choices": [
+   "Super Fly",
+   "Shaft",
+   "Cleopatra Jones",
+   "Foxy Brown"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The soundtrack outsold the movie.",
+  "needsReview": false
+ },
+ {
+  "id": "film-045",
+  "round": 1,
+  "category": "Classic Black Cinema",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "In 'Sister Act' (1992), Whoopi Goldberg plays a lounge singer hiding out as a…",
+  "choices": [
+   "Nun",
+   "Teacher",
+   "Nurse",
+   "Maid"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Lauryn Hill was in the sequel.",
+  "needsReview": false
+ },
+ {
+  "id": "film-046",
+  "round": 2,
+  "category": "Classic Black Cinema",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 3,
+  "prompt": "'Menace II Society' (1993) was directed by…",
+  "choices": [
+   "The Hughes Brothers",
+   "John Singleton",
+   "Spike Lee",
+   "F. Gary Gray"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Albert and Allen Hughes were 21.",
+  "needsReview": false
+ },
+ {
+  "id": "film-047",
+  "round": 2,
+  "category": "Classic Black Cinema",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "In 'Poetic Justice' (1993), Janet Jackson's co-star was…",
+  "choices": [
+   "Tupac Shakur",
+   "Ice Cube",
+   "Omar Epps",
+   "Larenz Tate"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Maya Angelou wrote the poems.",
+  "needsReview": false
+ },
+ {
+  "id": "film-048",
+  "round": 2,
+  "category": "Classic Black Cinema",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "'Harlem Nights' (1989) starred Eddie Murphy, Richard Pryor and…",
+  "choices": [
+   "Redd Foxx",
+   "Bill Cosby",
+   "Sidney Poitier",
+   "Danny Glover"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Eddie Murphy wrote and directed it.",
+  "needsReview": false
+ },
+ {
+  "id": "film-049",
+  "round": 2,
+  "category": "Classic Black Cinema",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "Spike Lee's 'Crooklyn' (1994) is set in…",
+  "choices": [
+   "Brooklyn",
+   "Harlem",
+   "The Bronx",
+   "Queens"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It's based on his own childhood.",
+  "needsReview": false
+ },
+ {
+  "id": "film-050",
+  "round": 2,
+  "category": "Classic Black Cinema",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "'Baby Boy' (2001), starring Tyrese, was directed by…",
+  "choices": [
+   "John Singleton",
+   "Spike Lee",
+   "Tyler Perry",
+   "F. Gary Gray"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Taraji P. Henson played Yvette.",
+  "needsReview": false
+ },
+ {
+  "id": "film-051",
+  "round": 1,
+  "category": "Classic Black Cinema",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "In 'The Pursuit of Happyness' (2006), Will Smith starred with his real-life son…",
+  "choices": [
+   "Jaden",
+   "Trey",
+   "Willow",
+   "Justin"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Jaden was 8.",
+  "needsReview": false
+ },
+ {
+  "id": "film-052",
+  "round": 2,
+  "category": "Classic Black Cinema",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "Lupita Nyong'o won an Oscar for…",
+  "choices": [
+   "12 Years a Slave",
+   "Black Panther",
+   "Us",
+   "The Help"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It was her first feature film.",
+  "needsReview": false
+ },
+ {
+  "id": "film-053",
+  "round": 2,
+  "category": "Classic Black Cinema",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 3,
+  "prompt": "Daniel Kaluuya won an Oscar playing Fred Hampton in…",
+  "choices": [
+   "Judas and the Black Messiah",
+   "Get Out",
+   "Nope",
+   "Queen & Slim"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Hampton led the Illinois Black Panther Party.",
+  "needsReview": false
+ },
+ {
+  "id": "tv-045",
+  "round": 1,
+  "category": "Black TV Classics",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "Nichelle Nichols played Lieutenant Uhura on…",
+  "choices": [
+   "Star Trek",
+   "Star Wars",
+   "Battlestar Galactica",
+   "Lost in Space"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Dr. King personally asked her to stay on the show.",
+  "needsReview": false
+ },
+ {
+  "id": "tv-046",
+  "round": 1,
+  "category": "Black TV Classics",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "Kerry Washington played fixer Olivia Pope on…",
+  "choices": [
+   "Scandal",
+   "How to Get Away with Murder",
+   "Power",
+   "Empire"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Shonda Rhimes created it.",
+  "needsReview": false
+ },
+ {
+  "id": "tv-047",
+  "round": 2,
+  "category": "Black TV Classics",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "Viola Davis played law professor Annalise Keating on…",
+  "choices": [
+   "How to Get Away with Murder",
+   "Scandal",
+   "Greenleaf",
+   "Suits"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She became the first Black woman to win the Emmy for Best Actress in a Drama.",
+  "needsReview": false
+ },
+ {
+  "id": "tv-048",
+  "round": 2,
+  "category": "Black TV Classics",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "FX's 'Snowfall,' about 1980s L.A., was co-created by…",
+  "choices": [
+   "John Singleton",
+   "Ryan Coogler",
+   "Lee Daniels",
+   "Issa Rae"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Damson Idris plays Franklin Saint.",
+  "needsReview": false
+ },
+ {
+  "id": "tv-049",
+  "round": 2,
+  "category": "Black TV Classics",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Starz's 'BMF' tells the story of two brothers from…",
+  "choices": [
+   "Detroit",
+   "Atlanta",
+   "Chicago",
+   "Baltimore"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "50 Cent produced it.",
+  "needsReview": false
+ },
+ {
+  "id": "tv-050",
+  "round": 2,
+  "category": "Black TV Classics",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 3,
+  "prompt": "'All American' is based on the life of football player…",
+  "choices": [
+   "Spencer Paysinger",
+   "Michael Oher",
+   "Odell Beckham Jr.",
+   "Marshawn Lynch"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Michael Oher's story was 'The Blind Side.'",
+  "needsReview": false
+ },
+ {
+  "id": "tv-051",
+  "round": 1,
+  "category": "Black TV Classics",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 1,
+  "prompt": "On 'grown-ish,' Zoey Johnson is played by…",
+  "choices": [
+   "Yara Shahidi",
+   "Marsai Martin",
+   "Zendaya",
+   "Skai Jackson"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It spun off from 'black-ish.'",
+  "needsReview": false
+ },
+ {
+  "id": "tv-052",
+  "round": 1,
+  "category": "Black TV Classics",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "'My Wife and Kids' starred…",
+  "choices": [
+   "Damon Wayans",
+   "Bernie Mac",
+   "Cedric the Entertainer",
+   "Steve Harvey"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He played Michael Kyle.",
+  "needsReview": false
+ },
+ {
+  "id": "tv-053",
+  "round": 1,
+  "category": "Black TV Classics",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "On 'The Fresh Prince of Bel-Air,' Will's cousin who loves shopping is…",
+  "choices": [
+   "Hilary",
+   "Ashley",
+   "Vivian",
+   "Jazz"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Karyn Parsons played her.",
+  "needsReview": false
+ },
+ {
+  "id": "kids-037",
+  "round": 1,
+  "category": "Little Ones' Corner",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 1,
+  "prompt": "On 'Kenan & Kel,' Kel loved…",
+  "choices": [
+   "Orange soda",
+   "Grape soda",
+   "Root beer",
+   "Cola"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Who loves orange soda?",
+  "needsReview": false
+ },
+ {
+  "id": "kids-038",
+  "round": 2,
+  "category": "Little Ones' Corner",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "On 'Cousin Skeeter,' Skeeter was a…",
+  "choices": [
+   "Puppet",
+   "Robot",
+   "Dog",
+   "Ghost"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Bill Bellamy was his voice.",
+  "needsReview": false
+ },
+ {
+  "id": "kids-039",
+  "round": 2,
+  "category": "Little Ones' Corner",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "'Gullah Gullah Island' aired on…",
+  "choices": [
+   "Nick Jr.",
+   "PBS Kids",
+   "Disney Junior",
+   "Cartoon Network"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It was set on the South Carolina Sea Islands.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-052",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "Sha'Carri Richardson won the 100-meter world title in…",
+  "choices": [
+   "2023",
+   "2021",
+   "2019",
+   "2024"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She won it in Budapest.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-053",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Allyson Felix retired with how many Olympic medals, the most of any U.S. track athlete?",
+  "choices": [
+   "11",
+   "7",
+   "9",
+   "14"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Seven of them are gold.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-054",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 3,
+  "prompt": "Which boxer fought Roberto Durán in the famous 'No Más' fight?",
+  "choices": [
+   "Sugar Ray Leonard",
+   "Marvin Hagler",
+   "Thomas Hearns",
+   "Sugar Ray Robinson"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Durán quit in the eighth round in 1980.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-055",
+  "round": 1,
+  "category": "Sports Legends",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 1,
+  "prompt": "Kareem Abdul-Jabbar's famous shot was the…",
+  "choices": [
+   "Skyhook",
+   "Fadeaway",
+   "Finger roll",
+   "Dream Shake"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The Dream Shake belongs to Hakeem Olajuwon.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-056",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "USC basketball legend Cheryl Miller is the sister of NBA star…",
+  "choices": [
+   "Reggie Miller",
+   "Andre Miller",
+   "Mike Miller",
+   "Brad Miller"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She once scored 105 points in a high school game.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-057",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "In 2002, Lisa Leslie became the first WNBA player to…",
+  "choices": [
+   "Dunk in a game",
+   "Score 50 points",
+   "Win MVP",
+   "Play in the NBA"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She played for the Los Angeles Sparks.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-058",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Sheryl Swoopes was the first player ever signed by…",
+  "choices": [
+   "The WNBA",
+   "The NBA",
+   "The ABL",
+   "The EuroLeague"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She signed in 1996.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-059",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 500,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Maya Moore stepped away from the WNBA to help free…",
+  "choices": [
+   "Jonathan Irons",
+   "Kalief Browder",
+   "Rodney Reed",
+   "Curtis Flowers"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "His conviction was overturned in 2020, and they later married.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-060",
+  "round": 1,
+  "category": "Sports Legends",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "Ken Griffey Jr. was famous for wearing his cap…",
+  "choices": [
+   "Backward",
+   "Sideways",
+   "Upside down",
+   "Never"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The Kid.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-061",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "In 1899, Marshall 'Major' Taylor became a world champion in…",
+  "choices": [
+   "Cycling",
+   "Boxing",
+   "Track",
+   "Horse racing"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He was one of the first Black world champions in any sport.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-062",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 3,
+  "prompt": "Figure skater Surya Bonaly was famous for landing a backflip on…",
+  "choices": [
+   "One blade",
+   "Two hands",
+   "A trampoline",
+   "Roller skates"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "The move was banned in competition at the time.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-063",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "In 1988, Debi Thomas became the first Black athlete to win a Winter Olympics medal, in…",
+  "choices": [
+   "Figure skating",
+   "Bobsled",
+   "Speed skating",
+   "Skiing"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She later became a doctor.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-064",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "In 2002, Vonetta Flowers became the first Black athlete to win Winter Olympic gold, in…",
+  "choices": [
+   "Bobsled",
+   "Figure skating",
+   "Speed skating",
+   "Luge"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She started out as a sprinter.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-065",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "In 2006, Shani Davis became the first Black athlete to win an individual Winter Olympic gold, in…",
+  "choices": [
+   "Speed skating",
+   "Bobsled",
+   "Skiing",
+   "Snowboarding"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He grew up in Chicago.",
+  "needsReview": false
+ },
+ {
+  "id": "sport-066",
+  "round": 2,
+  "category": "Sports Legends",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Olympic swimmer Cullen Jones works to teach more Black kids to…",
+  "choices": [
+   "Swim",
+   "Read",
+   "Code",
+   "Skate"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He nearly drowned as a child.",
+  "needsReview": false
+ },
+ {
+  "id": "food-036",
+  "round": 2,
+  "category": "Soul Food Kitchen",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Roscoe's House of Chicken 'n Waffles started in…",
+  "choices": [
+   "Los Angeles",
+   "Atlanta",
+   "Harlem",
+   "Baltimore"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It opened in 1975.",
+  "needsReview": false
+ },
+ {
+  "id": "food-037",
+  "round": 2,
+  "category": "Soul Food Kitchen",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Hot water cornbread is…",
+  "choices": [
+   "Cornmeal mixed with boiling water and fried",
+   "Cornbread soaked in water",
+   "Steamed cornbread",
+   "Cornbread baked in a water bath"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Crispy outside, soft inside.",
+  "needsReview": false
+ },
+ {
+  "id": "food-038",
+  "round": 2,
+  "category": "Soul Food Kitchen",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Mumbo sauce, the sweet-and-tangy wing sauce, is famous in…",
+  "choices": [
+   "Washington, D.C.",
+   "Atlanta",
+   "Memphis",
+   "Philadelphia"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Carry-outs all over the city serve it.",
+  "needsReview": false
+ },
+ {
+  "id": "shop-029",
+  "round": 1,
+  "category": "Barbershop & Beauty Shop",
+  "value": 200,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 1,
+  "prompt": "A Jheri curl needed lots of…",
+  "choices": [
+   "Activator",
+   "Hairspray",
+   "Gel",
+   "Pomade"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Watch the couch!",
+  "needsReview": false
+ },
+ {
+  "id": "shop-030",
+  "round": 2,
+  "category": "Barbershop & Beauty Shop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "Finger waves were most popular in the…",
+  "choices": [
+   "1920s and '30s",
+   "1960s",
+   "1980s",
+   "2010s"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "They came back in the '90s too.",
+  "needsReview": false
+ },
+ {
+  "id": "road-034",
+  "round": 2,
+  "category": "Black America Road Trip",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Orlando's historic Black neighborhood just west of downtown is…",
+  "choices": [
+   "Parramore",
+   "Overtown",
+   "Frenchtown",
+   "Brownsville"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Overtown is in Miami; Frenchtown is in Tallahassee.",
+  "needsReview": false
+ },
+ {
+  "id": "road-035",
+  "round": 2,
+  "category": "Black America Road Trip",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Hayti is the historic Black neighborhood of…",
+  "choices": [
+   "Durham",
+   "Charlotte",
+   "Richmond",
+   "Raleigh"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It grew next to Parrish Street's 'Black Wall Street.'",
+  "needsReview": false
+ },
+ {
+  "id": "road-036",
+  "round": 2,
+  "category": "Black America Road Trip",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Boley, one of the largest all-Black towns of its time, is in…",
+  "choices": [
+   "Oklahoma",
+   "Kansas",
+   "Texas",
+   "Arkansas"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Booker T. Washington visited in 1905.",
+  "needsReview": false
+ },
+ {
+  "id": "road-037",
+  "round": 2,
+  "category": "Black America Road Trip",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Leimert Park is a Black cultural hub in…",
+  "choices": [
+   "Los Angeles",
+   "Oakland",
+   "Chicago",
+   "Houston"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Drum circles every Sunday.",
+  "needsReview": false
+ },
+ {
+  "id": "biz-032",
+  "round": 2,
+  "category": "Black Business & Money",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "Jet magazine's weekly photo of a woman in a swimsuit was called the…",
+  "choices": [
+   "Beauty of the Week",
+   "Jet Set",
+   "Cover Girl",
+   "Pin-Up of the Week"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It ran for over 60 years.",
+  "needsReview": false
+ },
+ {
+  "id": "biz-033",
+  "round": 2,
+  "category": "Black Business & Money",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "The Ebony Fashion Fair was a traveling…",
+  "choices": [
+   "Fashion show",
+   "Beauty pageant",
+   "Hair show",
+   "Music festival"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Eunice Johnson ran it for 50 years.",
+  "needsReview": false
+ },
+ {
+  "id": "civil-032",
+  "round": 2,
+  "category": "Civil Rights Movement",
+  "value": 500,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Florida NAACP leader Harry T. Moore was killed in a 1951 bombing at his home in…",
+  "choices": [
+   "Mims",
+   "Orlando",
+   "Tallahassee",
+   "Ocala"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Mims is in Brevard County. He and his wife Harriette both died.",
+  "needsReview": false
+ },
+ {
+  "id": "hist-047",
+  "round": 2,
+  "category": "Black History Deep Cuts",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 3,
+  "prompt": "Marcus Garvey's shipping company was called the Black Star…",
+  "choices": [
+   "Line",
+   "Fleet",
+   "Company",
+   "Express"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "He led the UNIA from Harlem.",
+  "needsReview": false
+ },
+ {
+  "id": "hist-048",
+  "round": 2,
+  "category": "Black History Deep Cuts",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Octavia E. Butler wrote 'Kindred' and which novel about a girl named Lauren Olamina?",
+  "choices": [
+   "Parable of the Sower",
+   "Dawn",
+   "The Fifth Season",
+   "Binti"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She was the first science fiction writer to win a MacArthur 'genius' grant.",
+  "needsReview": false
+ },
+ {
+  "id": "hist-049",
+  "round": 2,
+  "category": "Black History Deep Cuts",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Ta-Nehisi Coates wrote 'Between the World and Me' as a letter to his…",
+  "choices": [
+   "Son",
+   "Mother",
+   "Wife",
+   "Grandfather"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It won the National Book Award in 2015.",
+  "needsReview": false
+ },
+ {
+  "id": "inv-032",
+  "round": 2,
+  "category": "Inventors & Innovators",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Mary Jackson became NASA's first Black woman…",
+  "choices": [
+   "Engineer",
+   "Astronaut",
+   "Director",
+   "Pilot"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She's one of the women in 'Hidden Figures.'",
+  "needsReview": false
+ },
+ {
+  "id": "inv-033",
+  "round": 2,
+  "category": "Inventors & Innovators",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Dorothy Vaughan was NASA's first Black…",
+  "choices": [
+   "Supervisor",
+   "Astronaut",
+   "Pilot",
+   "Chemist"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She taught herself the computer language FORTRAN.",
+  "needsReview": false
+ },
+ {
+  "id": "who-034",
+  "round": 2,
+  "category": "Who Said It?",
+  "value": 500,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Who said, 'The most common way people give up their power is by thinking they don't have any'?",
+  "choices": [
+   "Alice Walker",
+   "Maya Angelou",
+   "Toni Morrison",
+   "bell hooks"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She wrote 'The Color Purple.'",
+  "needsReview": false
+ },
+ {
+  "id": "who-035",
+  "round": 2,
+  "category": "Who Said It?",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Who wrote, 'If you are silent about your pain, they'll kill you and say you enjoyed it'?",
+  "choices": [
+   "Zora Neale Hurston",
+   "Toni Morrison",
+   "Alice Walker",
+   "Nikki Giovanni"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She grew up in Eatonville, Florida.",
+  "needsReview": false
+ },
+ {
+  "id": "who-036",
+  "round": 2,
+  "category": "Who Said It?",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Who said, 'When one's mind is made up, this diminishes fear'?",
+  "choices": [
+   "Rosa Parks",
+   "Harriet Tubman",
+   "Coretta Scott King",
+   "Daisy Bates"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "She was 42 when she refused to give up her seat.",
+  "needsReview": false
+ },
+ {
+  "id": "who-037",
+  "round": 2,
+  "category": "Who Said It?",
+  "value": 500,
+  "questionType": "trivia",
+  "generationEra": "elders",
+  "difficulty": 3,
+  "prompt": "'Lifting as we climb' was the motto of the…",
+  "choices": [
+   "National Association of Colored Women's Clubs",
+   "NAACP",
+   "National Urban League",
+   "SCLC"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Mary Church Terrell was its first president.",
+  "needsReview": false
+ },
+ {
+  "id": "mama-038",
+  "round": 2,
+  "category": "Mama Said",
+  "value": 200,
+  "questionType": "saying",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Hard head makes a soft…",
+  "choices": [
+   "Behind",
+   "Pillow",
+   "Heart",
+   "Bed"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Every Black household has heard this one.",
+  "needsReview": false
+ },
+ {
+  "id": "mama-039",
+  "round": 2,
+  "category": "Mama Said",
+  "value": 200,
+  "questionType": "saying",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Don't let your mouth write a check your…",
+  "choices": [
+   "Behind can't cash",
+   "Wallet can't pay",
+   "Bank can't hold",
+   "Mama can't sign"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Every Black household has heard this one.",
+  "needsReview": false
+ },
+ {
+  "id": "emoji-044",
+  "round": 2,
+  "category": "Emoji Decode",
+  "value": 200,
+  "questionType": "emoji",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "🥊🦋🐝",
+  "choices": [
+   "Muhammad Ali",
+   "Mike Tyson",
+   "Floyd Mayweather",
+   "Joe Louis"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "emoji-045",
+  "round": 2,
+  "category": "Emoji Decode",
+  "value": 200,
+  "questionType": "emoji",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "🌙🏊🏾‍♂️💙",
+  "choices": [
+   "Moonlight",
+   "Blue Bloods",
+   "If Beale Street Could Talk",
+   "Waterboy"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "emoji-046",
+  "round": 2,
+  "category": "Emoji Decode",
+  "value": 200,
+  "questionType": "emoji",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "👀🏃🏾‍♂️🫖",
+  "choices": [
+   "Get Out",
+   "Us",
+   "Nope",
+   "Candyman"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "emoji-047",
+  "round": 2,
+  "category": "Emoji Decode",
+  "value": 200,
+  "questionType": "emoji",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "🐝🎤👑",
+  "choices": [
+   "Beyoncé",
+   "Queen Latifah",
+   "Lil' Kim",
+   "Rihanna"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "emoji-048",
+  "round": 2,
+  "category": "Emoji Decode",
+  "value": 200,
+  "questionType": "emoji",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "🏠🎉🕺🏾🕺🏾",
+  "choices": [
+   "House Party",
+   "Friday",
+   "The Wood",
+   "Boomerang"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "",
+  "needsReview": false
+ },
+ {
+  "id": "era-081",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'Super Freak' — Rick James",
+  "choices": [
+   "1970s",
+   "1980s",
+   "1990s",
+   "2000s"
+  ],
+  "answer": "B",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 1980s.",
+  "needsReview": false
+ },
+ {
+  "id": "era-082",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'Fantasy' — Mariah Carey",
+  "choices": [
+   "1980s",
+   "1990s",
+   "2000s",
+   "2010s"
+  ],
+  "answer": "B",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 1990s.",
+  "needsReview": false
+ },
+ {
+  "id": "era-083",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'No Diggity' — Blackstreet",
+  "choices": [
+   "1980s",
+   "1990s",
+   "2000s",
+   "2010s"
+  ],
+  "answer": "B",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 1990s.",
+  "needsReview": false
+ },
+ {
+  "id": "era-085",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'Umbrella' — Rihanna",
+  "choices": [
+   "1990s",
+   "2000s",
+   "2010s",
+   "2020s"
+  ],
+  "answer": "B",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 2000s.",
+  "needsReview": false
+ },
+ {
+  "id": "era-087",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'Water' — Tyla",
+  "choices": [
+   "1990s",
+   "2000s",
+   "2010s",
+   "2020s"
+  ],
+  "answer": "D",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 2020s.",
+  "needsReview": false
+ },
+ {
+  "id": "era-088",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'Endless Love' — Diana Ross & Lionel Richie",
+  "choices": [
+   "1970s",
+   "1980s",
+   "1990s",
+   "2000s"
+  ],
+  "answer": "B",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 1980s.",
+  "needsReview": false
+ },
+ {
+  "id": "era-090",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "elders",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'Lovely Day' — Bill Withers",
+  "choices": [
+   "1960s",
+   "1970s",
+   "1980s",
+   "1990s"
+  ],
+  "answer": "B",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 1970s.",
+  "needsReview": false
+ },
+ {
+  "id": "era-093",
+  "round": 2,
+  "category": "Name That Era",
+  "value": 200,
+  "questionType": "name_that_era",
+  "generationEra": "genz",
+  "difficulty": 2,
+  "prompt": "In which decade did this come out?\n'Leave the Door Open' — Silk Sonic",
+  "choices": [
+   "1990s",
+   "2000s",
+   "2010s",
+   "2020s"
+  ],
+  "answer": "D",
+  "acceptAlso": [],
+  "culturalContext": "It came out in the 2020s.",
+  "needsReview": false
+ },
+ {
+  "id": "maj-060",
+  "round": 2,
+  "category": "Majority Rules",
+  "value": 50,
+  "questionType": "majority_rules",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Best hot sauce?",
+  "choices": [
+   "Louisiana",
+   "Crystal",
+   "Texas Pete",
+   "Tabasco"
+  ],
+  "answer": "",
+  "acceptAlso": [],
+  "culturalContext": "No right answer. The room decides!",
+  "needsReview": false
+ },
+ {
+  "id": "maj-061",
+  "round": 2,
+  "category": "Majority Rules",
+  "value": 50,
+  "questionType": "majority_rules",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Best cereal growing up?",
+  "choices": [
+   "Fruity Pebbles",
+   "Frosted Flakes",
+   "Cinnamon Toast Crunch",
+   "Honey Nut Cheerios"
+  ],
+  "answer": "",
+  "acceptAlso": [],
+  "culturalContext": "No right answer. The room decides!",
+  "needsReview": false
+ },
+ {
+  "id": "maj-062",
+  "round": 2,
+  "category": "Majority Rules",
+  "value": 50,
+  "questionType": "majority_rules",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Worst thing to bring to the potluck?",
+  "choices": [
+   "Store-bought potato salad",
+   "Raisins in anything",
+   "Just an empty plate",
+   "Nothing at all"
+  ],
+  "answer": "",
+  "acceptAlso": [],
+  "culturalContext": "No right answer. The room decides!",
+  "needsReview": false
+ },
+ {
+  "id": "maj-063",
+  "round": 2,
+  "category": "Majority Rules",
+  "value": 50,
+  "questionType": "majority_rules",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Best road trip snack?",
+  "choices": [
+   "Sunflower seeds",
+   "Chips",
+   "Fried chicken in foil",
+   "Candy"
+  ],
+  "answer": "",
+  "acceptAlso": [],
+  "culturalContext": "No right answer. The room decides!",
+  "needsReview": false
+ },
+ {
+  "id": "maj-064",
+  "round": 2,
+  "category": "Majority Rules",
+  "value": 50,
+  "questionType": "majority_rules",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "When's the right time to leave a family party?",
+  "choices": [
+   "After the plates are packed",
+   "Before the dishes",
+   "When the music stops",
+   "When Grandma says so"
+  ],
+  "answer": "",
+  "acceptAlso": [],
+  "culturalContext": "No right answer. The room decides!",
+  "needsReview": false
+ },
+ {
+  "id": "ogg-039",
+  "round": 2,
+  "category": "One's Gotta Go",
+  "value": 200,
+  "questionType": "one_gotta_go",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Southern rappers — one's gotta go!",
+  "choices": [
+   "OutKast",
+   "Lil Wayne",
+   "T.I.",
+   "Ludacris"
+  ],
+  "answer": "",
+  "acceptAlso": [],
+  "culturalContext": "The room has spoken.",
+  "needsReview": false
+ },
+ {
+  "id": "ogg-040",
+  "round": 2,
+  "category": "One's Gotta Go",
+  "value": 200,
+  "questionType": "one_gotta_go",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Sneakers — one's gotta go!",
+  "choices": [
+   "Air Force 1s",
+   "Jordans",
+   "Timbs",
+   "Chucks"
+  ],
+  "answer": "",
+  "acceptAlso": [],
+  "culturalContext": "The room has spoken.",
+  "needsReview": false
+ },
+ {
+  "id": "ogg-041",
+  "round": 2,
+  "category": "One's Gotta Go",
+  "value": 200,
+  "questionType": "one_gotta_go",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Snacks — one's gotta go!",
+  "choices": [
+   "Hot Cheetos",
+   "Lemonheads",
+   "Honey buns",
+   "Pickles"
+  ],
+  "answer": "",
+  "acceptAlso": [],
+  "culturalContext": "The room has spoken.",
+  "needsReview": false
+ },
+ {
+  "id": "final-041",
+  "round": 3,
+  "category": "Final Wager",
+  "value": 0,
+  "questionType": "final",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "This Miami neighborhood, once called 'Colored Town,' was known as the 'Harlem of the South.'",
+  "choices": [],
+  "answer": "Overtown",
+  "acceptAlso": [
+   "Overtown, Miami"
+  ],
+  "culturalContext": "Billie Holiday and Nat King Cole played there when they couldn't stay on Miami Beach.",
+  "needsReview": false,
+  "finalCategory": "Florida History"
+ },
+ {
+  "id": "final-042",
+  "round": 3,
+  "category": "Final Wager",
+  "value": 0,
+  "questionType": "final",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "This 1964 summer campaign sent hundreds of college students to Mississippi to register Black voters.",
+  "choices": [],
+  "answer": "Freedom Summer",
+  "acceptAlso": [
+   "Mississippi Summer Project"
+  ],
+  "culturalContext": "SNCC and CORE organized it.",
+  "needsReview": false,
+  "finalCategory": "Civil Rights"
+ },
+ {
+  "id": "final-043",
+  "round": 3,
+  "category": "Final Wager",
+  "value": 0,
+  "questionType": "final",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "This NASA mathematician, played by Taraji P. Henson in 'Hidden Figures,' checked the numbers for John Glenn's orbit.",
+  "choices": [],
+  "answer": "Katherine Johnson",
+  "acceptAlso": [
+   "Katherine G. Johnson",
+   "Katherine Coleman Johnson"
+  ],
+  "culturalContext": "Glenn asked for her by name.",
+  "needsReview": false,
+  "finalCategory": "Science History"
+ },
+ {
+  "id": "hbcu-043",
+  "round": 2,
+  "category": "HBCU Life",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "Delta Sigma Theta was founded in 1913 at…",
+  "choices": [
+   "Howard University",
+   "Fisk University",
+   "Spelman College",
+   "Morehouse College"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Its first public act was marching in the 1913 women's suffrage parade.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-088",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "OutKast and Goodie Mob came out of the Atlanta crew called the…",
+  "choices": [
+   "Dungeon Family",
+   "Wu-Tang Clan",
+   "Hieroglyphics",
+   "Native Tongues"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Named for a basement studio.",
+  "needsReview": false
+ },
+ {
+  "id": "rnb-090",
+  "round": 2,
+  "category": "R&B & Hip-Hop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "millennial",
+  "difficulty": 2,
+  "prompt": "Solange's 2016 album is 'A Seat at the…'",
+  "choices": [
+   "Table",
+   "Bar",
+   "Counter",
+   "Front"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "'Cranes in the Sky' won a Grammy.",
+  "needsReview": false
+ },
+ {
+  "id": "food-040",
+  "round": 2,
+  "category": "Soul Food Kitchen",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 2,
+  "prompt": "In New Orleans, red beans and rice is traditionally eaten on…",
+  "choices": [
+   "Monday",
+   "Friday",
+   "Sunday",
+   "Wednesday"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Monday was wash day, so the beans cooked all day.",
+  "needsReview": false
+ },
+ {
+  "id": "shop-031",
+  "round": 2,
+  "category": "Barbershop & Beauty Shop",
+  "value": 300,
+  "questionType": "trivia",
+  "generationEra": "genx",
+  "difficulty": 2,
+  "prompt": "The 'Gumby,' a slanted high-top fade, was made famous by…",
+  "choices": [
+   "Bobby Brown",
+   "Will Smith",
+   "Big Daddy Kane",
+   "Kwamé"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "It was everywhere in the late '80s.",
+  "needsReview": false
+ },
+ {
+  "id": "road-038",
+  "round": 2,
+  "category": "Black America Road Trip",
+  "value": 400,
+  "questionType": "trivia",
+  "generationEra": "all",
+  "difficulty": 3,
+  "prompt": "Mound Bayou, founded in 1887 by formerly enslaved people, is in…",
+  "choices": [
+   "Mississippi",
+   "Alabama",
+   "Oklahoma",
+   "Kansas"
+  ],
+  "answer": "A",
+  "acceptAlso": [],
+  "culturalContext": "Theodore Roosevelt called it 'the jewel of the Delta.'",
+  "needsReview": false
+ },
+ {
+  "id": "maj-065",
+  "round": 2,
+  "category": "Majority Rules",
+  "value": 50,
+  "questionType": "majority_rules",
+  "generationEra": "all",
+  "difficulty": 1,
+  "prompt": "Best job at the cookout?",
+  "choices": [
+   "On the grill",
+   "The DJ",
+   "Running the spades table",
+   "Taste tester"
+  ],
+  "answer": "",
+  "acceptAlso": [],
+  "culturalContext": "No right answer. The room decides!",
+  "needsReview": false
  }
 ]
