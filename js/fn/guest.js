@@ -11,13 +11,15 @@ import { suPhone, suClick } from './setupui.js';
 import { pushCard, enablePush, pushStatus } from './push.js';
 import { mmPhone, mmClick, mmSensors, notifyBody, mmPhotoKill, mmSetPhotos } from './murderui.js';
 import { uoPhone, uoClick, uoSubmitCard } from './opinionui.js';
+import { stPhone, stClick } from './stringui.js';
+import { sideOf } from './string.js';
 import { kittyHtml, kittyClick } from './kitty.js';
 import { drPhone, drClick, syncPad } from './drawui.js';
 import { shareCard, cardFor } from './share.js';
 
 const app = document.getElementById('app');
 const demo = /[?&]demo\b/.test(location.search);
-let lastDeath = -1, lastBody = -1, lastSave = -1, lastVote = -1, hiddenAt = 0, wake = null;
+let lastDeath = -1, lastBody = -1, lastSave = -1, lastVote = -1, hiddenAt = 0, wake = null, lastTurn = '', lastTowel = '';
 let ev = null, S = null, pid = myPid(), key = '', tab = 'home', photos = {}, joined = false, lastSig = '', busy = false, toastT = 0;
 let prof = (() => { try { return JSON.parse((demo ? sessionStorage : localStorage).getItem('fn-profile') || 'null'); } catch (e) { return null; } })() || { name: '', av: randomAvatar() };
 let open = null; // a mission being done
@@ -36,6 +38,7 @@ async function boot() {
       ev = await openEvent({ create: { mode: ['weekend', 'killer', 'opinion'].includes(create) ? create : 'party', name: (QS.get('name') || '').slice(0, 40), branches: (QS.get('sides') || '').split('|').map((x) => x.trim()).filter(Boolean) }, onState });
       key = ev.key;
       if (QS.get('game') === 'setup') ev.send({ type: 'host', key, cmd: 'su', op: 'auto' });
+      if (QS.get('game') === 'string') ev.send({ type: 'host', key, cmd: 'st', op: 'lobby' });
       if (create === 'killer' && QS.get('screen') === 'phones') ev.send({ type: 'host', key, cmd: 'mm', op: 'opt', opt: { screen: 'phones' } });
       keepAwake();
       history.replaceState(null, '', `guest.html?e=${ev.code}${demo ? '&demo' : ''}`);
@@ -61,7 +64,9 @@ async function boot() {
     if (res.length) { for (const r of res) ev.send({ type: 'result', pid, game: r.game, won: !!r.won, rid: r.rid }); localStorage.setItem('fn-results', JSON.stringify(JSON.parse(localStorage.getItem('fn-results') || '[]').filter((r) => r.event !== ev.code))); }
   } catch (e) { /* none */ }
   if (prof.name && (localStorage.getItem('fn-joined-' + ev.code) === pid || key)) join();
-  setInterval(() => { if (S && (['flash', 'finale', 'oclock', 'mlt', 'tot', 'quip'].includes((S.now || {}).kind) || ((S.now || {}).kind === 'game' && Date.now() - S.now.at < 11000) || (((S.mm || {}).phase === 'live' || (S.uo || {}).phase === 'play' || (S.dr || {}).phase === 'play') && tab === 'home'))) render(); }, 1000);
+  setInterval(() => { if (S && (['flash', 'finale', 'oclock', 'mlt', 'tot', 'quip'].includes((S.now || {}).kind) || ((S.now || {}).kind === 'game' && Date.now() - S.now.at < 11000) || (((S.mm || {}).phase === 'live' || (S.uo || {}).phase === 'play' || (S.dr || {}).phase === 'play' || (S.st || {}).phase === 'play') && tab === 'home'))) render(); }, 1000);
+  // Enter adds your String answer
+  app.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.id === 'st-in') { e.preventDefault(); const b = app.querySelector('[data-act=st-say]'); if (b) b.click(); } });
   app.addEventListener('click', onClick);
   app.addEventListener('change', onChange);
 }
@@ -78,7 +83,7 @@ function onState(s) {
   if (joined && !s.players[pid] && !busy) { busy = true; setTimeout(() => { busy = false; if (S && !S.players[pid]) join(); }, 1500); }
   const n = s.now || {}, mine = Object.values(s.confirms || {}).find((c) => c.to === pid);
   const mm = s.mm || {};
-  const sig = (n.kind || '') + (n.id || n.seq || n.t || '') + (mine ? mine.from : '') + ((s.ann || [])[0] || {}).id + (mm.phase || '') + (mm.round || '') + ((mm.accNow || {}).id || '') + (((s.uo || {}).cur || {}).id || '') + (((s.dr || {}).cur || {}).id || '');
+  const sig = (n.kind || '') + (n.id || n.seq || n.t || '') + (mine ? mine.from : '') + ((s.ann || [])[0] || {}).id + (mm.phase || '') + (mm.round || '') + ((mm.accNow || {}).id || '') + (((s.uo || {}).cur || {}).id || '') + (((s.dr || {}).cur || {}).id || '') + ((s.st || {}).phase || '') + ((s.st || {}).n || '');
   if (sig !== lastSig) { if (lastSig && joined) { vib([60, 40, 60]); sfx('join'); if (n.kind !== 'ambient' || mine || mm.phase === 'live') tab = 'home'; } lastSig = sig; }
   // Who Did It?: you just found out you're dead
   const myDeath = ((mm.dead || {})[pid] || {}).at || 0;
@@ -112,6 +117,13 @@ function onState(s) {
     }
     lastVote = vs;
   }
+  // String: buzz when it's your turn, and when somebody throws the red towel
+  const sg = s.st || {}, myTurn = sg.phase === 'play' && sg.stage === 'turn' && sg.cur && sg.cur.side === sideOf(sg, pid) ? sg.cur.id : '';
+  if (myTurn && myTurn !== lastTurn && joined) { vib([120, 60, 120]); sfx('tick'); tab = 'home'; }
+  lastTurn = myTurn;
+  const tw = sg.phase === 'play' && sg.ch ? sg.ch.id : '';
+  if (tw && tw !== lastTowel && joined) { vib([250, 80, 250]); sfx('buzz'); tab = 'home'; }
+  lastTowel = tw;
   if (joined) mmSensors(s, pid, (m) => ev.send({ pid, ...m }));
   render();
 }
@@ -229,9 +241,11 @@ function homeHtml(s, me) {
   const cards = [];
   const drc = ['dr', 'drEnd'].includes(n.kind) ? drPhone(s, pid) : '';
   if (drc) cards.push(drc);
-  const uoc = !drc && (['uo', 'uoEnd'].includes(n.kind) || s.mode === 'opinion') ? uoPhone(s, pid) : '';
+  const stc = !drc && (['st', 'stEnd'].includes(n.kind) || (s.st || {}).phase === 'play') ? stPhone(s, pid) : '';
+  if (stc) cards.push(stc);
+  const uoc = !drc && !stc && (['uo', 'uoEnd'].includes(n.kind) || s.mode === 'opinion') ? uoPhone(s, pid) : '';
   if (uoc) cards.push(uoc);
-  const mmc = n.kind === 'mmEnd' || uoc || drc ? '' : mmPhone(s, pid);
+  const mmc = n.kind === 'mmEnd' || uoc || drc || stc ? '' : mmPhone(s, pid);
   if (mmc) cards.push(mmc);
   const suc = ['killer', 'opinion'].includes(s.mode) ? '' : suPhone(s, pid);
   const conf = Object.entries(s.confirms || {}).find(([, c]) => c.to === pid);
@@ -401,7 +415,7 @@ async function onClick(e) {
     case 'bwin': send({ type: 'bwin', bid: d.bid, r: +d.r, m: +d.m, w: d.w }); toast('🏅 Winner reported'); break;
     case 'push-on': { toast('🔔 Turning on alerts…'); const r = await enablePush(ev.T, S.code, pid); toast(r === 'on' ? '🔔 Alerts are on' : r === 'blocked' ? 'Alerts are blocked. Allow notifications for this site in your settings.' : "Alerts couldn't turn on here."); render(); break; }
     case 'push-ios-ok': localStorage.setItem('fn-push-ios-seen', '1'); render(); break;
-    default: if (a && a.startsWith('su-')) suClick(a, d, send, toast, render); else if (a && a.startsWith('mm-')) mmClick(a, d, send, toast, render); else if (a && a.startsWith('uo-')) uoClick(a, d, send, toast, render); else if (a && a.startsWith('kt-')) kittyClick(a, d, send, toast, render); else if (a && a.startsWith('dr-')) drClick(a, d, send, toast, render); else if (a && a.startsWith('share-')) { const o = cardFor(a.slice(6), S, pid); if (o) { toast('📤 Making your card…'); shareCard(o, S).then((r) => { if (r === 'downloaded') toast('📥 Saved to your phone'); }); } } break;
+    default: if (a && a.startsWith('su-')) suClick(a, d, send, toast, render); else if (a && a.startsWith('mm-')) mmClick(a, d, send, toast, render); else if (a && a.startsWith('uo-')) uoClick(a, d, send, toast, render); else if (a && a.startsWith('st-')) stClick(a, d, send, toast, render); else if (a && a.startsWith('kt-')) kittyClick(a, d, send, toast, render); else if (a && a.startsWith('dr-')) drClick(a, d, send, toast, render); else if (a && a.startsWith('share-')) { const o = cardFor(a.slice(6), S, pid); if (o) { toast('📤 Making your card…'); shareCard(o, S).then((r) => { if (r === 'downloaded') toast('📥 Saved to your phone'); }); } } break;
     case 'rename': { const v = document.getElementById('rn').value.trim(); if (v) { prof.name = v.slice(0, 16); join(); toast('Name changed'); } break; }
   }
 }

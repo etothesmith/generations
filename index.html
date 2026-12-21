@@ -38,6 +38,7 @@
     <button class="fn-v d2-t" data-mode="killer" style="--c:#B3203A"><span class="e">🔪</span><b>Who Did It?</b><small>Secret killer party game</small></button>
     <button class="fn-v d2-t" data-mode="opinion" style="--c:#E8590C"><span class="e">🔥</span><b>Unpopular Opinion</b><small>Hot takes, who said it</small></button>
     <button class="fn-v d2-t" data-mode="setup" style="--c:#5B3FA0"><span class="e">🎭</span><b>The Setup</b><small>Get them to do it, all party</small></button>
+    <button class="fn-v d2-t" data-mode="string" style="--c:#0F8A7E"><span class="e">🧵</span><b>String</b><small>Keep the list going</small></button>
   </div>
   <h2 class="d2-h"><span>Play right now</span></h2>
   <div class="d2-grid d2-play">
@@ -60,7 +61,7 @@
     </details>
     <details class="d2-drop"><summary>✨ What's new</summary>
       <div class="d2-list chips">
-        <span>🎭 The Setup (new game)</span><span>🩺 Doctor &amp; 🔍 Detective</span><span>🗳️ Votes &amp; meetings</span><span>📳 Who Did It?: phone-tap &amp; GPS kills</span><span>💀 Body alerts on every phone</span><span>⏰ Party navigator</span><span>📝 Sign-in list &amp; RSVPs</span><span>🥃 O'Clock alerts</span><span>🫵🏾 Most Likely To</span><span>↔️ This or That</span><span>😂 Answer Off</span><span>🍔 Cookout card game</span><span>⚔️ Battle of the Sexes</span>
+        <span>🧵 String (new game)</span><span>🟥 The red towel</span><span>🎭 The Setup (new game)</span><span>🩺 Doctor &amp; 🔍 Detective</span><span>🗳️ Votes &amp; meetings</span><span>📳 Who Did It?: phone-tap &amp; GPS kills</span><span>💀 Body alerts on every phone</span><span>⏰ Party navigator</span><span>📝 Sign-in list &amp; RSVPs</span><span>🥃 O'Clock alerts</span><span>🫵🏾 Most Likely To</span><span>↔️ This or That</span><span>😂 Answer Off</span><span>🍔 Cookout card game</span><span>⚔️ Battle of the Sexes</span>
       </div>
     </details>
   </div>
@@ -97,7 +98,7 @@
     location.href = c ? 'guest.html?e=' + encodeURIComponent(c) + demo : 'play.html';
   };
   $('code').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase(); });
-  const T = { night: '🎮 Game Night', party: '🎉 Party Room', weekend: '🏕️ The Weekend', killer: '🔪 Who Did It?', opinion: '🔥 Unpopular Opinion', setup: '🎭 The Setup' };
+  const T = { night: '🎮 Game Night', party: '🎉 Party Room', weekend: '🏕️ The Weekend', killer: '🔪 Who Did It?', opinion: '🔥 Unpopular Opinion', setup: '🎭 The Setup', string: '🧵 String' };
   document.querySelectorAll('.fn-v').forEach((b) => b.onclick = () => {
     pick = b.dataset.mode;
     $('sheetK').textContent = T[pick];
@@ -117,8 +118,8 @@
     if (pick === 'night') { location.href = 'host.html?auto=' + document.querySelector('input[name=mode]:checked').value + (name ? '&ename=' + name : '') + demo; return; }
     const sides = encodeURIComponent($('sides').value.split('\n').map((x) => x.trim()).filter(Boolean).join('|'));
     const phonesOnly = pick === 'killer' && (document.querySelector('input[name=scr]:checked') || {}).value === 'phones';
-    const isSetup = pick === 'setup'; // The Setup runs inside a Party Room and starts once 3 people are in
-    location.href = (narrow() || phonesOnly ? 'guest.html' : 'event.html') + '?new=' + (isSetup ? 'party' : pick) + (isSetup ? '&game=setup' : '') + (name ? '&name=' + name : '') + (sides ? '&sides=' + sides : '') + (phonesOnly ? '&screen=phones' : '') + demo;
+    const isSetup = pick === 'setup' || pick === 'string'; // The Setup and String run inside a Party Room
+    location.href = (narrow() || phonesOnly ? 'guest.html' : 'event.html') + '?new=' + (isSetup ? 'party' : pick) + (isSetup ? '&game=' + pick : '') + (name ? '&name=' + name : '') + (sides ? '&sides=' + sides : '') + (phonesOnly ? '&screen=phones' : '') + demo;
   };
   // pick up where you left off
   try {

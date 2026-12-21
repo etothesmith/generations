@@ -8,12 +8,13 @@ import { suHostBody } from './setupui.js';
 import { uoHostBody } from './opinionui.js';
 import { rulesOf } from './rules.js';
 import { drHostBody } from './drawui.js';
+import { stHostBody } from './stringui.js';
 
 let open = null;
 const sec = (id, t, body, s) => `<section class="hp-sec ${open === id ? 'open' : ''}"><button class="hp-h" data-hp-open="${id}">${t}</button>${open === id ? `<div class="hp-b">${body(s)}</div>` : ''}</section>`;
 
 export function hostPanelHtml(s, ctx) {
-  if (open === null) open = s.mode === 'killer' ? 'mm' : s.mode === 'opinion' ? 'uo' : 'now';
+  if (open === null) open = s.mode === 'killer' ? 'mm' : s.mode === 'opinion' ? 'uo' : ['lobby', 'play'].includes((s.st || {}).phase) ? 'st' : 'now';
   const pend = Object.entries(s.subs || {}).filter(([, x]) => x.st === 'wait');
   const n = s.now || {};
   const nowBody = () => `
@@ -122,13 +123,15 @@ export function hostPanelHtml(s, ctx) {
       <p class="hp-muted">Send updates with 📣 Announcements: the newest one shows on the invite too.</p>`;
   };
   const inviteSec = sec('invite', `💌 Invite & RSVPs${Object.keys(s.rsvp || {}).length ? ` <span class="hp-badge">${rsvpCounts(s).heads}</span>` : ''}`, inviteBody, s);
+  const stSec = sec('st', `🧵 String${(s.st || {}).phase === 'play' ? ' <span class="hp-badge">LIVE</span>' : ''}`, stHostBody, s);
   const uoSec = sec('uo', `🔥 Unpopular Opinion${(s.uo || {}).phase === 'play' ? ' <span class="hp-badge">LIVE</span>' : ''}`, uoHostBody, s);
-  if (s.mode === 'opinion') return `<div class="hp">${uoSec}${drSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${inviteSec}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
-  if (s.mode === 'killer') return `<div class="hp">${mmSec}${drSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${inviteSec}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
+  if (s.mode === 'opinion') return `<div class="hp">${uoSec}${stSec}${drSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${inviteSec}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
+  if (s.mode === 'killer') return `<div class="hp">${mmSec}${stSec}${drSec}${sec('now', '🎛️ Announcements and awards', nowBody, s)}${inviteSec}${rulesSec}${sec('event', '⚙️ Event and screens', eventBody, s)}</div>`;
   return `<div class="hp">
     ${sec('now', '🎛️ Right now', nowBody, s)}
     ${suSec}
     ${mmSec}
+    ${stSec}
     ${uoSec}
     ${drSec}
     ${sec('approve', `✅ Approve${pend.length ? ` <span class="hp-badge">${pend.length}</span>` : ''}`, approveBody, s)}
@@ -148,7 +151,7 @@ function listEd(list, label, fields, items, line) {
     <div class="hp-row wrap">${fields.map(([k, ph]) => `<input data-f="${list}.${k}" placeholder="${ph}" maxlength="60">`).join('')}<button class="btn sm" data-hp="logiadd" data-list="${list}">Add</button></div>`;
 }
 export function nowLabel(n) {
-  return ({ ambient: 'the party screen (photos, scores, what\'s next)', popup: `${n.emoji || ''} ${n.t || ''}`, flash: '⚡ Flash quiz', poll: '📊 Hot-take poll', game: '🎬 GENERATIONS', finale: '🎙️ Family Finale', finaleEnd: '🎙️ Family Finale results', awards: '🏆 Awards', oclock: `${n.emoji || ''} ${n.t || ''}`, mlt: '🫵🏾 Most Likely To', tot: '↔️ This or That', quip: '😂 Answer Off', mmEnd: '🔪 Who Did It? reveal', uo: '🔥 Unpopular Opinion', uoEnd: '🔥 Unpopular Opinion results', dr: '🎨 Draw It!', drEnd: '🎨 Draw It! results' })[n.kind] || n.kind;
+  return ({ ambient: 'the party screen (photos, scores, what\'s next)', popup: `${n.emoji || ''} ${n.t || ''}`, flash: '⚡ Flash quiz', poll: '📊 Hot-take poll', game: '🎬 GENERATIONS', finale: '🎙️ Family Finale', finaleEnd: '🎙️ Family Finale results', awards: '🏆 Awards', oclock: `${n.emoji || ''} ${n.t || ''}`, mlt: '🫵🏾 Most Likely To', tot: '↔️ This or That', quip: '😂 Answer Off', mmEnd: '🔪 Who Did It? reveal', st: '🧵 String', stEnd: '🧵 String results', uo: '🔥 Unpopular Opinion', uoEnd: '🔥 Unpopular Opinion results', dr: '🎨 Draw It!', drEnd: '🎨 Draw It! results' })[n.kind] || n.kind;
 }
 
 /** Wire the panel. send(cmdObject) sends a host command; rerender() redraws. */
@@ -187,6 +190,9 @@ export function bindHostPanel(root, send, rerender) {
       case 'mode': send({ cmd, mode: d.m }); break;
       case 'uoopt': send({ cmd: 'uo', op: 'opt', opt: { [d.k]: d.v } }); break;
       case 'uoop': send({ cmd: 'uo', op: d.op, one: !!d.one, id: d.id }); break;
+      case 'stopt': send({ cmd: 'st', op: 'opt', opt: { [d.k]: d.v } }); break;
+      case 'stop': if (d.op === 'end' && !confirm('End String now?')) return; send({ cmd: 'st', op: d.op, v: d.v }); break;
+      case 'sttopic': if (v('st-topic')) { send({ cmd: 'st', op: 'topic', t: v('st-topic') }); root.querySelector('#st-topic').value = ''; } break;
       case 'dropt': send({ cmd: 'dr', op: 'opt', [d.k]: d.v }); break;
       case 'drop': send({ cmd: 'dr', op: d.op }); break;
       case 'rule': send({ cmd: 'rules', [d.k]: d.k === 'spice' ? d.v : !!d.v }); break;

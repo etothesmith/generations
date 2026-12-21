@@ -10,11 +10,12 @@ import { confetti } from '../fx.js';
 import { mmTvPanel, mmTvOverlay, mmTvEnd } from './murderui.js';
 import { suTvPanel } from './setupui.js';
 import { uoTvLobby, uoTvLive, uoTvEnd } from './opinionui.js';
+import { stTvLive, stTvEnd } from './stringui.js';
 import { rsvpCounts } from './rsvp.js';
 import { drTv, drTvEnd } from './drawui.js';
 
 const app = document.getElementById('app');
-let ev = null, S = null, photos = {}, panel = 0, drawer = false, lastNow = '', lastAnn = '', facts = [], lastBody = -1, lastAcc = '', lastUo = '';
+let ev = null, S = null, photos = {}, panel = 0, drawer = false, lastNow = '', lastAnn = '', facts = [], lastBody = -1, lastAcc = '', lastUo = '', lastSt = '';
 const PANELS = ['board', 'photos', 'here', 'missions', 'next', 'book', 'fact'];
 
 boot();
@@ -26,6 +27,7 @@ async function boot() {
     if (create) {
       ev = await openEvent({ create: { mode: ['weekend', 'killer', 'opinion'].includes(create) ? create : 'party', name: (QS.get('name') || '').slice(0, 40), branches: (QS.get('sides') || '').split('|').map((x) => x.trim()).filter(Boolean) }, onState });
       if (QS.get('game') === 'setup') ev.send({ type: 'host', key: ev.key, cmd: 'su', op: 'auto' });
+      if (QS.get('game') === 'string') ev.send({ type: 'host', key: ev.key, cmd: 'st', op: 'lobby' });
       history.replaceState(null, '', `event.html?e=${ev.code}${/[?&]demo\b/.test(location.search) ? '&demo' : ''}`);
     } else {
       const code = (QS.get('e') || '').toUpperCase();
@@ -38,7 +40,7 @@ async function boot() {
   photos = photoStore(ev.T, () => render());
   try { const r = await fetch('data/questions.json'); const j = await r.json(); facts = (Array.isArray(j) ? j : j.questions || []).filter((q) => q.culturalContext && !q.adult).map((q) => q.culturalContext); } catch (e) { /* no facts */ }
   setInterval(() => { panel = (panel + 1) % PANELS.length; if (S && (S.now || {}).kind === 'ambient') render(); }, 13000);
-  setInterval(() => { if (S && (['flash', 'finale', 'popup', 'poll', 'mmEnd', 'uo', 'dr', 'oclock', 'mlt', 'tot', 'quip'].includes((S.now || {}).kind) || ['live', 'over'].includes((S.mm || {}).phase))) render(); }, 1000);
+  setInterval(() => { if (S && (['flash', 'finale', 'popup', 'poll', 'mmEnd', 'uo', 'dr', 'st', 'oclock', 'mlt', 'tot', 'quip'].includes((S.now || {}).kind) || ['live', 'over'].includes((S.mm || {}).phase))) render(); }, 1000);
   setInterval(() => { if (S) render(); }, 30000);
   document.addEventListener('keydown', (e) => { if (e.key === 'h' && ev.key) { drawer = !drawer; render(); } });
 }
@@ -64,6 +66,20 @@ function onState(s) {
     }
     lastStage = st;
   }
+  // String: a sound for every answer, strike, red towel and verdict
+  const sg = s.st || {}, sk = sg.phase === 'play' ? [sg.stage, (sg.list || []).length, (sg.last || {}).id || '', (sg.ch || {}).id || '', (sg.ch || {}).res ? 'r' : ''].join('.') : '';
+  if (sk !== lastSt) {
+    if (lastSt && sk) {
+      const [st0, n0, l0, c0, r0] = lastSt.split('.'), [st1, n1, l1, c1, r1] = sk.split('.');
+      if (c1 && c1 !== c0) sfx('airhorn');
+      else if (r1 && !r0) sfx(sg.ch.res.toss ? 'wrong' : 'fanfare');
+      else if (l1 && l1 !== l0) sfx(sg.last.out ? 'boo' : 'buzz');
+      else if (+n1 > +n0) sfx('correct');
+      else if (st1 === 'roundEnd' && st0 !== 'roundEnd') { sfx('fanfare'); setTimeout(() => confetti(80), 300); }
+      else if (st1 === 'ready' && st0 !== 'ready') sfx('whoosh');
+    }
+    lastSt = sk;
+  }
   const mm = s.mm || {};
   const b = (mm.body || {}).at || 0;
   if (b !== lastBody) { if (lastBody !== -1 && b) { sfx('ooh'); setTimeout(() => sfx('boo'), 400); document.body.classList.remove('fn-quake'); void document.body.offsetWidth; document.body.classList.add('fn-quake'); } lastBody = b; }
@@ -77,7 +93,7 @@ function onNewMoment(n) {
   if (['mlt', 'tot', 'quip'].includes(n.kind)) sfx('whoosh');
   if (n.kind === 'awards') { sfx('fanfare'); setTimeout(() => confetti(160), 600); }
   if (n.kind === 'drEnd') { sfx('fanfare'); setTimeout(() => confetti(120), 500); }
-  if (n.kind === 'uoEnd') { sfx('fanfare'); setTimeout(() => confetti(120), 500); }
+  if (n.kind === 'uoEnd' || n.kind === 'stEnd') { sfx('fanfare'); setTimeout(() => confetti(120), 500); }
   if (n.kind === 'mmEnd') { sfx('drumroll'); setTimeout(() => { sfx('fanfare'); if (S && S.mm && S.mm.winner === 'guests') confetti(160); }, 3000); }
   if (n.kind === 'game' && ev && ev.brain) {
     // the TV becomes the GENERATIONS stage; phones follow with the same code
@@ -190,6 +206,8 @@ function mainHtml(s, n) {
     case 'quip': return quipHtml(s, n);
     case 'mmEnd': return mmTvEnd(s, photos);
     case 'uo': return uoTvLive(s);
+    case 'st': return stTvLive(s);
+    case 'stEnd': return stTvEnd(s);
     case 'dr': return drTv(s);
     case 'drEnd': return drTvEnd(s);
     case 'uoEnd': return uoTvEnd(s);

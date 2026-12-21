@@ -4,6 +4,7 @@ import { MISSIONS, SECRETS, POPUPS, POLLS, AWARDS, PLANS, MOST_LIKELY, THIS_OR_T
 import { mmHost, mmInput, mmTick, normalizeMM, newMM } from './murder.js';
 import { suHost, suInput, suTick, normalizeSU } from './setup.js';
 import { uoHost, uoInput, uoTick, normalizeUO, newUO } from './opinion.js';
+import { stHost, stInput, stTick, normalizeST, newST } from './string.js';
 import { rulesOf, slowX, tidy } from './rules.js';
 import { kittyInput, normalizeKitty } from './kitty.js';
 import { drHost, drInput, drTick, normalizeDR, newDR } from './draw.js';
@@ -54,6 +55,7 @@ export function normalize(s) {
   normalizeMM(s);
   normalizeSU(s);
   normalizeUO(s);
+  normalizeST(s);
   normalizeKitty(s);
   normalizeDR(s);
   s.invite = s.invite || {}; s.invite.bring = toArr(s.invite.bring).map((b) => ({ ...b, by: toArr(b.by) })); s.rsvp = s.rsvp || {};
@@ -69,7 +71,7 @@ export function newEvent({ code, mode, name, split, branches }) {
     now: { kind: 'ambient' }, feed: [], ann: [], sched: [], themes: {}, logi: { rooms: [], meals: [], rides: [], signups: [], info: {} },
     brackets: [], stories: [], awards: [], reacts: [], usedQ: [],
     start: 0, guests: {}, book: [], sip: { on: false, cap: 3, every: 0, next: 0, n: {}, rounds: 0 }, used: {},
-    mm: newMM(), uo: newUO(), dr: newDR(),
+    mm: newMM(), uo: newUO(), dr: newDR(), st: newST(),
   };
 }
 
@@ -118,6 +120,7 @@ export class Brain {
     if (mmTick(this)) ch = true;
     if (suTick(this)) ch = true;
     if (uoTick(this)) ch = true;
+    if (stTick(this)) ch = true;
     if (drTick(this)) ch = true;
     s.reacts = (s.reacts || []).filter((r) => now - r.at < 8000);
     if (this.cueTick(now)) ch = true;
@@ -182,6 +185,7 @@ export class Brain {
       case 'mmKill': case 'mmSwap': case 'mmAcc': case 'mmGhost': case 'mmArm': case 'mmBump': case 'mmLoc': case 'mmSave': case 'mmCheck': case 'mmMeet': case 'mmVote': mmInput(this, pid, m); break;
       case 'suDid': case 'suConfirm': case 'suSwap': case 'suCall': suInput(this, pid, m); break;
       case 'uoSub': case 'uoVote': case 'uoWho': uoInput(this, pid, m); break;
+      case 'stSay': case 'stNone': case 'stTowel': case 'stVote': stInput(this, pid, m); break;
       case 'kitty': kittyInput(this, pid, m); break;
       case 'drStroke': case 'drUndo': case 'drClear': case 'drSkip': case 'drGuess': drInput(this, pid, m); break;
       case 'rsvp': {
@@ -300,7 +304,7 @@ export class Brain {
       case 'flash': this.startFlash(); break;
       case 'poll': { const P = m.q ? [m.q, m.opts] : pick(POLLS); s.now = { kind: 'poll', q: P[0], opts: P[1].slice(0, 4), votes: {}, until: Date.now() + 75000 * slowX(s) }; break; }
       case 'game': { s.seq = (s.seq || 0) + 1; s.now = { kind: 'game', game: m.game || 'generations', gcode: gameCode(s.code, s.seq), seq: s.seq, at: Date.now() }; this.feed('🎬 GENERATIONS is starting on the TV. Grab your phones!'); break; }
-      case 'end': if (this.s.now.kind === 'uo') uoHost(this, { op: 'end' }); if (this.s.now.kind === 'dr') drHost(this, { op: 'end' }); this.closeNow(); break;
+      case 'end': if (this.s.now.kind === 'uo') uoHost(this, { op: 'end' }); if (this.s.now.kind === 'dr') drHost(this, { op: 'end' }); if (['st', 'stEnd'].includes(this.s.now.kind)) stHost(this, { op: (this.s.st || {}).phase === 'play' ? 'end' : 'off' }); this.closeNow(); break;
       case 'approve': this.settle(m.sid, !!m.ok, 'host'); break;
       case 'bonus': this.award(m.pid, Number(m.n) || 10, null, m.why || 'host bonus'); break;
       case 'name': s.name = String(m.name || '').slice(0, 40); break;
@@ -370,6 +374,7 @@ export class Brain {
       case 'su': suHost(this, m); break;
       case 'uo': uoHost(this, m); break;
       case 'dr': drHost(this, m); break;
+      case 'st': stHost(this, m); break;
     }
   }
 

@@ -640,3 +640,66 @@ label.btn.off { opacity: .5; pointer-events: none; }
 .su-tvrows .r.top { background: #F2B632; }
 .su-tvrows .r b { text-align: left; } .su-tvrows .r em { font-style: normal; opacity: .7; } .su-tvrows .r i { font-style: normal; font-weight: 900; font-size: 1.3em; }
 .su-how { max-width: 70%; font-weight: 700; opacity: .85; }
+
+/* ---------- 🧵 String ---------- */
+.fn-big.st { background: #E6FAF7; }
+.fn-big.st.up { background: #FFF3C4; border-color: var(--ink); }
+.fn-big.st.towel { background: #FFE1E1; }
+.st-topic { font: 26px/1.1 var(--display); color: #0B6B62; }
+.st-sing { font-weight: 900; color: #7A1426; }
+.st-your { font: 22px var(--display); }
+.st-bar { height: 12px; background: rgba(0,0,0,.12); border: 2px solid var(--ink); border-radius: 99px; overflow: hidden; } .st-bar i { display: block; height: 100%; background: #0F8A7E; transition: width 1s linear; }
+.fn-big input.st-in { font: 22px var(--display); text-align: center; padding: 12px; }
+.st-me { font-weight: 800; font-size: 14px; display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.st-x { display: inline-flex; gap: 4px; vertical-align: middle; }
+.st-x i { width: .9em; height: .9em; border: 2px solid var(--ink); border-radius: 4px; background: #fff; display: inline-block; }
+.st-x i.on { background: #C8102E; }
+.st-plist { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.st-plist span { background: #fff; border: 2px solid var(--ink); border-radius: 99px; padding: 3px 10px; font-weight: 800; font-size: 14px; }
+.st-plist span:first-child { background: #0F8A7E; color: #fff; }
+.st-plist span.tossed, .st-wall span.tossed { text-decoration: line-through; opacity: .45; background: #eee; color: var(--ink); }
+.st-upnow { font: 20px var(--display); display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.st-who { display: inline-flex; align-items: center; gap: 6px; font-family: var(--display); }
+.st-team { display: inline-block; background: var(--c); color: #fff; border: 3px solid var(--ink); border-radius: 12px; padding: 2px 12px; font-family: var(--display); -webkit-text-stroke: 0; }
+.st-twl { display: grid; gap: 6px; background: #fff; border: 2.5px dashed #C8102E; border-radius: 14px; padding: 10px; }
+.btn.st-towel { background: #C8102E; color: #fff; }
+.btn.st-keep.on { background: #1E9E5A; color: #fff; } .btn.st-toss.on { background: #C8102E; color: #fff; }
+.st-ch { font: 28px/1.1 var(--display); }
+.st-last { background: #1A1B1F; color: #fff; border-radius: 12px; padding: 6px 12px; font-weight: 800; font-size: 14px; animation: fnRise .4s both; }
+.st-last.out { background: #C8102E; }
+/* TV */
+.st-tv { flex: 1; display: flex; flex-direction: column; gap: .9vw; text-align: center; min-height: 0; }
+.st-tv.lobby, .st-tv.end { justify-content: center; align-items: center; }
+.st-tv h2 { margin: 0; }
+.st-logo { font: clamp(40px, 5vw, 96px)/1 var(--display); color: #0F8A7E; -webkit-text-stroke: .04em var(--ink); paint-order: stroke fill; }
+.st-logo.sm { font-size: clamp(20px, 2vw, 34px); }
+.st-tvh { display: flex; justify-content: space-between; align-items: center; font-weight: 900; }
+.st-cnt { font-size: clamp(14px, 1.3vw, 22px); }
+.st-tvtopic { font: clamp(36px, 4.6vw, 90px)/1.02 var(--display); color: #fff; -webkit-text-stroke: .05em var(--ink); paint-order: stroke fill; text-shadow: .06em .08em 0 var(--ink); animation: fnPop .5s both; }
+.st-tv .st-sing { font-size: clamp(16px, 1.5vw, 26px); }
+.st-sample { font: clamp(28px, 3vw, 56px) var(--display); background: #fff; border: 4px solid var(--ink); border-radius: 22px; padding: 1vw 2vw; box-shadow: 6px 8px 0 var(--ink); }
+.st-sample small { display: block; font: 800 clamp(14px, 1.2vw, 20px) var(--body); opacity: .7; }
+.st-tv .mm-how { color: var(--ink); max-width: 64ch; text-align: left; font-size: clamp(15px, 1.3vw, 23px); }
+.st-n { font-weight: 800; font-size: clamp(14px, 1.3vw, 22px); }
+.st-ready { font: clamp(30px, 3.4vw, 64px) var(--display); } .st-ready b { color: #0F8A7E; }
+.st-up { font: clamp(26px, 2.8vw, 52px) var(--display); display: flex; align-items: center; justify-content: center; gap: 1vw; animation: fnRise .35s both; }
+.st-up .st-team { font-size: 1em; }
+.st-tv .st-last { align-self: center; font-size: clamp(15px, 1.4vw, 26px); }
+.st-wall { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: .6vw; padding: .4vw; }
+.st-wall span { background: #fff; border: 3px solid var(--ink); border-radius: 99px; padding: .3vw 1.1vw; font: clamp(16px, 1.6vw, 30px) var(--display); box-shadow: 3px 4px 0 var(--ink); }
+.st-wall span.new { background: #0F8A7E; color: #fff; animation: fnPop .45s both; }
+.st-wall span.held { border-color: #1E9E5A; }
+.st-wall em { opacity: .6; font-weight: 800; font-size: clamp(16px, 1.5vw, 26px); }
+.st-sides { display: flex; flex-wrap: wrap; gap: .6vw; justify-content: center; }
+.st-side { display: flex; align-items: center; gap: .5vw; background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: .3vw .8vw; font-size: clamp(13px, 1.2vw, 20px); }
+.st-side[style] { background: var(--c); color: #fff; } .st-side[style] b { text-align: left; } .st-side[style] small { display: block; font: 700 .75em var(--body); opacity: .9; }
+.st-side[style].up { background: var(--c); outline: 4px solid #FFE08A; }
+.st-side.up { background: #FFE08A; transform: translateY(-3px); box-shadow: 0 5px 0 var(--ink); }
+.st-side.out { opacity: .4; filter: grayscale(1); }
+.st-towelbox { align-self: center; background: #C8102E; color: #fff; border: 5px solid var(--ink); border-radius: 26px; padding: 1.2vw 3vw; box-shadow: 8px 10px 0 var(--ink); display: grid; gap: .6vw; min-width: 50%; animation: fnPop .45s both; }
+.st-towelbox.kept { background: #1E9E5A; } .st-towelbox.tossed { background: #7A1426; }
+.st-towelh { font: clamp(30px, 3.6vw, 70px) var(--display); }
+.st-towelq { font: clamp(34px, 4vw, 80px) var(--display); background: #fff; color: var(--ink); border: 4px solid var(--ink); border-radius: 18px; padding: .4vw 1.4vw; }
+.st-verdict { font: clamp(34px, 4vw, 80px) var(--display); }
+.st-towelbox .fn-tbar { max-width: 90%; background: rgba(255,255,255,.3); }
+.st-win { font: clamp(30px, 3.4vw, 64px) var(--display); display: flex; align-items: center; justify-content: center; gap: 1vw; flex-wrap: wrap; animation: fnPop .5s both; }

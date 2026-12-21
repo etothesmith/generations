@@ -128,6 +128,17 @@ Start it from the front door (**The Setup** tile: it opens a Party Room and kick
 - Marks get +5 for being a good sport. Late arrivals get a mark automatically. The TV shows the leaderboard and the latest setup every third slot. It runs until the host ends it; the *Smooth Operator* award goes to the most setups. Undercover Cousin takes a break while it runs.
 - Files: `js/fn/setup.js` (the rules, the 75 tasks), `js/fn/setupui.js` (phone, TV, host).
 
+## 🧵 String (keep the list going)
+
+Based on the old singing game and Concentration 64. A topic goes up on the TV (VEGETABLES) and players take turns adding one thing to the list on their phone (Collard greens, Cabbage, Rutabaga…). Every answer shows on the TV.
+
+- **Strikes:** your clock runs out, you repeat something already on the list (spelled a little different still counts as a repeat), or you tap "I got nothing". The clock gets 2 seconds shorter every lap (never under 6).
+- **The 🟥 red towel:** think the newest answer doesn't count? Throw the towel before the next answer goes in. The clock stops and the room votes Keep it or Toss it (everybody except the two people in the fight; with only two players, both vote). A tie keeps it. Right towel: +5 and the answer gets a strike. Wrong towel: the strike is yours. The host can make the call from the host controls.
+- **Out and winning:** too many strikes (1, 2 or 3) and you're out of that topic, but you still vote. Last one standing wins the topic (+25; second place +10). Every answer +2.
+- **Options:** everybody for themselves or 2 to 4 teams (any teammate can answer), 10/15/20/30 seconds a turn, 1 to 8 topics, and topic decks (Mix, Food, Music and culture, Everyday life, Sing it, Kids). The host can type their own topics; they go first. The Sing it deck: sing a line out loud, then type the song.
+- **Starting it:** the 🧵 String tile on the front page opens a Party Room straight to String. In any Party Room or Weekend it's in the host controls.
+- Code: `js/fn/string.js` (rules) and `js/fn/stringui.js` (screens).
+
 ## 🔔 Lock-screen alerts (push)
 Phones can get party alerts even with the app closed: bodies found, *you've been killed*, Doctor saves, meetings, O'Clock alerts, 5-minute heads-ups, host announcements, The Setup starting, and *did you just get set up?* (only to that person).
 - **How it works:** a phone taps **🔔 Turn on alerts** → the browser asks permission → the phone saves a Firebase Cloud Messaging token under `pushtok/<room>/<player>` (only the server can read these). The host's game queues alerts in `rooms/<room>/push/out`; the Cloud Function in `functions/index.js` sends them and deletes them. Only the room's host can queue alerts.
